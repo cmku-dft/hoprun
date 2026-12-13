@@ -1,6 +1,7 @@
 import {World,places} from './world'
 import {animals} from './hero'
 import {CameraInput} from './motion'
+import {Music} from './music'
 import {Run,kcal} from './run'
 const $=id=>document.getElementById(id),icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
 const thumbs=/*THUMBNAILS*/[]
@@ -10,7 +11,7 @@ const pad=n=>String(n).padStart(2,'0'),clock=sec=>pad(Math.floor(sec/60))+':'+pa
 const readLocal=(key,d)=>{try{return JSON.parse(localStorage.getItem('hoprun.v1.'+key))??d}catch{return d}}
 const saveLocal=(key,data)=>{try{localStorage.setItem('hoprun.v1.'+key,JSON.stringify(data))}catch{}}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-let prefs={place:0,animal:0,minutes:3,sound:true,language:"th",front:false,...readLocal('settings',{})}
+let prefs={place:0,animal:0,minutes:3,sound:true,music:true,language:"th",front:false,...readLocal('settings',{})}
 const choices=[1,3,5,10,15,20]
 if(prefs.language!=='en')prefs.language='th'
 let words=copyBook[prefs.language]
@@ -45,11 +46,22 @@ const panel=$('panel'),preview=$('monitor'),cam=new CameraInput($('feed'))
 let world,session=null,screen='home',overlay='',context,restoring=false
 let last=0,lastTap=-1e4,lastDraw=-1e3,startAt=0,drawTime=0,lastCount=0,watch
 let idleStart=0,streamReady=0,glLost=false,showJackUntil=0
+let music,tapRate=110
+function musicLabel(){
+  const label=tr(prefs.music?'musicOff':'musicOn')
+  $('music').setAttribute('aria-label',label)
+  $('music').setAttribute('aria-pressed',String(prefs.music))
+  const toggle=qs('#panel [data-act="music"]')
+  if(toggle)toggle.innerHTML=icon('note')+label
+}
+function stopMusic(){
+  music?.stop();music=null
+}
 function audioOn(){
-  if(!prefs.sound)return
+  if(!prefs.sound&&!prefs.music)return
   try{
     context??=new (window.AudioContext||window.webkitAudioContext)()
-    if(context.state==='suspended')context.resume().catch(()=>{})
+    if(context.state!=='running')context.resume().catch(()=>{})
   }catch{}
 }
 function sound(notes,duration=.078){
@@ -67,6 +79,7 @@ function sync(){
   world.switch(prefs.place,prefs.animal)
   txt('mapName',mapTitle());txt('goalText',prefs.minutes+' '+tr('min'));txt('heroName',friend())
   $('thumb').src=thumbs[prefs.place];txt('bank',stats.stars)
+  musicLabel()
   $('sound').innerHTML=icon(prefs.sound?'audio':'mute')
   $('sound').setAttribute('aria-label',tr(prefs.sound?'soundOff':'soundOn'))
   saveLocal('settings',prefs)
@@ -114,7 +127,7 @@ function options(which){
   }
 }
 function start(trial){
-  session=new Run(prefs.minutes*60,trial)
+  session=new Run(prefs.minutes*60,trial);session.reduced=reduced
   session.jacks=0;session.front=!trial&&prefs.front===true
   if(trial)countdown()
   else setup(false)
@@ -154,7 +167,9 @@ function countdown(){
   }
   hideDialog();show('home',false);show('game');show('tap',false);show('plus',false);show('prompt',false)
   txt('target',tr('target')+' '+prefs.minutes+' '+tr('min'))
-  show('moves',false);showJackUntil=0;viewLabel()
+  show('moves',false);show('wind',false);show('pace',false)
+  $('pace').dataset.zone=''
+  session.resetPace();showJackUntil=0;viewLabel()
   qs('#totalJacks b').textContent=session.jacks
   session.rig=cam.motion.rig
   show('count');screen='count';lastCount=0;lastTap=-1e4
@@ -170,6 +185,9 @@ function requestWake(){
   }).catch(()=>{})
 }
 function release(){
+  stopMusic()
+  show('wind',false);show('pace',false)
+  session?.resetPace()
   if(watch){watch.release().catch(()=>{});watch=null}
 }
 function pause(){
@@ -178,7 +196,7 @@ function pause(){
   screen='paused';show('game');show('home',false)
   show('count',false);show('tap',false);show('prompt',false)
   session.rig=null
-  dialog('paused',tr('break'),summary()+button('resume',icon('play')+tr('resume'))+button('end',tr('end'),'link'),false)
+  dialog('paused',tr('break'),summary()+button('music',icon('note')+tr(prefs.music?'musicOff':'musicOn'),'link musicLink')+button('resume',icon('play')+tr('resume'))+button('end',tr('end'),'link'),false)
 }
 function summary(){
   const jacks=session.trial?'':'<div><small>'+tr('jack')+'</small><strong>'+session.jacks+'</strong></div>'
@@ -206,6 +224,35 @@ function energy(){
     txt('estimate',(r?'≈ '+r:'—')+' kcal')
   }
 }
+// The streaks travel toward the screen edge, leaving the runner unobscured.
+for(let i=0;i<18;i++){
+  const line=document.createElement('i')
+  line.style.cssText='--angle:'+(i*20+7)+'deg;--lag:-'+((i*197)%537)+'ms;--thick:'+(2+i%3)+'px'
+  $('wind').append(line)
+}
+function paceHud(){
+  const {zone,charge,turbo,trial,cadence}=session
+  const box=$('pace')
+  if(box.dataset.zone!==zone){
+    box.dataset.zone=zone
+    txt('zone',tr(zone))
+    $('wind').dataset.zone=zone
+    show('wind',!reduced&&(turbo||zone==='sprint'))
+    if(turbo)sound([587,740,880,1175],.075)
+  }
+  txt('unit',tr(trial?'taps':'spm'))
+  txt('cadence',(trial||!cadence?'':'≈')+Math.round(cadence))
+  const level=Math.round(Math.min(1,cadence/215)*100)
+  if(box.dataset.power!==String(level)){
+    box.dataset.power=level
+    $('needle').style.width=level+'%'
+  }
+  show('charge',charge>0)
+  if(charge){
+    qs('#charge i').style.width=(charge*20)+'%'
+    txt('chargeText',turbo?tr('double'):tr('boost')+' '+Math.ceil(5-charge))
+  }
+}
 function hud(){
   txt('time',clock(session.active))
   txt('points',session.total)
@@ -227,7 +274,11 @@ function closeDialog(){
   hideDialog()
 }
 function move(){
-  if(session?.trial&&screen==='run')lastTap=performance.now()
+  if(!session?.trial||screen!=='run')return
+  const now=performance.now(),interval=now-lastTap
+  if(interval<95)return
+  tapRate=interval>850?100:Math.min(240,60000/interval)
+  lastTap=now
 }
 document.addEventListener('pointerdown',e=>{
   if(e.target.closest('[data-act]')?.dataset.act==='pause')return
@@ -254,6 +305,12 @@ function action(a){
   if(a==='mirror'&&session&&!session.trial){
     session.front=prefs.front=!session.front
     saveLocal('settings',prefs);viewLabel()
+    return
+  }
+  if(a==='music'){
+    prefs.music=!prefs.music
+    if(prefs.music)audioOn();else stopMusic()
+    musicLabel();saveLocal('settings',prefs)
     return
   }
   if(a==='sound')prefs.sound=!prefs.sound
@@ -296,15 +353,20 @@ function update(now,dt){
     if(n!==lastCount){txt('count',n);sound([n===0?1000:610],.129);lastCount=n}
     if(!n){
       show('count',false);screen='run';idleStart=now;show('tap',session.trial)
-      show('moves',!session.trial)
+      show('moves',!session.trial);show('pace');paceHud()
       session.jackMark=motion.jacks
       motion.clearSteps()
     }
   }else if(screen==='run'){
-    const speed=session.trial?(now-lastTap<510?3.58:0):motion.velocity(now)
+    const speed=session.trial?(now-lastTap<Math.min(880,Math.max(510,84000/tapRate))?1:0):motion.velocity(now)
     if(speed||motion.lastAction>idleStart)idleStart=now
     if(!session.trial&&now-idleStart>30000)return pause()
-    if(session.update(dt,speed))reward()
+    if(session.update(dt,speed,session.trial?tapRate:motion.pace*60))reward()
+    paceHud()
+    if(prefs.music&&context?.state==='running'){
+      music??=new Music(context,prefs.place)
+      music.tick(session.zone)
+    }
     hud()
     if(session.trial)txt('tap',tr(speed?'more':'tap'))
     else{
@@ -316,7 +378,7 @@ function update(now,dt){
       const key=now<showJackUntil?'jack':!motion.current(now)?'wait':speed?'running':motion.action==='running'?'ready':motion.action
       if($('prompt').dataset.pose!==key)$('prompt').dataset.pose=key
       txt('prompt',tr(key)+(key==='jack'?' +1':''))
-      show('prompt')
+      show('prompt',key!=='running')
     }
     if(session.completed)finish()
   }

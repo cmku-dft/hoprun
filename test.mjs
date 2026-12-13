@@ -161,3 +161,57 @@ test('torso rhythm drives an avatar stride even with planted feet',()=>{
   for(let i=1;i<=20;i++)m.scan(person(3700+i*100))
   assert.equal(m.rig.autoStride,false)
 })
+test('torso rhythm selects Jog, Run and Turbo at varied camera frame rates',()=>{
+  for(const fps of [8,12,18]){
+    for(const [rate,zone] of [[95,'jog'],[138,'run'],[179,'turbo']]){
+      const r=new Run(60,false),m=new Motion()
+      for(let i=0;i<fps*11;i++){
+        const t=i*1000/fps
+        m.scan(cropped(t,{bounce:t<1100?0:.016*Math.sin(Math.PI*2*t*rate/60000)}))
+        r.update(1/fps,m.velocity(t),m.pace*60)
+      }
+      assert.equal(r.zone,zone,rate+' at '+fps+'fps')
+    }
+  }
+})
+test('five seconds of continuous sprint enable a 35% boost, without speeding the clock',()=>{
+  const r=new Run(60,false)
+  for(let i=0;i<49;i++)r.update(.1,3.57,180)
+  assert.equal(r.zone,'sprint')
+  assert.equal(r.turbo,false)
+  r.update(.1,3.57,180)
+  assert.equal(r.zone,'turbo')
+  assert(Math.abs(r.speed-3.57*1.35)<.00001)
+  assert(Math.abs(r.active-5)<.00001)
+  r.update(.1,3.57,180)
+  for(let i=0;i<10;i++)r.update(.1,2,90)
+  assert(!r.turbo)
+  assert.equal(r.zone,'jog')
+  assert.equal(r.charge,0)
+  r.update(.1,0,0)
+  assert.equal(r.zone,'idle');assert.equal(r.cadence,0)
+})
+test('stopping breaks the sprint streak and restarting requires five new seconds',()=>{
+  const r=new Run(60,false)
+  for(let i=0;i<49;i++)r.update(.1,4,200)
+  r.update(.1,0,0);r.update(.1,4,200)
+  assert.equal(r.charge,.1);assert(!r.turbo)
+  r.resetPace();assert.equal(r.charge,0)
+})
+test('Turbo doubles a regular pickup and all five stars at a gate',()=>{
+  const r=new Run(60,false)
+  for(let i=0;i<200&&r.stars<10;i++){
+    if(r.update(.1,3.57,180)){
+      assert.equal(r.reward,r.stars<=2?1:r.stars===10?10:2)
+    }
+  }
+  assert.equal(r.stars,10);assert.equal(r.total,26)
+})
+test('only stars at or after the exact boost boundary are doubled',()=>{
+  for(const [distance,expected] of [[6.643,2],[6.74,1],[6.54,2]]){
+    const r=new Run(60,false)
+    r.charge=4.9;r.distance=distance
+    r.update(.2,3.57,180)
+    assert.equal(r.reward,expected)
+  }
+})

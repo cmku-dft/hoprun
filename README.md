@@ -12,6 +12,10 @@
 4. Try raising your arms or lifting a knee. For a jumping jack, jump with feet apart and arms overhead, then return to the starting position. Jacks have a separate counter. Keep knees and raised hands in view to count jacks. When feet are out of view the game estimates the spread from your knees.
 5. Pause to end early. Video and pose data stay in the browser. The game does not record video, request microphone access or identify people. Lighting, occlusion and device speed can affect results. **Try without a camera** lets you tap to run.
 
+### Pace and music
+
+The gauge shows estimated steps per minute (SPM) from bounce or step rhythm. Practice mode shows taps per minute instead. Jog below 120, Run from 120, and Sprint from 165. Small fluctuations are smoothed. Hold Sprint for 5 seconds to enter Turbo. The avatar runs 35% faster and earns double stars, including gate bonuses, until you slow down, stop or pause. The timer still measures active seconds. Use the music note at home or in the pause menu to toggle the soundtrack independently of sound effects.
+
 ## วิธีเล่น
 
 1. เปิดเว็บด้วย Safari หรือ Chrome ในเครื่องที่รองรับ WebGL 2 และอนุญาตให้ใช้กล้องได้ วางเครื่องให้นิ่งและเว้นที่ว่างรอบตัว ให้ผู้ใหญ่ดูแลเด็กขณะเล่น
@@ -23,6 +27,14 @@
 7. โหมดทดลองไม่เปิดกล้อง ใช้นิ้วแตะหน้าจอซ้ำ ๆ หรือกด Space เป็นจังหวะ ไม่มีการบันทึกดาวหรือคำนวณพลังงานในโหมดนี้
 
 บน iPad ใช้ [แชร์ → เพิ่มไปยังหน้าจอโฮม](https://support.apple.com/th-th/guide/ipad/ipadc602b75b/27/ipados/27) เพื่อเข้าเกมครั้งต่อไปจากไอคอน
+
+### ระดับความเร็วและเพลง
+
+มาตรวัดใต้ดาวแสดงจำนวนก้าวต่อนาทีโดยประมาณจากจังหวะเด้งตัวหรือก้าวขา โหมดทดลองแสดงจำนวนครั้งที่แตะต่อนาที เกมจะเฉลี่ยจังหวะเพื่อลดการสลับระดับถี่ ๆ
+
+- วิ่งเบา (Jog) ต่ำกว่า 120 ก้าวต่อนาที วิ่ง (Run) เริ่มที่ 120 และสปรินต์ (Sprint) เริ่มที่ 165
+- สปรินต์ต่อเนื่อง 5 วินาทีเพื่อเข้าเทอร์โบ (Turbo) ตัวละครจะเร็วขึ้น 35% ได้ดาวสองเท่ารวมโบนัสซุ้มจนกว่าจะชะลอ หยุด หรือพักเกม เวลาวิ่งยังนับตามเวลาที่ขยับจริง
+- แต่ละแผนที่มีเพลงประจำฉาก ปุ่มรูปโน้ตบนหน้าแรกและในเมนูพักเกมใช้เปิดปิดเพลงแยกจากเสียงเอฟเฟกต์
 
 ## ความเป็นส่วนตัวและข้อจำกัด
 
@@ -50,7 +62,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 - `src/main.js` จัดการหน้าจอ เสียง และการเล่น ข้อความทั้งสองภาษาอยู่ใน `src/language.js`
 - `src/tracker.js` เรียกโมเดลผ่าน Web Worker หรือประมวลผลในหน้าหลักเมื่อใช้ Worker ไม่ได้
 - `src/motion.js` จัดการกล้องและตรวจจับจังหวะ
-- `src/run.js` จับเวลา นับดาว และประเมินพลังงาน
+- `src/run.js` จับเวลา คำนวณความเร็ว เทอร์โบ นับดาว และประเมินพลังงาน
+- `src/music.js` สร้างเพลงต้นฉบับประจำแต่ละแผนที่ผ่าน Web Audio ในเครื่อง
 - `src/world.js` และ `src/hero.js` สร้างฉากและตัวละครสามมิติ
 - `art/` เก็บภาพตัวอย่างแต่ละฉากและไอคอน
 - Three.js ใช้สัญญาอนุญาต MIT ส่วนฟอนต์ Kanit และ Nunito ใช้ SIL Open Font License รายละเอียดฝังไว้ท้ายไฟล์เกม

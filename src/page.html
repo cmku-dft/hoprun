@@ -27,6 +27,8 @@
 <symbol id="gamepad" viewBox="0 0 32 24"><path d="M10 4H22Q27 3 29 11L30 17Q30 24 24 20L20 17H12L8 20Q2 24 2 17L3 11Q5 3 10 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path stroke="currentColor" stroke-width="2.4" d="M7 11H13M10 8V14" stroke-linecap="round"/><circle cx="20.5" cy="12" r="1.6" fill="currentColor"/><circle cx="24" cy="9" r="1.6" fill="currentColor"/></symbol>
 <symbol id="timer" viewBox="0 0 52 54"><g stroke="#17325b" stroke-width="3.5" stroke-linecap="round"><path d="M25 4V13M17 4H33" stroke-width="5.5"/><path d="M38 16L43 10" stroke-width="5"/><circle cx="25" cy="30" r="20.7" fill="#2ab9ff"/><circle cx="25" cy="30" r="15" stroke-width="2.2" fill="#fff"/><path d="M25 20V30L32 34" stroke-width="4" fill="none"/></g></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18" stroke-width="4" stroke="currentColor" stroke-linecap="round"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path d="M9 16V5L21 2.5V14M9 9L21 6.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linejoin="round"/><ellipse cx="5.8" cy="17.7" rx="4.5" ry="3.6" transform="rotate(-20 5.8 17.7)"/><ellipse cx="17.8" cy="15.2" rx="4.5" ry="3.6" transform="rotate(-20 17.8 15.2)"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 26"><path d="M11 1H22L14 11H22L6 25L10 15H2Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5.5" height="16" rx="1.6" fill="currentColor"/><rect x="14" y="4" width="5.5" height="16" rx="1.6" fill="currentColor"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M6 4Q6 1 9 3L21 10Q24 12 21 14L9 21Q6 23 6 20Z" fill="currentColor"/></symbol>
 <symbol id="sparkle" viewBox="0 0 50 58"><path d="M24 1L30 20L48 28L31 34L25 56L18 35L1 28L18 20Z" fill="#fff"/></symbol>
@@ -36,7 +38,7 @@
 <canvas id="view" aria-label="เส้นทางวิ่งสามมิติ"></canvas>
 <section id="home" hidden>
   <div class="corner ltop"><button class="score" data-act="history" aria-label="ดาวสะสมและผลงาน"><svg><use href="#star"/></svg><strong id="bank">0</strong></button></div>
-  <div class="corner rtop"><button class="bubble" id="language" data-act="lang" lang="en" aria-label="English">EN</button><button class="bubble" id="sound" data-act="sound" aria-label="ปิดเสียง"><svg><use href="#audio"/></svg></button>
+  <div class="corner rtop"><button class="bubble" id="language" data-act="lang" lang="en" aria-label="English">EN</button><button class="bubble" id="music" data-act="music"><svg><use href="#note"/></svg></button><button class="bubble" id="sound" data-act="sound" aria-label="ปิดเสียง"><svg><use href="#audio"/></svg></button>
   <button class="bubble" data-act="help" aria-label="วิธีเล่น"><svg><use href="#help"/></svg></button></div>
   <h1 aria-label="Hop Run">
     <svg id="logo" viewBox="0 0 550 150" aria-hidden="true">
@@ -78,6 +80,13 @@
   </div>
 </section>
 <section id="game" hidden>
+  <div id="wind" aria-hidden="true" hidden></div>
+  <div id="pace" hidden>
+    <div id="mode"><svg><use href="#bolt"/></svg><b id="zone"></b></div>
+    <div class="gauge"><i id="needle"></i></div>
+    <div class="rate"><strong id="cadence"></strong> <small id="unit"></small></div>
+    <div id="charge" hidden><i></i><b id="chargeText"></b></div>
+  </div>
   <div class="corner ltop"><div class="score"><svg><use href="#star"/></svg><strong id="points">0</strong></div></div>
   <div class="corner rtop"><button class="bubble" data-act="pause" aria-label="พักเกม"><svg><use href="#pause"/></svg></button></div>
   <div class="race"><div id="time">00:00</div><div class="track"><i id="progress"></i></div><small id="target"></small></div>
