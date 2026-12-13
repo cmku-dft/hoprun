@@ -63,11 +63,29 @@ function poseData(raw,world,ratio){
   const height=mean(hip,shoulder)
   const ground=feet?Math.min(p[27].y,p[28].y):null
   const legsApart=legGap>(feet?Math.max(.91,1.36*s/size):Math.max(.64,.93*s/size))
-  const closed=(feet||knees)&&wrists&&legGap<(feet ? .77 : .57)&&[0,1].every(i=>p[15+i].y<hip+.38*size)
-  const open=legsApart&&up.every(Boolean)&&[0,1].every(i=>p[15+i].y>shoulder+.43*size)
+  const raised=[],lowered=[],reach=[],kneeUp=[]
+  for(let i=0;i<2;i++){
+    const w=p[15+i],e=p[13+i],sh=p[11+i],k=p[25+i],h=p[23+i]
+    const wristY=(w.y-sh.y)/size,elbowY=(e.y-sh.y)/size
+    const outside=(i?1:-1)*(w.x-sh.x)/size
+    const elbowOut=(i?1:-1)*(e.x-sh.x)/size
+    // Elbows remain useful even if hands travel past the top or sides.
+    raised[i]=(w.seen&&wristY>.12)||(e.seen&&elbowY>.018)||
+      (!w.seen&&e.seen&&elbowY>-.12&&elbowOut>.27)
+    lowered[i]=!raised[i]&&((w.seen&&wristY<-.47)||(e.seen&&elbowY<-.365))
+    // Screen sides match the mirrored preview. Ignore ordinary low arm swings.
+    const push=w.seen&&e.seen&&wristY>-.31&&elbowY>-.30&&(w.z-sh.z)/size>.56
+    reach[i]=!!(push||raised[i]||(w.seen&&outside>.48&&wristY>-.56)||
+      (e.seen&&elbowOut>.34&&elbowY>-.24))
+    const ankleLift=feet?(p[27+i].y-p[28-i].y)/size:0
+    kneeUp[i]=!!(k.seen&&((k.y-h.y)/size>-.29||((k.y-h.y)/size>-.59&&ankleLift>.62)))
+  }
+  const closed=lowered.every(Boolean)&&(!knees||!legsApart)
+  const open=raised.every(Boolean)
+  const spreadLegs=legsApart||(knees&&Math.abs(p[25].x-p[26].x)/size>.60)
   // Relaxed stance, with no requirement on foot spacing or wrist position.
   const aligned=body&&!high.every(Boolean)
-  return {body,frontFacing,knees,feet,size,rig,up,high,center,shoulder,hip,height,ground,ankle,knee,kneeHeight,arm,open,closed,legsApart,aligned}
+  return {body,frontFacing,knees,feet,size,rig,up,high,center,shoulder,hip,height,ground,ankle,knee,kneeHeight,arm,open,closed,legsApart,aligned,spreadLegs,raised,lowered,reach,kneeUp}
 }
 
 export class Motion {
@@ -83,9 +101,23 @@ export class Motion {
     this.turns=[];this.extreme=null;this.direction=0
     this.lastRun=-1e5
   }
+  beginRun(){
+    this.clearSteps()
+    const f=this.frame
+    if(!f?.body)return
+    // Use the resting stance seen in the countdown, but not its scores.
+    if(f.lowered.every(Boolean)){
+      this.closedAt=this.lastFrame
+      this.jackFrames.push({time:this.lastFrame,hip:f.hip,height:f.height,wide:f.spreadLegs})
+    }
+    this.wasReaching=f.reach.slice()
+    this.wasKicking=f.kneeUp.slice()
+  }
   clearSteps(){
     this.clearStride()
-    this.closedAt=-1e5;this.openAt=0;this.flightAt=-1e5
+    this.closedAt=-1e5;this.openAt=0;this.lastJack=-1e5
+    this.jackFrames=[];this.upAt=[-1e5,-1e5];this.downAt=[-1e5,-1e5]
+    this.gestures=[null,null];this.wasReaching=[false,false];this.wasKicking=[false,false]
   }
   scan({points,world,ratio,time}){
     const f=poseData(points,world,ratio)
@@ -125,20 +157,18 @@ export class Motion {
     }
     f.rig.lift=bound(Math.min(rise,air)*1.35,0,.73)
     const inFlight=f.feet?rise>.064&&air>.065:rise>.095
-    if(inFlight)this.flightAt=time
-    if(f.closed&&!this.openAt)this.closedAt=time
-    if(f.open&&time-this.closedAt<1800&&!this.openAt)this.openAt=time
-    if(this.openAt&&time-this.openAt>2050)this.openAt=0
-    let jack=false
-    if(f.closed&&this.openAt){
-      if(time-this.openAt>110&&this.flightAt>=this.openAt-650&&time-this.flightAt<1800){
-        this.jacks++;jack=true;this.lastAction=time
-      }
-      this.openAt=0;this.closedAt=time
-    }
-    const both=f.up[0]&&f.up[1]
+    const jack=this.jumpingJack(f,time,unit)
+    const both=f.open
     const armsWide=f.rig.limb.every(l=>l.arm&&l.arm[1]>-.14&&Math.abs(l.arm[0])>.23)
     const spread=both||armsWide||this.openAt||(f.legsApart&&f.up.some(Boolean))||f.high.every(Boolean)
+    for(let i=0;i<2;i++){
+      const hand=f.reach[i]&&!this.wasReaching[i]
+      const leg=f.kneeUp[i]&&!this.wasKicking[i]&&!f.kneeUp[1-i]
+      if(!spread&&!jack&&!f.reach[1-i]&&(hand||leg)){
+        this.gestures[i]={time,kind:hand?'hand':'leg'}
+      }
+      this.wasReaching[i]=f.reach[i];this.wasKicking[i]=f.kneeUp[i]
+    }
     if(spread){
       this.clearStride()
     }else{
@@ -152,10 +182,41 @@ export class Motion {
     const kneeLift=f.high[0]!==f.high[1]||Math.abs(f.knee)>.27
     const raised=f.up.some(Boolean)
     const reach=f.rig.limb.every(l=>l.arm&&Math.abs(l.arm[0])>.32&&Math.abs(l.arm[1])<.32)
-    this.action=jack?'jack':f.open?'star':active?'running':both?'hands':raised?'hand':kneeLift?'knee':inFlight?'jump':reach?'stretch':Math.abs(f.rig.lean)>.18?'lean':(this.steps.length||this.turns.length)?'swing':'ready'
+    this.action=jack?'jack':this.openAt?'lower':f.open?'star':active?'running':both?'hands':raised?'hand':kneeLift?'knee':inFlight?'jump':reach?'stretch':Math.abs(f.rig.lean)>.18?'lean':(this.steps.length||this.turns.length)?'swing':'ready'
     if((!['ready','swing'].includes(this.action)&&this.action!==this.lastLabel)||active)this.lastAction=time
     this.lastLabel=this.action
     this.level=active?Math.min(1,this.pace/3.7):Math.min(1,Math.max(Math.abs(f.knee),Math.abs(f.arm??0),Math.abs(rise)*3))
+  }
+  jumpingJack(f,time,unit){
+    // A jack is one down-up-down cycle. The left and right sides may be
+    // sampled in different frames, and the jump can precede the raised arms.
+    for(let i=0;i<2;i++){
+      if(f.raised[i]){this.upAt[i]=time;this.downAt[i]=-1e5}
+      if(f.lowered[i]){this.downAt[i]=time;this.upAt[i]=-1e5}
+    }
+    const high=this.upAt.every(t=>time-t<240)
+    const low=this.downAt.every(t=>time-t<260)
+    this.jackFrames.push({time,hip:f.hip,height:f.height,wide:f.spreadLegs})
+    const start=this.openAt?this.openAt-680:time-680
+    this.jackFrames=this.jackFrames.filter(x=>x.time>=start)
+    if(this.openAt&&time-this.openAt>2700){this.openAt=0;this.closedAt=-1e5}
+    if(high&&!this.openAt&&time-this.closedAt<2200)this.openAt=time
+    if(!low)return false
+    this.closedAt=time
+    if(!this.openAt)return false
+    const duration=time-this.openAt
+    this.openAt=0
+    const frames=this.jackFrames
+    this.jackFrames=[frames.at(-1)]
+    if(duration<90||time-this.lastJack<350)return false
+    const range=key=>{
+      const values=frames.map(x=>x[key])
+      return (Math.max(...values)-Math.min(...values))/unit
+    }
+    const wide=frames.some(x=>x.wide)
+    if(range('hip')<(wide ? .019 : .044)||range('height')<(wide ? .026 : .061))return false
+    this.jacks++;this.lastJack=time;this.lastAction=time
+    return true
   }
   bouncing(f,time,unit){
     // Track alternating rises and falls of the torso. Require both the

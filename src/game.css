@@ -308,3 +308,23 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
  #home .rtop .bubble{font-size:18px}
  #home #language{font-size:14px}
 }
+/* A live ring follows the 3D item. Touch input is for practice only. */
+#pickup{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;--ring:#ffda4a;--label:#1d3053;opacity:1;transition:none;z-index:2;overflow:visible;border-radius:50%;font-weight:800}
+#pickup:disabled{pointer-events:none;opacity:1}
+#pickup[data-kind=gem]{--ring:#62faff}
+#pickup[data-kind=bird]{--ring:#fff58a}
+#pickup .halo{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 2px #12295077)}
+#pickup .countRing{stroke:var(--ring)}
+#pickupLabel{position:absolute;top:95%;white-space:nowrap;background:var(--label);color:white;padding:.26em .76em;border:2.5px solid var(--ring);border-radius:1em;box-shadow:0 3px 0 #162f5855;font-size:clamp(15px,2.5vmin,22px)}
+#pickupScore{display:none;white-space:nowrap;font:1000 clamp(28px,6vmin,52px)/1 Nunito,Kanit,sans-serif;paint-order:stroke fill;-webkit-text-stroke:.17em #152953;color:#fff54a;filter:drop-shadow(0 4px 0 #172b55)}
+#pickup.burst .halo,#pickup.burst #pickupLabel{display:none}
+#pickup.burst #pickupScore{display:block;animation:popItem .8s ease-out both}
+#pickup.burst i{position:absolute;width:12%;height:12%;background:var(--ring);border-radius:2px;animation:shard .62s ease-out both}
+#pickup.burst i:nth-of-type(2n){background:#fff;width:8%;height:8%}
+#prompt[data-pose=lower]{background:#31268dec;color:white}
+.bonusLine{display:flex;gap:.32em;justify-content:center;align-items:center;font-weight:700;color:#22599c}
+.bonusLine svg{height:1.32em;width:1.32em}
+@keyframes shard{from{transform:rotate(var(--ray)) translateY(-100%)}to{transform:rotate(var(--ray)) translateY(-620%) scale(.32);opacity:0}}
+@keyframes popItem{0%{transform:scale(.4)}20%{transform:scale(1.13)}65%{opacity:1}100%{opacity:0;transform:translateY(-80%)}}
+@media(max-width:530px),(max-height:420px){#pickupLabel{padding:.24em .63em;font-size:14px}}
+@media(prefers-reduced-motion:reduce){#pickup.burst i{display:none}}

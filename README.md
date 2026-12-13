@@ -9,8 +9,12 @@
 1. Open the link in Safari or Chrome and tap **EN**. Pick a character, map and time, then tap **Start run** and allow front camera access. The first camera session loads about 21 MB of pose tracking files.
 2. Place the device on a stable surface and play one at a time in a clear space with an adult nearby. Face the camera. Fit your head and hips in the preview. Stand comfortably for about half a second. Your feet can be outside the frame. Wait for the countdown.
 3. Jog in place or bounce gently in rhythm. The game tracks your shoulders and hips moving up and down together. When knees are in view, alternating small steps also work. Running advances the timer and collects stars. Tap **Mirror** to watch the character copy your movements, even while standing still.
-4. Try raising your arms or lifting a knee. For a jumping jack, jump with feet apart and arms overhead, then return to the starting position. Jacks have a separate counter. Keep knees and raised hands in view to count jacks. When feet are out of view the game estimates the spread from your knees.
+4. Start with arms down, jump with feet apart and both arms raised, then lower your arms to complete a jumping jack. Keep elbows and hips visible. When wrists or legs leave the frame, the game estimates jacks from the elbow cycle and torso bounce. The count is separate from run time.
 5. Pause to end early. Video and pose data stay in the browser. The game does not record video, request microphone access or identify people. Lighting, occlusion and device speed can affect results. **Try without a camera** lets you tap to run.
+
+### Floating items
+
+Match the side of the screen shown in the mirrored preview. Extend a hand, punch in the air or lift a knee high on that side before the ring runs out. Rocks award 3 stars, gems 4, and a delivery from a bird 5. Turbo doubles these rewards. Missed items have no penalty. In practice mode, tap an item or press its left or right arrow key.
 
 ### Pace and music
 
@@ -22,11 +26,15 @@ The gauge shows estimated steps per minute (SPM) from bounce or step rhythm. Pra
 2. เลือกเพื่อนนักวิ่ง แผนที่ และเวลา ลองเริ่มที่ 1 นาที แล้วแตะ **เริ่มวิ่ง** อนุญาตให้เว็บใช้กล้องหน้า
 3. หันหน้าเข้าหากล้อง ให้เห็นศีรษะถึงสะโพก ขาอยู่นอกภาพได้ ยืนสบาย ๆ นิ่งประมาณครึ่งวินาที จนเกมเริ่มนับถอยหลัง
 4. วิ่งอยู่กับที่หรือเด้งตัวเบา ๆ เป็นจังหวะ เกมจับการขึ้นลงของไหล่กับสะโพกเป็นหลัก ถ้าเห็นเข่าด้วย จะใช้การก้าวสลับเป็นตัวช่วย ตัวละครจะขยับขาตามจังหวะวิ่งหากขาอยู่นอกภาพ
-5. แตะ **ดูกระจก** เพื่อให้ตัวละครหันมาหา ลองยกแขน ยกเข่า หรือเอียงตัว จัดภาพให้เห็นมือและเข่าก่อนกระโดดตบโดยกระโดดกางขาพร้อมชูแขนขึ้น แล้วกลับมายืนชิดเท้าแขนลงข้างตัว เกมนับกระโดดตบแยกจากเวลาวิ่ง เมื่อไม่เห็นเท้า เกมจะประมาณการกางขาจากเข่า
+5. แตะ **ดูกระจก** เพื่อให้ตัวละครหันมาหา กระโดดตบโดยเริ่มจากแขนลง กระโดดกางขาและชูสองแขน แล้วลดแขนกลับข้างตัวให้นับครบหนึ่งครั้ง หากมือหรือขาหลุดกรอบ เกมจะใช้การยกศอกสองข้างร่วมกับการเด้งตัวเพื่อประมาณจำนวนครั้งแยกจากเวลาวิ่ง
 6. แตะรูปกล้องเล็กเพื่อซ่อนภาพตัวอย่าง โดยระบบยังตรวจการเคลื่อนไหวอยู่ เมื่อกดพัก สลับออกจากเว็บ หรือจบรอบ เกมจะปิดกล้อง เมื่อหยุดขยับนาน 30 วินาที เกมจะพักให้อัตโนมัติ
 7. โหมดทดลองไม่เปิดกล้อง ใช้นิ้วแตะหน้าจอซ้ำ ๆ หรือกด Space เป็นจังหวะ ไม่มีการบันทึกดาวหรือคำนวณพลังงานในโหมดนี้
 
 บน iPad ใช้ [แชร์ → เพิ่มไปยังหน้าจอโฮม](https://support.apple.com/th-th/guide/ipad/ipadc602b75b/27/ipados/27) เพื่อเข้าเกมครั้งต่อไปจากไอคอน
+
+### ไอเทมลอยมา
+
+ยื่นมือ ชกอากาศ หรือยกเข่าสูงด้านเดียวกับไอเทมตามภาพกระจกก่อนวงแหวนหมดเวลา ชกก้อนหินได้ 3 ดาว แตะเพชรได้ 4 ดาว รับของจากนกได้ 5 ดาว ช่วงเทอร์โบได้ดาวสองเท่า พลาดแล้วไม่เสียดาว โหมดทดลองให้แตะที่ไอเทมหรือกดลูกศรซ้ายขวาให้ตรงข้าง
 
 ### ระดับความเร็วและเพลง
 

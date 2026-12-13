@@ -91,6 +91,15 @@
   <div class="corner rtop"><button class="bubble" data-act="pause" aria-label="พักเกม"><svg><use href="#pause"/></svg></button></div>
   <div class="race"><div id="time">00:00</div><div class="track"><i id="progress"></i></div><small id="target"></small></div>
   <div id="prompt" hidden></div>
+  <button id="pickup" data-act="collect" hidden>
+    <svg class="halo" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="47" fill="none" stroke="#162d58" stroke-width="7"/>
+      <circle class="countRing" cx="50" cy="50" r="47" pathLength="100" transform="rotate(-90 50 50)" stroke-dasharray="100" stroke-width="4.4" stroke-linecap="round" fill="none"/>
+      <path d="M13 3L16 12L24 15L16 18L13 27L10 18L2 15L10 12Z M86 68L89 77L97 80L89 83L86 92L83 83L75 80L83 77Z" fill="white"/>
+    </svg>
+    <span id="pickupLabel"></span>
+    <span id="pickupScore"></span>
+  </button>
   <div id="moves" hidden>
     <div id="totalJacks"><span></span><b>0</b></div>
     <button id="mirror" class="option" data-act="mirror"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10A9 9 0 0 1 19 6L21 9M21 4V9H16M21 14A9 9 0 0 1 5 18L3 15M3 20V15H8" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>

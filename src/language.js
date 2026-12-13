@@ -1,5 +1,7 @@
 const copyBook={
   th:{
+    lower:'ลดแขนลง',items:'ไอเทม',itemBonus:'ดาวโบนัส',
+    liftLeg:['ยกเข่าซ้าย','ยกเข่าขวา'],rock:['ชกซ้าย','ชกขวา'],gem:['แตะซ้าย','แตะขวา'],bird:['รับของซ้าย','รับของขวา'],tapItem:'แตะเลย!',
     musicOn:'เปิดเพลง',musicOff:'ปิดเพลง',idle:'พร้อม',jog:'วิ่งเบา',run:'วิ่ง',sprint:'สปรินต์',turbo:'เทอร์โบ',
     spm:'ก้าว/นาที',taps:'แตะ/นาที',boost:'เทอร์โบ',double:'ดาว ×2',
     title:'Hop Run • วิ่งผจญภัย',place:['สวนริมบึง','เมืองลูกกวาด','หุบเขาหิมะ'],friends:['ฟ็อกซี่','โมจิ','เปาเปา'],
@@ -9,7 +11,7 @@ const copyBook={
     preview:'ซ่อนหรือแสดงภาพกล้อง',close:'ปิด',lang:'English',chooseMap:'เลือกแผนที่',chooseTime:'เลือกเวลาวิ่ง',
     timerHint:'เวลาจะเดินเมื่อวิ่งหรือเด้งตัวเป็นจังหวะ',records:'ผลงานบนเครื่องนี้',tours:'รอบที่วิ่งจบ',
     duration:'เวลาวิ่งรวม',local:'รวมทุกคนที่ใช้เบราว์เซอร์นี้ เฉพาะโหมดกล้อง',return:'กลับไปเล่น',gotIt:'เข้าใจแล้ว',
-    steps:['เลือกตัวละคร แผนที่ และเวลา แล้วกดเริ่มวิ่ง','ตั้งเครื่องให้นิ่ง หันเข้ากล้อง ให้เห็นตั้งแต่หัวถึงสะโพก แล้วยืนนิ่งสักครู่','วิ่งอยู่กับที่หรือเด้งตัวขึ้นลงเบา ๆ เป็นจังหวะ เก็บดาวอัตโนมัติ ผ่านซุ้มได้โบนัสอีก 4 ดวง','ดูความถี่ก้าวโดยประมาณที่มุมซ้าย วิ่งสปรินต์ 5 วินาทีเพื่อเข้าเทอร์โบ วิ่งเร็วขึ้นและได้ดาวสองเท่าจนกว่าจะชะลอ','ถ้าจะนับกระโดดตบ ให้เห็นมือและเข่าด้วย กดปุ่มกระจกเพื่อดูท่าจากด้านหน้า เกมนับกระโดดตบแยกจากเวลาวิ่ง'],
+    steps:['เลือกตัวละคร แผนที่ และเวลา แล้วกดเริ่มวิ่ง','ตั้งเครื่องให้นิ่ง หันเข้ากล้อง ให้เห็นตั้งแต่หัวถึงสะโพก แล้วยืนนิ่งสักครู่','วิ่งอยู่กับที่หรือเด้งตัวขึ้นลงเบา ๆ เป็นจังหวะ เก็บดาวอัตโนมัติ ผ่านซุ้มได้โบนัสอีก 4 ดวง','ดูความถี่ก้าวโดยประมาณที่มุมซ้าย วิ่งสปรินต์ 5 วินาทีเพื่อเข้าเทอร์โบ วิ่งเร็วขึ้นและได้ดาวสองเท่าจนกว่าจะชะลอ','กระโดดตบ เริ่มจากแขนลง กระโดดกางขาพร้อมยกสองแขน แล้วลดแขนกลับข้างตัว ให้กล้องเห็นศอกทั้งสองข้าง เกมนับแยกจากเวลาวิ่ง','ชกหินกลางอากาศ แตะเพชร หรือรับของจากนก ยื่นมือหรือยกเข่าสูงด้านเดียวกับไอเทมก่อนวงแหวนหมด พลาดได้โดยไม่เสียดาว','กดดูกระจกเพื่อดูท่าจากด้านหน้า โหมดทดลองให้แตะไอเทมบนจอ'],
     privacy:'ภาพประมวลผลในเครื่อง ไม่บันทึกวิดีโอหรือเสียง เล่นทีละคนในพื้นที่โล่งโดยมีผู้ใหญ่ดูแล',
     getReady:'เตรียมตัววิ่ง',againReady:'พร้อมวิ่งต่อไหม',camera:'กำลังเปิดกล้องหน้า…',loading:'กำลังโหลดตัวตรวจจับท่า (ครั้งแรกประมาณ 21 MB)…',
     guide:'หันเข้ากล้อง ให้เห็นหัวถึงสะโพก แล้วยืนนิ่งสักครู่',privacyShort:'เว้นที่ว่างสำหรับกางแขน • ภาพอยู่ในเครื่องเท่านั้น',
@@ -29,6 +31,8 @@ const copyBook={
     jack:'กระโดดตบ',front:'ดูกระจก',rear:'ดูด้านหลัง',calibrate:'จับท่าได้แล้ว!',wait:'กำลังหาตำแหน่ง…',switch:'เปลี่ยนมุมมอง'
   },
   en:{
+    lower:'Arms down',items:'Items',itemBonus:'bonus stars',
+    liftLeg:['Left knee','Right knee'],rock:['Punch left','Punch right'],gem:['Reach left','Reach right'],bird:['Catch left','Catch right'],tapItem:'Tap me!',
     musicOn:'Play music',musicOff:'Mute music',idle:'Ready',jog:'Jog',run:'Run',sprint:'Sprint',turbo:'Turbo',
     spm:'SPM',taps:'taps/min',boost:'Turbo',double:'Stars ×2',
     title:'Hop Run • Run in place',place:['Lake Park','Candy City','Snow Valley'],friends:['Foxy','Mochi','Bao Bao'],
@@ -38,7 +42,7 @@ const copyBook={
     preview:'Hide or show the camera preview',close:'Close',lang:'เปลี่ยนเป็นภาษาไทย',chooseMap:'Choose a map',chooseTime:'Choose your run time',
     timerHint:'Run or bounce in rhythm to advance the timer.',records:'On this device',tours:'Finished runs',
     duration:'Total run time',local:'All camera runs in this browser are combined.',return:'Back to the game',gotIt:'Got it',
-    steps:['Pick a character, map and time. Tap Start run.','Prop up the screen. Face the camera with your head and hips in view. Stand still for a moment.','Jog in place or gently bounce up and down in rhythm. Collect stars as you go. Each gate gives 4 extra stars.','SPM estimates steps per minute. Sprint for 5 seconds to get Turbo speed and double stars until you slow down.','For jumping jacks, keep hands and knees in view. Tap Mirror to see your character from the front. Jacks count separately from running time.'],
+    steps:['Pick a character, map and time. Tap Start run.','Prop up the screen. Face the camera with your head and hips in view. Stand still for a moment.','Jog in place or gently bounce up and down in rhythm. Collect stars as you go. Each gate gives 4 extra stars.','SPM estimates steps per minute. Sprint for 5 seconds to get Turbo speed and double stars until you slow down.','Start with arms down. Jump with legs apart and both arms up, then lower your arms. Keep elbows visible. Jacks count separately.','Punch rocks, reach for gems or catch a delivery from a bird. Extend a hand or lift a knee high on the same side as the item before the ring runs out. No penalty for missing.','Tap Mirror for a front view. In practice mode, tap the floating item.'],
     privacy:'Video stays on this device. No recording or microphone. Play one at a time in a clear space with an adult nearby.',
     getReady:'Get ready',againReady:'Ready to resume?',camera:'Opening front camera…',loading:'Loading pose tracking (about 21 MB on first use)…',
     guide:'Face the camera with your head and hips in view. Stand still for a moment.',privacyShort:'Leave room to stretch. Video stays on this device.',

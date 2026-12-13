@@ -187,7 +187,7 @@ function requestWake(){
 function release(){
   stopMusic()
   show('wind',false);show('pace',false)
-  session?.resetPace()
+  session?.resetPace();session?.cancelItem();show('pickup',false)
   if(watch){watch.release().catch(()=>{});watch=null}
 }
 function pause(){
@@ -200,7 +200,8 @@ function pause(){
 }
 function summary(){
   const jacks=session.trial?'':'<div><small>'+tr('jack')+'</small><strong>'+session.jacks+'</strong></div>'
-  return '<div class="stats"><div><small>'+tr(session.trial?'playTime':'runTime')+'</small><strong>'+clock(session.active)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'
+  const items=session.hits?'<div class="bonusLine">'+tr('items')+' '+session.hits+' · '+tr('itemBonus')+' +'+session.itemStars+icon('star')+'</div>':''
+  return '<div class="stats"><div><small>'+tr(session.trial?'playTime':'runTime')+'</small><strong>'+clock(session.active)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'+items
 }
 function finish(){
   release();cam.stop();detach()
@@ -258,6 +259,44 @@ function hud(){
   txt('points',session.total)
   $('progress').style.width=(session.active/session.goal*100)+'%'
 }
+const pickup=$('pickup'),ring=qs('.countRing')
+for(let i=0;i<10;i++){
+  const shard=document.createElement('i')
+  shard.style.setProperty('--ray',i*36+'deg')
+  pickup.append(shard)
+}
+function itemHud(now,motion){
+  const award=session.updateItem(now,motion)
+  const item=session.item
+  if(!item){show('pickup',false);return}
+  if(award)itemSound(item.kind)
+  const w=$('app').clientWidth,h=$('app').clientHeight
+  const narrow=w/h<.82
+  const fraction=Math.max(0,Math.min(1,(now-item.start)/item.life))
+  const approach=reduced?1:1-(1-Math.min(1,fraction*2.15))**3
+  const size=Math.min(147,w*.237,h*.218)
+  const offset=narrow ? .327 : Math.min(.295,Math.max(.215,.34*h/w))
+  if(!item.hit||!item.scale){
+    if(!item.scale)item.useKnee=item.kind==='gem'&&motion.frame?.knees
+    item.approach=approach
+    item.x=.5+(item.side?1:-1)*offset*(.69+.31*approach)
+    item.y=(narrow ? .418 : .48)-(1-approach)*.092+(reduced?0:Math.sin(now*.004)*.013)
+    item.scale=size/h*(.57+.43*approach)
+  }
+  const pixels=item.scale*h
+  pickup.style.width=pixels+'px';pickup.style.height=pixels+'px'
+  pickup.style.left=(100*item.x)+'%';pickup.style.top=(100*item.y)+'%'
+  pickup.dataset.kind=item.kind
+  pickup.classList.toggle('burst',!!item.hit)
+  ring.style.strokeDashoffset=fraction*100
+  pickup.disabled=!session.trial||!!item.hit
+  txt('pickupLabel',session.trial?tr('tapItem'):tr(item.useKnee?'liftLeg':item.kind)[item.side])
+  txt('pickupScore','+'+item.award+' ★')
+  show('pickup')
+}
+function itemSound(kind){
+  sound(kind==='rock'?[196,392,784]:kind==='gem'?[784,988,1175]:[659,784,988,1319],.068)
+}
 function reward(){
   let bonus=session.reward>1
   sound(bonus?[660,880,1047,1320]:[784,1047],.084)
@@ -281,12 +320,17 @@ function move(){
   lastTap=now
 }
 document.addEventListener('pointerdown',e=>{
-  if(e.target.closest('[data-act]')?.dataset.act==='pause')return
+  if(['pause','collect'].includes(e.target.closest('[data-act]')?.dataset.act))return
   if(e.isPrimary)move()
 })
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(overlay)closeDialog();else if(screen!=='home')pause();return}
   if(overlay)return
+  if(screen==='run'&&session.trial&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+    e.preventDefault()
+    if(!e.repeat&&session.item?.side===(e.key==='ArrowLeft'?0:1))action('collect')
+    return
+  }
   if(screen==='run'&&(e.key===' '||e.key==='ArrowUp')){
     e.preventDefault();if(!e.repeat)move()
   }else if(screen==='home'&&['ArrowLeft','ArrowRight'].includes(e.key))action(e.key==='ArrowLeft'?'prev':'next')
@@ -297,6 +341,10 @@ document.addEventListener('click',e=>{
   else if(e.target===$('modal'))closeDialog()
 })
 function action(a){
+  if(a==='collect'){
+    if(screen==='run'&&session?.trial&&session.collect(performance.now()))itemSound(session.item.kind)
+    return
+  }
   if(a==='tap'){move();return}
   if(a==='lang'){
     prefs.language=prefs.language==='en'?'th':'en'
@@ -355,7 +403,7 @@ function update(now,dt){
       show('count',false);screen='run';idleStart=now;show('tap',session.trial)
       show('moves',!session.trial);show('pace');paceHud()
       session.jackMark=motion.jacks
-      motion.clearSteps()
+      motion.beginRun()
     }
   }else if(screen==='run'){
     const speed=session.trial?(now-lastTap<Math.min(880,Math.max(510,84000/tapRate))?1:0):motion.velocity(now)
@@ -363,6 +411,7 @@ function update(now,dt){
     if(!session.trial&&now-idleStart>30000)return pause()
     const trackingGap=!session.trial&&(!motion.frame?.body||!motion.current(now))&&now-motion.lastRun<950
     if(session.update(dt,speed,session.trial?tapRate:motion.pace*60,trackingGap))reward()
+    itemHud(now,motion)
     paceHud()
     if(prefs.music&&context?.state==='running'){
       music??=new Music(context,prefs.place)
@@ -379,7 +428,7 @@ function update(now,dt){
       const key=now<showJackUntil?'jack':!motion.current(now)?'wait':speed?'running':motion.action==='running'?'ready':motion.action
       if($('prompt').dataset.pose!==key)$('prompt').dataset.pose=key
       txt('prompt',tr(key)+(key==='jack'?' +1':''))
-      show('prompt',key!=='running')
+      show('prompt',key!=='running'&&(!session.item||['jack','lower','face','find'].includes(key)))
     }
     if(session.completed)finish()
   }

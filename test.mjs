@@ -230,3 +230,62 @@ test('short camera gaps freeze charge without awarding distance, time or points'
   assert.equal(r.charge,0)
   assert.equal(r.turbo,false)
 })
+
+test('jacks use elbow height and bounce when wrists and legs leave the view',()=>{
+  for(const fps of [6,9,15]){
+    const m=calibrated()
+    for(let j=0;j<4*fps;j++){
+      const t=1100+j*1000/fps,step=j%fps/fps
+      const spread=step>=.24&&step<.72
+      const frame=cropped(t,{jack:spread?1:0,bounce:.022*Math.sin(step*Math.PI)**2})
+      for(const i of [15,16,17,18,19,20])frame.points[i].y=spread?-.05:1.1
+      m.scan(frame)
+      assert.equal(m.velocity(t),0)
+    }
+    assert.equal(m.jacks,4)
+  }
+})
+test('a single arm and a static two-arm stretch cannot count as jacks',()=>{
+  const m=calibrated()
+  for(let j=0;j<30;j++)m.scan(cropped(1100+j*70,{hand:j%12<6,bounce:.033*Math.sin(j)}))
+  for(let j=0;j<20;j++)m.scan(cropped(3200+j*70))
+  for(let j=0;j<25;j++)m.scan(cropped(4600+j*70,{jack:j<15?1:0}))
+  assert.equal(m.jacks,0)
+})
+test('rock needs a fresh reach on its own side, cannot double-score a hold',()=>{
+  const r=new Run(60,false),m=calibrated()
+  r.active=3;r.speed=3
+  m.scan(person(1100))
+  r.updateItem(1100,m)
+  assert.equal(r.item.side,1)
+  m.scan(cropped(1300,{hand:1}))
+  assert.equal(r.updateItem(1300,m),0)
+  m.scan(cropped(1500))
+  const frame=cropped(1600)
+  frame.points[16].x=.12;frame.points[16].y=.21
+  m.scan(frame)
+  assert.equal(r.updateItem(1600,m),3)
+  assert.equal(r.updateItem(1650,m),0)
+  assert.equal(r.total,3);assert.equal(r.hits,1)
+  r.updateItem(2650,m);assert.equal(r.item,null)
+})
+test('high knee can collect a gem and Turbo doubles its value',()=>{
+  const r=new Run(60,false),m=calibrated()
+  r.active=4;r.speed=4;r.turbo=true;r.itemIndex=1
+  r.updateItem(1100,m)
+  const frame=cropped(1220,{},26)
+  frame.points[25].y=.525
+  m.scan(frame)
+  assert.equal(r.updateItem(1220,m),8)
+  assert.equal(r.itemStars,8);assert.equal(r.total,8)
+})
+test('misses and pauses have no penalty and never grant a stale reward',()=>{
+  const r=new Run(60,true)
+  r.active=3;r.speed=2;r.updateItem(1100)
+  r.updateItem(5500)
+  assert.equal(r.collect(5610),0)
+  assert.equal(r.total,0)
+  r.active=7;r.updateItem(6000);assert(r.item)
+  r.cancelItem();assert.equal(r.collect(6080),0)
+  assert.equal(r.hits,0)
+})

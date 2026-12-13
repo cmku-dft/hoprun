@@ -29,6 +29,60 @@ function pile(){
   }
   return {b,pack}
 }
+// Voxel items use the same scene lighting as the runner, positioned in
+// camera space so their hit rings stay aligned across screen orientations.
+function trailItems(){
+  const material=new T.MeshLambertMaterial()
+  const rock=pile(),crystal=pile(),bird=pile()
+  const slate=['#2b3455','#45527c','#667ca2','#93abd0','#c1ddf8']
+  rock.b(slate[0],0,0,0,1.21,1.13,1.06)
+  rock.b(slate[1],0,.02,0,1.49,.72,1.01)
+  rock.b(slate[2],0,.12,0,.86,1.19,1.12)
+  rock.b(slate[2],0,.04,0,1.24,1.02,1.19)
+  rock.b(slate[3],-.12,.48,.02,1.05,.29,.94)
+  rock.b(slate[4],-.17,.64,0,.76,.11,.6)
+  for(const [x,y,w,h,i] of [[-.41,.28,.36,.26,3],[.38,.36,.43,.17,3],[-.45,-.3,.27,.2,1],[.42,-.26,.27,.36,1],[-.18,-.45,.34,.12,0],[.28,-.08,.16,.12,1],[-.48,.35,.2,.09,4]]){
+    rock.b(slate[i],x,y,.606,w,h,.053)
+  }
+  for(const [x,y] of [[.14,.54],[.05,.41],[-.04,.27],[-.13,.14],[0,.06],[.12,-.015],[.02,-.16],[-.08,-.30],[-.16,-.41]]){
+    rock.b('#ff751e',x,y,.65,.22,.19,.06);rock.b('#fff767',x,y,.69,.116,.167,.026)
+  }
+  const gemColors=['#173480','#1755e2','#1898ff','#00d9ea','#40faff','#c2ffff']
+  for(let j=0;j<9;j++){
+    const y=(4-j)*.162,w=[.94,1.2,1.49,1.49,1.25,1,.77,.49,.23][j]
+    crystal.b(gemColors[j<3?3:1],0,y,0,w,.166,w*.53)
+    crystal.b(gemColors[j<3?5:3],-w*.23,y,w*.277,w*.34,.166,.045)
+    crystal.b(gemColors[j<3?4:2],w*.02,y,w*.296,w*.24,.166,.068)
+    crystal.b(gemColors[j<3?2:0],w*.39,y,w*.257,w*.19,.166,.045)
+  }
+  crystal.b('#ffffff',-.39,.352,.48,.099,.381,.049)
+  crystal.b('#ffffff',-.39,.352,.48,.318,.094,.049)
+  bird.b('#0064ac',0,.07,0,1.05,.78,.74)
+  bird.b('#20c8fb',0,.24,.023,.91,.81,.8)
+  bird.b('#17a7f1',0,.04,.023,1.06,.49,.78)
+  bird.b('#eaffff',0,-.118,.422,.76,.43,.147)
+  for(const i of [-1,1]){
+    bird.b('#fff',i*.238,.255,.425,.253,.26,.06)
+    bird.b('#142552',i*.212,.239,.47,.14,.196,.05)
+    bird.b('#fff',i*.226,.29,.51,.053,.06,.035)
+    bird.b('#ff9394',i*.36,.056,.44,.13,.093,.087)
+    bird.b('#0f90de',i*.625,.09,0,.281,.39,.409,.48*i)
+    bird.b('#73e6ff',i*.77,.22,0,.28,.29,.35,.48*i)
+    bird.b('#cffcff',i*.873,.33,0,.145,.18,.29,.48*i)
+  }
+  bird.b('#1eb2f6',-.096,.697,0,.186,.238,.25,.45)
+  bird.b('#ff8622',0,.033,.48,.188,.154,.221)
+  bird.b('#ffe031',0,.096,.53,.27,.098,.221)
+  bird.b('#ed2d3b',0,-.508,.19,.51,.408,.452)
+  bird.b('#ff595d',0,-.39,.19,.59,.141,.513)
+  bird.b('#ffdf22',0,-.51,.45,.113,.437,.073)
+  const group=new T.Group()
+  const models={rock:rock.pack(material,false),gem:crystal.pack(material,false),bird:bird.pack(material,false)}
+  group.add(...Object.values(models))
+  group.visible=false
+  return {group,models}
+}
+
 function rng(i) {let n=i*7171+368;return ()=>{n=(n*16807)%2147483647;return n/2147483647}}
 function scenery(id,idx,mat){
   const {b,pack}=pile(),r=rng(idx+3)
@@ -282,6 +336,7 @@ export class World{
     scene.add(new T.HemisphereLight('#fffaff','#ffdee8',2.13),sun,sun.target)
     const fill=new T.DirectionalLight(0xc6faff,.462);fill.position.set(3,3,-4);scene.add(fill)
     this.camera=new T.PerspectiveCamera(43,1,.15,116)
+    this.items=trailItems();this.camera.add(this.items.group);scene.add(this.camera)
     this.runners=[0,1,2].map(createRunner)
     this.bend={value:0}
     this.terrain=new T.MeshLambertMaterial()
@@ -390,6 +445,16 @@ export class World{
         this.burst.setMatrixAt(i,ob.matrix)
       }
       this.burst.instanceMatrix.needsUpdate=true
+    }
+    const item=state.item,items=this.items
+    items.group.visible=!!item&&!item.hit&&!menu&&!picture
+    if(items.group.visible){
+      for(const key in items.models)items.models[key].visible=key===item.kind
+      const depth=3.6+3.8*(1-item.approach)
+      const height=depth*2*Math.tan(c.fov*Math.PI/360)
+      items.group.position.set((item.x-.5)*height*aspect,(.5-item.y)*height,-depth)
+      items.group.scale.setScalar(height*item.scale*(item.kind==='gem' ? .49 : .43))
+      items.group.rotation.set(.11,-Math.atan2(items.group.position.x,depth)+Math.sin(t*3)*.21,Math.sin(t*4)*.09)
     }
     renderer.render(this.scene,c)
   }

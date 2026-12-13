@@ -3,6 +3,7 @@ export class Run {
     this.goal=goal;this.trial=trial
     this.active=0;this.distance=0;this.stars=0;this.phase=0;this.speed=0;this.spark=0
     this.reward=0;this.extra=0
+    this.item=null;this.nextItem=2.5;this.itemIndex=0;this.hits=0;this.itemStars=0
     this.resetPace()
   }
   resetPace(){
@@ -52,7 +53,44 @@ export class Run {
     if(this.reward)this.spark=1
     return this.reward>0
   }
-  get total(){return this.stars+4*Math.floor(this.stars/10)+this.extra}
+  cancelItem(){
+    if(this.item)this.nextItem=this.active+2.4
+    this.item=null
+  }
+  updateItem(now,motion){
+    if(this.completed){this.cancelItem();return 0}
+    if(!this.item&&this.speed&&this.active>=this.nextItem){
+      const index=this.itemIndex++
+      const kind=['rock','gem','bird'][index%3]
+      const side=[1,0,1,0,1,0,0,1][index%8]
+      this.item={kind,side,start:now,life:4400,hit:0,award:0}
+    }
+    const item=this.item
+    if(!item)return 0
+    if(item.hit){
+      if(now-item.hit>810)this.item=null
+      return 0
+    }
+    if(now-item.start>=item.life){
+      this.item=null;this.nextItem=this.active+3
+      return 0
+    }
+    if(!this.trial&&motion?.frame?.body&&motion.current(now)&&!motion.openAt){
+      const g=motion.gestures[item.side]
+      if(g&&g.time>=item.start&&now-g.time<350)return this.collect(now)
+    }
+    return 0
+  }
+  collect(now){
+    const item=this.item
+    if(!item||item.hit||this.completed||now-item.start>=item.life)return 0
+    const amount=({rock:3,gem:4,bird:5})[item.kind]*(this.turbo?2:1)
+    item.hit=now;item.award=amount
+    this.hits++;this.itemStars+=amount
+    this.nextItem=this.active+4.5
+    return amount
+  }
+  get total(){return this.stars+4*Math.floor(this.stars/10)+this.extra+this.itemStars}
 }
 // NCCOR Youth Compendium 15100X, smoothed METy. Gross energy, not active calories.
 // The formula and reference population are documented in README.md.

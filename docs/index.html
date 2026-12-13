@@ -327,6 +327,26 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
  #home .rtop .bubble{font-size:18px}
  #home #language{font-size:14px}
 }
+/* A live ring follows the 3D item. Touch input is for practice only. */
+#pickup{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;--ring:#ffda4a;--label:#1d3053;opacity:1;transition:none;z-index:2;overflow:visible;border-radius:50%;font-weight:800}
+#pickup:disabled{pointer-events:none;opacity:1}
+#pickup[data-kind=gem]{--ring:#62faff}
+#pickup[data-kind=bird]{--ring:#fff58a}
+#pickup .halo{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 2px #12295077)}
+#pickup .countRing{stroke:var(--ring)}
+#pickupLabel{position:absolute;top:95%;white-space:nowrap;background:var(--label);color:white;padding:.26em .76em;border:2.5px solid var(--ring);border-radius:1em;box-shadow:0 3px 0 #162f5855;font-size:clamp(15px,2.5vmin,22px)}
+#pickupScore{display:none;white-space:nowrap;font:1000 clamp(28px,6vmin,52px)/1 Nunito,Kanit,sans-serif;paint-order:stroke fill;-webkit-text-stroke:.17em #152953;color:#fff54a;filter:drop-shadow(0 4px 0 #172b55)}
+#pickup.burst .halo,#pickup.burst #pickupLabel{display:none}
+#pickup.burst #pickupScore{display:block;animation:popItem .8s ease-out both}
+#pickup.burst i{position:absolute;width:12%;height:12%;background:var(--ring);border-radius:2px;animation:shard .62s ease-out both}
+#pickup.burst i:nth-of-type(2n){background:#fff;width:8%;height:8%}
+#prompt[data-pose=lower]{background:#31268dec;color:white}
+.bonusLine{display:flex;gap:.32em;justify-content:center;align-items:center;font-weight:700;color:#22599c}
+.bonusLine svg{height:1.32em;width:1.32em}
+@keyframes shard{from{transform:rotate(var(--ray)) translateY(-100%)}to{transform:rotate(var(--ray)) translateY(-620%) scale(.32);opacity:0}}
+@keyframes popItem{0%{transform:scale(.4)}20%{transform:scale(1.13)}65%{opacity:1}100%{opacity:0;transform:translateY(-80%)}}
+@media(max-width:530px),(max-height:420px){#pickupLabel{padding:.24em .63em;font-size:14px}}
+@media(prefers-reduced-motion:reduce){#pickup.burst i{display:none}}
 </style>
 </head>
 <body>
@@ -407,6 +427,15 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
   <div class="corner rtop"><button class="bubble" data-act="pause" aria-label="พักเกม"><svg><use href="#pause"/></svg></button></div>
   <div class="race"><div id="time">00:00</div><div class="track"><i id="progress"></i></div><small id="target"></small></div>
   <div id="prompt" hidden></div>
+  <button id="pickup" data-act="collect" hidden>
+    <svg class="halo" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="47" fill="none" stroke="#162d58" stroke-width="7"/>
+      <circle class="countRing" cx="50" cy="50" r="47" pathLength="100" transform="rotate(-90 50 50)" stroke-dasharray="100" stroke-width="4.4" stroke-linecap="round" fill="none"/>
+      <path d="M13 3L16 12L24 15L16 18L13 27L10 18L2 15L10 12Z M86 68L89 77L97 80L89 83L86 92L83 83L75 80L83 77Z" fill="white"/>
+    </svg>
+    <span id="pickupLabel"></span>
+    <span id="pickupScore"></span>
+  </button>
   <div id="moves" hidden>
     <div id="totalJacks"><span></span><b>0</b></div>
     <button id="mirror" class="option" data-act="mirror"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10A9 9 0 0 1 19 6L21 9M21 4V9H16M21 14A9 9 0 0 1 5 18L3 15M3 20V15H8" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>
@@ -78996,6 +79025,60 @@ function pile(){
   }
   return {b,pack}
 }
+// Voxel items use the same scene lighting as the runner, positioned in
+// camera space so their hit rings stay aligned across screen orientations.
+function trailItems(){
+  const material=new T.MeshLambertMaterial()
+  const rock=pile(),crystal=pile(),bird=pile()
+  const slate=['#2b3455','#45527c','#667ca2','#93abd0','#c1ddf8']
+  rock.b(slate[0],0,0,0,1.21,1.13,1.06)
+  rock.b(slate[1],0,.02,0,1.49,.72,1.01)
+  rock.b(slate[2],0,.12,0,.86,1.19,1.12)
+  rock.b(slate[2],0,.04,0,1.24,1.02,1.19)
+  rock.b(slate[3],-.12,.48,.02,1.05,.29,.94)
+  rock.b(slate[4],-.17,.64,0,.76,.11,.6)
+  for(const [x,y,w,h,i] of [[-.41,.28,.36,.26,3],[.38,.36,.43,.17,3],[-.45,-.3,.27,.2,1],[.42,-.26,.27,.36,1],[-.18,-.45,.34,.12,0],[.28,-.08,.16,.12,1],[-.48,.35,.2,.09,4]]){
+    rock.b(slate[i],x,y,.606,w,h,.053)
+  }
+  for(const [x,y] of [[.14,.54],[.05,.41],[-.04,.27],[-.13,.14],[0,.06],[.12,-.015],[.02,-.16],[-.08,-.30],[-.16,-.41]]){
+    rock.b('#ff751e',x,y,.65,.22,.19,.06);rock.b('#fff767',x,y,.69,.116,.167,.026)
+  }
+  const gemColors=['#173480','#1755e2','#1898ff','#00d9ea','#40faff','#c2ffff']
+  for(let j=0;j<9;j++){
+    const y=(4-j)*.162,w=[.94,1.2,1.49,1.49,1.25,1,.77,.49,.23][j]
+    crystal.b(gemColors[j<3?3:1],0,y,0,w,.166,w*.53)
+    crystal.b(gemColors[j<3?5:3],-w*.23,y,w*.277,w*.34,.166,.045)
+    crystal.b(gemColors[j<3?4:2],w*.02,y,w*.296,w*.24,.166,.068)
+    crystal.b(gemColors[j<3?2:0],w*.39,y,w*.257,w*.19,.166,.045)
+  }
+  crystal.b('#ffffff',-.39,.352,.48,.099,.381,.049)
+  crystal.b('#ffffff',-.39,.352,.48,.318,.094,.049)
+  bird.b('#0064ac',0,.07,0,1.05,.78,.74)
+  bird.b('#20c8fb',0,.24,.023,.91,.81,.8)
+  bird.b('#17a7f1',0,.04,.023,1.06,.49,.78)
+  bird.b('#eaffff',0,-.118,.422,.76,.43,.147)
+  for(const i of [-1,1]){
+    bird.b('#fff',i*.238,.255,.425,.253,.26,.06)
+    bird.b('#142552',i*.212,.239,.47,.14,.196,.05)
+    bird.b('#fff',i*.226,.29,.51,.053,.06,.035)
+    bird.b('#ff9394',i*.36,.056,.44,.13,.093,.087)
+    bird.b('#0f90de',i*.625,.09,0,.281,.39,.409,.48*i)
+    bird.b('#73e6ff',i*.77,.22,0,.28,.29,.35,.48*i)
+    bird.b('#cffcff',i*.873,.33,0,.145,.18,.29,.48*i)
+  }
+  bird.b('#1eb2f6',-.096,.697,0,.186,.238,.25,.45)
+  bird.b('#ff8622',0,.033,.48,.188,.154,.221)
+  bird.b('#ffe031',0,.096,.53,.27,.098,.221)
+  bird.b('#ed2d3b',0,-.508,.19,.51,.408,.452)
+  bird.b('#ff595d',0,-.39,.19,.59,.141,.513)
+  bird.b('#ffdf22',0,-.51,.45,.113,.437,.073)
+  const group=new T.Group()
+  const models={rock:rock.pack(material,false),gem:crystal.pack(material,false),bird:bird.pack(material,false)}
+  group.add(...Object.values(models))
+  group.visible=false
+  return {group,models}
+}
+
 function rng(i) {let n=i*7171+368;return ()=>{n=(n*16807)%2147483647;return n/2147483647}}
 function scenery(id,idx,mat){
   const {b,pack}=pile(),r=rng(idx+3)
@@ -79249,6 +79332,7 @@ class World{
     scene.add(new T.HemisphereLight('#fffaff','#ffdee8',2.13),sun,sun.target)
     const fill=new T.DirectionalLight(0xc6faff,.462);fill.position.set(3,3,-4);scene.add(fill)
     this.camera=new T.PerspectiveCamera(43,1,.15,116)
+    this.items=trailItems();this.camera.add(this.items.group);scene.add(this.camera)
     this.runners=[0,1,2].map(createRunner)
     this.bend={value:0}
     this.terrain=new T.MeshLambertMaterial()
@@ -79357,6 +79441,16 @@ class World{
         this.burst.setMatrixAt(i,ob.matrix)
       }
       this.burst.instanceMatrix.needsUpdate=true
+    }
+    const item=state.item,items=this.items
+    items.group.visible=!!item&&!item.hit&&!menu&&!picture
+    if(items.group.visible){
+      for(const key in items.models)items.models[key].visible=key===item.kind
+      const depth=3.6+3.8*(1-item.approach)
+      const height=depth*2*Math.tan(c.fov*Math.PI/360)
+      items.group.position.set((item.x-.5)*height*aspect,(.5-item.y)*height,-depth)
+      items.group.scale.setScalar(height*item.scale*(item.kind==='gem' ? .49 : .43))
+      items.group.rotation.set(.11,-Math.atan2(items.group.position.x,depth)+Math.sin(t*3)*.21,Math.sin(t*4)*.09)
     }
     renderer.render(this.scene,c)
   }
@@ -79546,11 +79640,29 @@ function poseData(raw,world,ratio){
   const height=mean(hip,shoulder)
   const ground=feet?Math.min(p[27].y,p[28].y):null
   const legsApart=legGap>(feet?Math.max(.91,1.36*s/size):Math.max(.64,.93*s/size))
-  const closed=(feet||knees)&&wrists&&legGap<(feet ? .77 : .57)&&[0,1].every(i=>p[15+i].y<hip+.38*size)
-  const open=legsApart&&up.every(Boolean)&&[0,1].every(i=>p[15+i].y>shoulder+.43*size)
+  const raised=[],lowered=[],reach=[],kneeUp=[]
+  for(let i=0;i<2;i++){
+    const w=p[15+i],e=p[13+i],sh=p[11+i],k=p[25+i],h=p[23+i]
+    const wristY=(w.y-sh.y)/size,elbowY=(e.y-sh.y)/size
+    const outside=(i?1:-1)*(w.x-sh.x)/size
+    const elbowOut=(i?1:-1)*(e.x-sh.x)/size
+    // Elbows remain useful even if hands travel past the top or sides.
+    raised[i]=(w.seen&&wristY>.12)||(e.seen&&elbowY>.018)||
+      (!w.seen&&e.seen&&elbowY>-.12&&elbowOut>.27)
+    lowered[i]=!raised[i]&&((w.seen&&wristY<-.47)||(e.seen&&elbowY<-.365))
+    // Screen sides match the mirrored preview. Ignore ordinary low arm swings.
+    const push=w.seen&&e.seen&&wristY>-.31&&elbowY>-.30&&(w.z-sh.z)/size>.56
+    reach[i]=!!(push||raised[i]||(w.seen&&outside>.48&&wristY>-.56)||
+      (e.seen&&elbowOut>.34&&elbowY>-.24))
+    const ankleLift=feet?(p[27+i].y-p[28-i].y)/size:0
+    kneeUp[i]=!!(k.seen&&((k.y-h.y)/size>-.29||((k.y-h.y)/size>-.59&&ankleLift>.62)))
+  }
+  const closed=lowered.every(Boolean)&&(!knees||!legsApart)
+  const open=raised.every(Boolean)
+  const spreadLegs=legsApart||(knees&&Math.abs(p[25].x-p[26].x)/size>.60)
   // Relaxed stance, with no requirement on foot spacing or wrist position.
   const aligned=body&&!high.every(Boolean)
-  return {body,frontFacing,knees,feet,size,rig,up,high,center,shoulder,hip,height,ground,ankle,knee,kneeHeight,arm,open,closed,legsApart,aligned}
+  return {body,frontFacing,knees,feet,size,rig,up,high,center,shoulder,hip,height,ground,ankle,knee,kneeHeight,arm,open,closed,legsApart,aligned,spreadLegs,raised,lowered,reach,kneeUp}
 }
 
 class Motion {
@@ -79566,9 +79678,23 @@ class Motion {
     this.turns=[];this.extreme=null;this.direction=0
     this.lastRun=-1e5
   }
+  beginRun(){
+    this.clearSteps()
+    const f=this.frame
+    if(!f?.body)return
+    // Use the resting stance seen in the countdown, but not its scores.
+    if(f.lowered.every(Boolean)){
+      this.closedAt=this.lastFrame
+      this.jackFrames.push({time:this.lastFrame,hip:f.hip,height:f.height,wide:f.spreadLegs})
+    }
+    this.wasReaching=f.reach.slice()
+    this.wasKicking=f.kneeUp.slice()
+  }
   clearSteps(){
     this.clearStride()
-    this.closedAt=-1e5;this.openAt=0;this.flightAt=-1e5
+    this.closedAt=-1e5;this.openAt=0;this.lastJack=-1e5
+    this.jackFrames=[];this.upAt=[-1e5,-1e5];this.downAt=[-1e5,-1e5]
+    this.gestures=[null,null];this.wasReaching=[false,false];this.wasKicking=[false,false]
   }
   scan({points,world,ratio,time}){
     const f=poseData(points,world,ratio)
@@ -79608,20 +79734,18 @@ class Motion {
     }
     f.rig.lift=bound(Math.min(rise,air)*1.35,0,.73)
     const inFlight=f.feet?rise>.064&&air>.065:rise>.095
-    if(inFlight)this.flightAt=time
-    if(f.closed&&!this.openAt)this.closedAt=time
-    if(f.open&&time-this.closedAt<1800&&!this.openAt)this.openAt=time
-    if(this.openAt&&time-this.openAt>2050)this.openAt=0
-    let jack=false
-    if(f.closed&&this.openAt){
-      if(time-this.openAt>110&&this.flightAt>=this.openAt-650&&time-this.flightAt<1800){
-        this.jacks++;jack=true;this.lastAction=time
-      }
-      this.openAt=0;this.closedAt=time
-    }
-    const both=f.up[0]&&f.up[1]
+    const jack=this.jumpingJack(f,time,unit)
+    const both=f.open
     const armsWide=f.rig.limb.every(l=>l.arm&&l.arm[1]>-.14&&Math.abs(l.arm[0])>.23)
     const spread=both||armsWide||this.openAt||(f.legsApart&&f.up.some(Boolean))||f.high.every(Boolean)
+    for(let i=0;i<2;i++){
+      const hand=f.reach[i]&&!this.wasReaching[i]
+      const leg=f.kneeUp[i]&&!this.wasKicking[i]&&!f.kneeUp[1-i]
+      if(!spread&&!jack&&!f.reach[1-i]&&(hand||leg)){
+        this.gestures[i]={time,kind:hand?'hand':'leg'}
+      }
+      this.wasReaching[i]=f.reach[i];this.wasKicking[i]=f.kneeUp[i]
+    }
     if(spread){
       this.clearStride()
     }else{
@@ -79635,10 +79759,41 @@ class Motion {
     const kneeLift=f.high[0]!==f.high[1]||Math.abs(f.knee)>.27
     const raised=f.up.some(Boolean)
     const reach=f.rig.limb.every(l=>l.arm&&Math.abs(l.arm[0])>.32&&Math.abs(l.arm[1])<.32)
-    this.action=jack?'jack':f.open?'star':active?'running':both?'hands':raised?'hand':kneeLift?'knee':inFlight?'jump':reach?'stretch':Math.abs(f.rig.lean)>.18?'lean':(this.steps.length||this.turns.length)?'swing':'ready'
+    this.action=jack?'jack':this.openAt?'lower':f.open?'star':active?'running':both?'hands':raised?'hand':kneeLift?'knee':inFlight?'jump':reach?'stretch':Math.abs(f.rig.lean)>.18?'lean':(this.steps.length||this.turns.length)?'swing':'ready'
     if((!['ready','swing'].includes(this.action)&&this.action!==this.lastLabel)||active)this.lastAction=time
     this.lastLabel=this.action
     this.level=active?Math.min(1,this.pace/3.7):Math.min(1,Math.max(Math.abs(f.knee),Math.abs(f.arm??0),Math.abs(rise)*3))
+  }
+  jumpingJack(f,time,unit){
+    // A jack is one down-up-down cycle. The left and right sides may be
+    // sampled in different frames, and the jump can precede the raised arms.
+    for(let i=0;i<2;i++){
+      if(f.raised[i]){this.upAt[i]=time;this.downAt[i]=-1e5}
+      if(f.lowered[i]){this.downAt[i]=time;this.upAt[i]=-1e5}
+    }
+    const high=this.upAt.every(t=>time-t<240)
+    const low=this.downAt.every(t=>time-t<260)
+    this.jackFrames.push({time,hip:f.hip,height:f.height,wide:f.spreadLegs})
+    const start=this.openAt?this.openAt-680:time-680
+    this.jackFrames=this.jackFrames.filter(x=>x.time>=start)
+    if(this.openAt&&time-this.openAt>2700){this.openAt=0;this.closedAt=-1e5}
+    if(high&&!this.openAt&&time-this.closedAt<2200)this.openAt=time
+    if(!low)return false
+    this.closedAt=time
+    if(!this.openAt)return false
+    const duration=time-this.openAt
+    this.openAt=0
+    const frames=this.jackFrames
+    this.jackFrames=[frames.at(-1)]
+    if(duration<90||time-this.lastJack<350)return false
+    const range=key=>{
+      const values=frames.map(x=>x[key])
+      return (Math.max(...values)-Math.min(...values))/unit
+    }
+    const wide=frames.some(x=>x.wide)
+    if(range('hip')<(wide ? .019 : .044)||range('height')<(wide ? .026 : .061))return false
+    this.jacks++;this.lastJack=time;this.lastAction=time
+    return true
   }
   bouncing(f,time,unit){
     // Track alternating rises and falls of the torso. Require both the
@@ -79794,6 +79949,7 @@ class Run {
     this.goal=goal;this.trial=trial
     this.active=0;this.distance=0;this.stars=0;this.phase=0;this.speed=0;this.spark=0
     this.reward=0;this.extra=0
+    this.item=null;this.nextItem=2.5;this.itemIndex=0;this.hits=0;this.itemStars=0
     this.resetPace()
   }
   resetPace(){
@@ -79843,7 +79999,44 @@ class Run {
     if(this.reward)this.spark=1
     return this.reward>0
   }
-  get total(){return this.stars+4*Math.floor(this.stars/10)+this.extra}
+  cancelItem(){
+    if(this.item)this.nextItem=this.active+2.4
+    this.item=null
+  }
+  updateItem(now,motion){
+    if(this.completed){this.cancelItem();return 0}
+    if(!this.item&&this.speed&&this.active>=this.nextItem){
+      const index=this.itemIndex++
+      const kind=['rock','gem','bird'][index%3]
+      const side=[1,0,1,0,1,0,0,1][index%8]
+      this.item={kind,side,start:now,life:4400,hit:0,award:0}
+    }
+    const item=this.item
+    if(!item)return 0
+    if(item.hit){
+      if(now-item.hit>810)this.item=null
+      return 0
+    }
+    if(now-item.start>=item.life){
+      this.item=null;this.nextItem=this.active+3
+      return 0
+    }
+    if(!this.trial&&motion?.frame?.body&&motion.current(now)&&!motion.openAt){
+      const g=motion.gestures[item.side]
+      if(g&&g.time>=item.start&&now-g.time<350)return this.collect(now)
+    }
+    return 0
+  }
+  collect(now){
+    const item=this.item
+    if(!item||item.hit||this.completed||now-item.start>=item.life)return 0
+    const amount=({rock:3,gem:4,bird:5})[item.kind]*(this.turbo?2:1)
+    item.hit=now;item.award=amount
+    this.hits++;this.itemStars+=amount
+    this.nextItem=this.active+4.5
+    return amount
+  }
+  get total(){return this.stars+4*Math.floor(this.stars/10)+this.extra+this.itemStars}
 }
 // NCCOR Youth Compendium 15100X, smoothed METy. Gross energy, not active calories.
 // The formula and reference population are documented in README.md.
@@ -79953,6 +80146,8 @@ class Music {
 
 const copyBook={
   th:{
+    lower:'ลดแขนลง',items:'ไอเทม',itemBonus:'ดาวโบนัส',
+    liftLeg:['ยกเข่าซ้าย','ยกเข่าขวา'],rock:['ชกซ้าย','ชกขวา'],gem:['แตะซ้าย','แตะขวา'],bird:['รับของซ้าย','รับของขวา'],tapItem:'แตะเลย!',
     musicOn:'เปิดเพลง',musicOff:'ปิดเพลง',idle:'พร้อม',jog:'วิ่งเบา',run:'วิ่ง',sprint:'สปรินต์',turbo:'เทอร์โบ',
     spm:'ก้าว/นาที',taps:'แตะ/นาที',boost:'เทอร์โบ',double:'ดาว ×2',
     title:'Hop Run • วิ่งผจญภัย',place:['สวนริมบึง','เมืองลูกกวาด','หุบเขาหิมะ'],friends:['ฟ็อกซี่','โมจิ','เปาเปา'],
@@ -79962,7 +80157,7 @@ const copyBook={
     preview:'ซ่อนหรือแสดงภาพกล้อง',close:'ปิด',lang:'English',chooseMap:'เลือกแผนที่',chooseTime:'เลือกเวลาวิ่ง',
     timerHint:'เวลาจะเดินเมื่อวิ่งหรือเด้งตัวเป็นจังหวะ',records:'ผลงานบนเครื่องนี้',tours:'รอบที่วิ่งจบ',
     duration:'เวลาวิ่งรวม',local:'รวมทุกคนที่ใช้เบราว์เซอร์นี้ เฉพาะโหมดกล้อง',return:'กลับไปเล่น',gotIt:'เข้าใจแล้ว',
-    steps:['เลือกตัวละคร แผนที่ และเวลา แล้วกดเริ่มวิ่ง','ตั้งเครื่องให้นิ่ง หันเข้ากล้อง ให้เห็นตั้งแต่หัวถึงสะโพก แล้วยืนนิ่งสักครู่','วิ่งอยู่กับที่หรือเด้งตัวขึ้นลงเบา ๆ เป็นจังหวะ เก็บดาวอัตโนมัติ ผ่านซุ้มได้โบนัสอีก 4 ดวง','ดูความถี่ก้าวโดยประมาณที่มุมซ้าย วิ่งสปรินต์ 5 วินาทีเพื่อเข้าเทอร์โบ วิ่งเร็วขึ้นและได้ดาวสองเท่าจนกว่าจะชะลอ','ถ้าจะนับกระโดดตบ ให้เห็นมือและเข่าด้วย กดปุ่มกระจกเพื่อดูท่าจากด้านหน้า เกมนับกระโดดตบแยกจากเวลาวิ่ง'],
+    steps:['เลือกตัวละคร แผนที่ และเวลา แล้วกดเริ่มวิ่ง','ตั้งเครื่องให้นิ่ง หันเข้ากล้อง ให้เห็นตั้งแต่หัวถึงสะโพก แล้วยืนนิ่งสักครู่','วิ่งอยู่กับที่หรือเด้งตัวขึ้นลงเบา ๆ เป็นจังหวะ เก็บดาวอัตโนมัติ ผ่านซุ้มได้โบนัสอีก 4 ดวง','ดูความถี่ก้าวโดยประมาณที่มุมซ้าย วิ่งสปรินต์ 5 วินาทีเพื่อเข้าเทอร์โบ วิ่งเร็วขึ้นและได้ดาวสองเท่าจนกว่าจะชะลอ','กระโดดตบ เริ่มจากแขนลง กระโดดกางขาพร้อมยกสองแขน แล้วลดแขนกลับข้างตัว ให้กล้องเห็นศอกทั้งสองข้าง เกมนับแยกจากเวลาวิ่ง','ชกหินกลางอากาศ แตะเพชร หรือรับของจากนก ยื่นมือหรือยกเข่าสูงด้านเดียวกับไอเทมก่อนวงแหวนหมด พลาดได้โดยไม่เสียดาว','กดดูกระจกเพื่อดูท่าจากด้านหน้า โหมดทดลองให้แตะไอเทมบนจอ'],
     privacy:'ภาพประมวลผลในเครื่อง ไม่บันทึกวิดีโอหรือเสียง เล่นทีละคนในพื้นที่โล่งโดยมีผู้ใหญ่ดูแล',
     getReady:'เตรียมตัววิ่ง',againReady:'พร้อมวิ่งต่อไหม',camera:'กำลังเปิดกล้องหน้า…',loading:'กำลังโหลดตัวตรวจจับท่า (ครั้งแรกประมาณ 21 MB)…',
     guide:'หันเข้ากล้อง ให้เห็นหัวถึงสะโพก แล้วยืนนิ่งสักครู่',privacyShort:'เว้นที่ว่างสำหรับกางแขน • ภาพอยู่ในเครื่องเท่านั้น',
@@ -79982,6 +80177,8 @@ const copyBook={
     jack:'กระโดดตบ',front:'ดูกระจก',rear:'ดูด้านหลัง',calibrate:'จับท่าได้แล้ว!',wait:'กำลังหาตำแหน่ง…',switch:'เปลี่ยนมุมมอง'
   },
   en:{
+    lower:'Arms down',items:'Items',itemBonus:'bonus stars',
+    liftLeg:['Left knee','Right knee'],rock:['Punch left','Punch right'],gem:['Reach left','Reach right'],bird:['Catch left','Catch right'],tapItem:'Tap me!',
     musicOn:'Play music',musicOff:'Mute music',idle:'Ready',jog:'Jog',run:'Run',sprint:'Sprint',turbo:'Turbo',
     spm:'SPM',taps:'taps/min',boost:'Turbo',double:'Stars ×2',
     title:'Hop Run • Run in place',place:['Lake Park','Candy City','Snow Valley'],friends:['Foxy','Mochi','Bao Bao'],
@@ -79991,7 +80188,7 @@ const copyBook={
     preview:'Hide or show the camera preview',close:'Close',lang:'เปลี่ยนเป็นภาษาไทย',chooseMap:'Choose a map',chooseTime:'Choose your run time',
     timerHint:'Run or bounce in rhythm to advance the timer.',records:'On this device',tours:'Finished runs',
     duration:'Total run time',local:'All camera runs in this browser are combined.',return:'Back to the game',gotIt:'Got it',
-    steps:['Pick a character, map and time. Tap Start run.','Prop up the screen. Face the camera with your head and hips in view. Stand still for a moment.','Jog in place or gently bounce up and down in rhythm. Collect stars as you go. Each gate gives 4 extra stars.','SPM estimates steps per minute. Sprint for 5 seconds to get Turbo speed and double stars until you slow down.','For jumping jacks, keep hands and knees in view. Tap Mirror to see your character from the front. Jacks count separately from running time.'],
+    steps:['Pick a character, map and time. Tap Start run.','Prop up the screen. Face the camera with your head and hips in view. Stand still for a moment.','Jog in place or gently bounce up and down in rhythm. Collect stars as you go. Each gate gives 4 extra stars.','SPM estimates steps per minute. Sprint for 5 seconds to get Turbo speed and double stars until you slow down.','Start with arms down. Jump with legs apart and both arms up, then lower your arms. Keep elbows visible. Jacks count separately.','Punch rocks, reach for gems or catch a delivery from a bird. Extend a hand or lift a knee high on the same side as the item before the ring runs out. No penalty for missing.','Tap Mirror for a front view. In practice mode, tap the floating item.'],
     privacy:'Video stays on this device. No recording or microphone. Play one at a time in a clear space with an adult nearby.',
     getReady:'Get ready',againReady:'Ready to resume?',camera:'Opening front camera…',loading:'Loading pose tracking (about 21 MB on first use)…',
     guide:'Face the camera with your head and hips in view. Stand still for a moment.',privacyShort:'Leave room to stretch. Video stays on this device.',
@@ -80201,7 +80398,7 @@ function requestWake(){
 function release(){
   stopMusic()
   show('wind',false);show('pace',false)
-  session?.resetPace()
+  session?.resetPace();session?.cancelItem();show('pickup',false)
   if(watch){watch.release().catch(()=>{});watch=null}
 }
 function pause(){
@@ -80214,7 +80411,8 @@ function pause(){
 }
 function summary(){
   const jacks=session.trial?'':'<div><small>'+tr('jack')+'</small><strong>'+session.jacks+'</strong></div>'
-  return '<div class="stats"><div><small>'+tr(session.trial?'playTime':'runTime')+'</small><strong>'+clock(session.active)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'
+  const items=session.hits?'<div class="bonusLine">'+tr('items')+' '+session.hits+' · '+tr('itemBonus')+' +'+session.itemStars+icon('star')+'</div>':''
+  return '<div class="stats"><div><small>'+tr(session.trial?'playTime':'runTime')+'</small><strong>'+clock(session.active)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'+items
 }
 function finish(){
   release();cam.stop();detach()
@@ -80272,6 +80470,44 @@ function hud(){
   txt('points',session.total)
   $('progress').style.width=(session.active/session.goal*100)+'%'
 }
+const pickup=$('pickup'),ring=qs('.countRing')
+for(let i=0;i<10;i++){
+  const shard=document.createElement('i')
+  shard.style.setProperty('--ray',i*36+'deg')
+  pickup.append(shard)
+}
+function itemHud(now,motion){
+  const award=session.updateItem(now,motion)
+  const item=session.item
+  if(!item){show('pickup',false);return}
+  if(award)itemSound(item.kind)
+  const w=$('app').clientWidth,h=$('app').clientHeight
+  const narrow=w/h<.82
+  const fraction=Math.max(0,Math.min(1,(now-item.start)/item.life))
+  const approach=reduced?1:1-(1-Math.min(1,fraction*2.15))**3
+  const size=Math.min(147,w*.237,h*.218)
+  const offset=narrow ? .327 : Math.min(.295,Math.max(.215,.34*h/w))
+  if(!item.hit||!item.scale){
+    if(!item.scale)item.useKnee=item.kind==='gem'&&motion.frame?.knees
+    item.approach=approach
+    item.x=.5+(item.side?1:-1)*offset*(.69+.31*approach)
+    item.y=(narrow ? .418 : .48)-(1-approach)*.092+(reduced?0:Math.sin(now*.004)*.013)
+    item.scale=size/h*(.57+.43*approach)
+  }
+  const pixels=item.scale*h
+  pickup.style.width=pixels+'px';pickup.style.height=pixels+'px'
+  pickup.style.left=(100*item.x)+'%';pickup.style.top=(100*item.y)+'%'
+  pickup.dataset.kind=item.kind
+  pickup.classList.toggle('burst',!!item.hit)
+  ring.style.strokeDashoffset=fraction*100
+  pickup.disabled=!session.trial||!!item.hit
+  txt('pickupLabel',session.trial?tr('tapItem'):tr(item.useKnee?'liftLeg':item.kind)[item.side])
+  txt('pickupScore','+'+item.award+' ★')
+  show('pickup')
+}
+function itemSound(kind){
+  sound(kind==='rock'?[196,392,784]:kind==='gem'?[784,988,1175]:[659,784,988,1319],.068)
+}
 function reward(){
   let bonus=session.reward>1
   sound(bonus?[660,880,1047,1320]:[784,1047],.084)
@@ -80295,12 +80531,17 @@ function move(){
   lastTap=now
 }
 document.addEventListener('pointerdown',e=>{
-  if(e.target.closest('[data-act]')?.dataset.act==='pause')return
+  if(['pause','collect'].includes(e.target.closest('[data-act]')?.dataset.act))return
   if(e.isPrimary)move()
 })
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(overlay)closeDialog();else if(screen!=='home')pause();return}
   if(overlay)return
+  if(screen==='run'&&session.trial&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+    e.preventDefault()
+    if(!e.repeat&&session.item?.side===(e.key==='ArrowLeft'?0:1))action('collect')
+    return
+  }
   if(screen==='run'&&(e.key===' '||e.key==='ArrowUp')){
     e.preventDefault();if(!e.repeat)move()
   }else if(screen==='home'&&['ArrowLeft','ArrowRight'].includes(e.key))action(e.key==='ArrowLeft'?'prev':'next')
@@ -80311,6 +80552,10 @@ document.addEventListener('click',e=>{
   else if(e.target===$('modal'))closeDialog()
 })
 function action(a){
+  if(a==='collect'){
+    if(screen==='run'&&session?.trial&&session.collect(performance.now()))itemSound(session.item.kind)
+    return
+  }
   if(a==='tap'){move();return}
   if(a==='lang'){
     prefs.language=prefs.language==='en'?'th':'en'
@@ -80369,7 +80614,7 @@ function update(now,dt){
       show('count',false);screen='run';idleStart=now;show('tap',session.trial)
       show('moves',!session.trial);show('pace');paceHud()
       session.jackMark=motion.jacks
-      motion.clearSteps()
+      motion.beginRun()
     }
   }else if(screen==='run'){
     const speed=session.trial?(now-lastTap<Math.min(880,Math.max(510,84000/tapRate))?1:0):motion.velocity(now)
@@ -80377,6 +80622,7 @@ function update(now,dt){
     if(!session.trial&&now-idleStart>30000)return pause()
     const trackingGap=!session.trial&&(!motion.frame?.body||!motion.current(now))&&now-motion.lastRun<950
     if(session.update(dt,speed,session.trial?tapRate:motion.pace*60,trackingGap))reward()
+    itemHud(now,motion)
     paceHud()
     if(prefs.music&&context?.state==='running'){
       music??=new Music(context,prefs.place)
@@ -80393,7 +80639,7 @@ function update(now,dt){
       const key=now<showJackUntil?'jack':!motion.current(now)?'wait':speed?'running':motion.action==='running'?'ready':motion.action
       if($('prompt').dataset.pose!==key)$('prompt').dataset.pose=key
       txt('prompt',tr(key)+(key==='jack'?' +1':''))
-      show('prompt',key!=='running')
+      show('prompt',key!=='running'&&(!session.item||['jack','lower','face','find'].includes(key)))
     }
     if(session.completed)finish()
   }
