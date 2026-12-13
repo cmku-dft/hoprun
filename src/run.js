@@ -13,6 +13,7 @@ export class Run {
     this.phase+=speed*step*3.18
     this.distance+=speed*step
     this.completed=this.active>=this.goal-1e-6
+    if(this.completed)this.active=this.goal
     let n=Math.floor(this.distance/7)
     if(n>this.stars){
       this.stars=n;this.spark=1;this.reward=n%10===0?5:1
