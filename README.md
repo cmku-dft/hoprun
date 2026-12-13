@@ -7,18 +7,18 @@
 ## How to play
 
 1. Open the link in Safari or Chrome and tap **EN**. Pick a character, map and time, then tap **Start run** and allow front camera access. The first camera session loads about 21 MB of pose tracking files.
-2. Place the device on a stable surface and play one at a time in a clear space with an adult nearby. Face the camera. Step back until your head, hands and feet fit in the preview. Stand still with feet together and arms down for a second. Wait for the countdown.
-3. Run in place with alternating knees, opposite arm swings and a natural bounce. Running advances the timer and collects stars. Tap **Mirror** to watch the character copy your movements, even while standing still.
-4. Try raising your arms or lifting a knee. For a jumping jack, jump with feet apart and arms overhead, then return to the starting position. Jacks have a separate counter. Leave room in the frame for your raised hands.
+2. Place the device on a stable surface and play one at a time in a clear space with an adult nearby. Face the camera. Fit your head and hips in the preview. Stand comfortably for about half a second. Your feet can be outside the frame. Wait for the countdown.
+3. Jog in place or bounce gently in rhythm. The game tracks your shoulders and hips moving up and down together. When knees are in view, alternating small steps also work. Running advances the timer and collects stars. Tap **Mirror** to watch the character copy your movements, even while standing still.
+4. Try raising your arms or lifting a knee. For a jumping jack, jump with feet apart and arms overhead, then return to the starting position. Jacks have a separate counter. Keep knees and raised hands in view to count jacks. When feet are out of view the game estimates the spread from your knees.
 5. Pause to end early. Video and pose data stay in the browser. The game does not record video, request microphone access or identify people. Lighting, occlusion and device speed can affect results. **Try without a camera** lets you tap to run.
 
 ## วิธีเล่น
 
 1. เปิดเว็บด้วย Safari หรือ Chrome ในเครื่องที่รองรับ WebGL 2 และอนุญาตให้ใช้กล้องได้ วางเครื่องให้นิ่งและเว้นที่ว่างรอบตัว ให้ผู้ใหญ่ดูแลเด็กขณะเล่น
 2. เลือกเพื่อนนักวิ่ง แผนที่ และเวลา ลองเริ่มที่ 1 นาที แล้วแตะ **เริ่มวิ่ง** อนุญาตให้เว็บใช้กล้องหน้า
-3. หันหน้าเข้าหากล้อง ถอยให้เห็นตั้งแต่ศีรษะถึงเท้าและเผื่อที่สำหรับชูมือ ยืนเท้าชิด แขนลงข้างตัว นิ่งประมาณ 1 วินาที จนเกมเริ่มนับถอยหลัง
-4. วิ่งอยู่กับที่ ยกเข่าสลับข้าง แกว่งแขนตรงข้าม และปล่อยให้ลำตัวขยับขึ้นลงตามธรรมชาติ เกมจับเวลาและเก็บดาวเฉพาะตอนตรวจพบจังหวะวิ่ง
-5. แตะ **ดูกระจก** เพื่อให้ตัวละครหันมาหา ลองยกแขน ยกเข่า หรือเอียงตัว กระโดดตบโดยกระโดดกางขาพร้อมชูแขนขึ้น แล้วกลับมายืนชิดเท้าแขนลงข้างตัว เกมนับกระโดดตบแยกจากเวลาวิ่ง
+3. หันหน้าเข้าหากล้อง ให้เห็นศีรษะถึงสะโพก ขาอยู่นอกภาพได้ ยืนสบาย ๆ นิ่งประมาณครึ่งวินาที จนเกมเริ่มนับถอยหลัง
+4. วิ่งอยู่กับที่หรือเด้งตัวเบา ๆ เป็นจังหวะ เกมจับการขึ้นลงของไหล่กับสะโพกเป็นหลัก ถ้าเห็นเข่าด้วย จะใช้การก้าวสลับเป็นตัวช่วย ตัวละครจะขยับขาตามจังหวะวิ่งหากขาอยู่นอกภาพ
+5. แตะ **ดูกระจก** เพื่อให้ตัวละครหันมาหา ลองยกแขน ยกเข่า หรือเอียงตัว จัดภาพให้เห็นมือและเข่าก่อนกระโดดตบโดยกระโดดกางขาพร้อมชูแขนขึ้น แล้วกลับมายืนชิดเท้าแขนลงข้างตัว เกมนับกระโดดตบแยกจากเวลาวิ่ง เมื่อไม่เห็นเท้า เกมจะประมาณการกางขาจากเข่า
 6. แตะรูปกล้องเล็กเพื่อซ่อนภาพตัวอย่าง โดยระบบยังตรวจการเคลื่อนไหวอยู่ เมื่อกดพัก สลับออกจากเว็บ หรือจบรอบ เกมจะปิดกล้อง เมื่อหยุดขยับนาน 30 วินาที เกมจะพักให้อัตโนมัติ
 7. โหมดทดลองไม่เปิดกล้อง ใช้นิ้วแตะหน้าจอซ้ำ ๆ หรือกด Space เป็นจังหวะ ไม่มีการบันทึกดาวหรือคำนวณพลังงานในโหมดนี้
 

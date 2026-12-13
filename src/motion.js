@@ -6,20 +6,21 @@ const bound=(n,a,b)=>Math.max(a,Math.min(b,n))
 const mean=(a,b)=>(a+b)*.5
 const angle2=(p,q)=>Math.atan2(q.y-p.y,q.x-p.x)
 const links=[[11,12],[11,23],[12,24],[23,24],[11,13],[13,15],[15,19],[15,17],[12,14],[14,16],[16,20],[16,18],[23,25],[25,27],[27,31],[24,26],[26,28],[28,32]]
-const seenPoint=(v,min=.44)=>v&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&v.x>0&&v.x<1&&v.y>0&&v.y<1&&(v.visibility??1)>=min&&(v.presence??1)>=.45
+const seenPoint=(v,min=.44,presence=.45)=>v&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&v.x>0&&v.x<1&&v.y>0&&v.y<1&&(v.visibility??1)>=min&&(v.presence??1)>=presence
 function poseData(raw,world,ratio){
-  if(!raw||raw.length<33||![11,12,23,24].every(i=>seenPoint(raw[i],.56)))return null
+  if(!raw||raw.length<33||![11,12,23,24].every(i=>seenPoint(raw[i],.48)))return null
   // The preview is mirrored. +X points to the viewer's right, +Y up, +Z forward.
   const p=raw.map((v,i)=>({x:(.5-v.x)*ratio,y:-v.y,z:-(v.z||0)*ratio,
-    seen:seenPoint(v),world:world?.[i]}))
+    seen:(i===25||i===26)?seenPoint(v,.32,.32):seenPoint(v),world:world?.[i]}))
   const hip=mean(p[23].y,p[24].y),center=mean(p[23].x,p[24].x)
   const shoulder=mean(p[11].y,p[12].y),size=shoulder-hip
   if(size<.091||size>.69||Math.abs(center)>ratio*.42)return null
   const has=(...idx)=>idx.every(i=>p[i].seen)
-  const legs=has(25,26,27,28)&&Math.max(raw[27].y,raw[28].y)<.987
-  const arms=has(13,14,15,16)
-  const frontFacing=Math.abs(p[12].x-p[11].x)>.31*size&&p[12].x>p[11].x
-  const body=legs&&arms&&has(0)&&raw[0].y>.014&&frontFacing
+  const knees=has(25,26)
+  const feet=has(27,28)&&Math.max(raw[27].y,raw[28].y)<.987
+  const wrists=has(15,16)
+  const frontFacing=Math.abs(p[12].x-p[11].x)>.24*size&&p[12].x>p[11].x
+  const body=has(0)&&frontFacing
   const s=Math.max(.075,Math.abs(p[12].x-p[11].x))
   const dir=(a,b,depth=1)=>{
     if(!has(a,b))return null
@@ -34,12 +35,15 @@ function poseData(raw,world,ratio){
   const limb=[0,1].map(i=>{
     const arm=dir(11+i,13+i,.84),elbow=dir(13+i,15+i,.94)
     let palm=dir(15+i,19+i,.7)||dir(15+i,17+i,.7)||elbow
-    const thigh=dir(23+i,25+i),shin=dir(25+i,27+i),foot=dir(29+i,31+i,.8)
+    const thigh=dir(23+i,25+i),foot=dir(29+i,31+i,.8)
+    // Estimate knee flexion from the thigh only for rendering an unseen shin.
+    let shin=dir(25+i,27+i)
+    if(!shin&&thigh)shin=[thigh[0]*.4,-.83,-bound((thigh[1]+.83)*1.65,0,.79)]
     if(thigh&&thigh[1]>-.61)thigh[2]=Math.max(.18,thigh[2])
     if(foot)foot[2]=Math.max(.15,foot[2])
     return {arm,elbow,palm,thigh,shin,foot}
   })
-  const legGap=Math.abs(p[27].x-p[28].x)/size
+  const legGap=feet?Math.abs(p[27].x-p[28].x)/size:knees?Math.abs(p[25].x-p[26].x)/size:0
   const up=[0,1].map(i=>has(15+i)&&p[15+i].y>p[11+i].y+.19*size)
   const high=[0,1].map(i=>has(25+i)&&p[25+i].y>p[23+i].y-.53*size)
   const rig={
@@ -50,68 +54,77 @@ function poseData(raw,world,ratio){
     roll:has(7,8)?bound(angle2(p[7],p[8]),-.46,.46):0,
     turn:has(0,7,8)?bound((p[0].x-mean(p[7].x,p[8].x))/size*2,-.47,.47):0
   }
-  const knee=((p[25].y-p[23].y)-(p[26].y-p[24].y))/size
-  const ankle=(p[27].y-p[28].y)/size
+  const knee=knees?((p[25].y-p[23].y)-(p[26].y-p[24].y))/size:0
+  const kneeHeight=(p[25].y-p[26].y)/size
+  const ankle=feet?(p[27].y-p[28].y)/size:0
   const wrist=((p[15].y-p[11].y)-(p[16].y-p[12].y))/size
   const fore=((p[15].z-p[11].z)-(p[16].z-p[12].z))/size
-  const arm=wrist+.37*bound(fore,-1.5,1.5)
+  const arm=wrists?wrist+.37*bound(fore,-1.5,1.5):null
   const height=mean(hip,shoulder)
-  const ground=Math.min(p[27].y,p[28].y)
-  const legsApart=legGap>Math.max(.91,1.36*s/size)
-  const closed=legGap<.77&&[0,1].every(i=>p[15+i].y<hip+.38*size)
+  const ground=feet?Math.min(p[27].y,p[28].y):null
+  const legsApart=legGap>(feet?Math.max(.91,1.36*s/size):Math.max(.64,.93*s/size))
+  const closed=(feet||knees)&&wrists&&legGap<(feet ? .77 : .57)&&[0,1].every(i=>p[15+i].y<hip+.38*size)
   const open=legsApart&&up.every(Boolean)&&[0,1].every(i=>p[15+i].y>shoulder+.43*size)
-  const aligned=body&&closed&&Math.abs(knee)<.18&&Math.abs(ankle)<.18&&!high.some(Boolean)
-  return {body,frontFacing,legs,arms,size,rig,up,high,hip,height,ground,ankle,knee,arm,open,closed,legsApart,aligned}
+  // Relaxed stance, with no requirement on foot spacing or wrist position.
+  const aligned=body&&!high.every(Boolean)
+  return {body,frontFacing,knees,feet,size,rig,up,high,center,shoulder,hip,height,ground,ankle,knee,kneeHeight,arm,open,closed,legsApart,aligned}
 }
 
 export class Motion {
   constructor(){this.reset()}
   reset(){
-    this.lastFrame=-1e5;this.lastRun=-1e5;this.lastFull=-1e5
+    this.lastFrame=-1e5;this.lastBody=-1e5
     this.base=null;this.still=[];this.ready=false;this.level=0;this.rig=null
     this.jacks=0;this.lastAction=-1e5;this.action='find';this.pace=0
     this.clearSteps()
   }
-  clearSteps(){
-    this.samples=[];this.steps=[];this.lastSide=0
-    this.closedAt=-1e5;this.openAt=0;this.flightAt=-1e5
+  clearStride(){
+    this.samples=[];this.steps=[]
+    this.turns=[];this.extreme=null;this.direction=0
     this.lastRun=-1e5
+  }
+  clearSteps(){
+    this.clearStride()
+    this.closedAt=-1e5;this.openAt=0;this.flightAt=-1e5
   }
   scan({points,world,ratio,time}){
     const f=poseData(points,world,ratio)
-    if(time-this.lastFrame>590||time-this.lastFull>340){
+    if(time-this.lastBody>520){
       this.clearSteps()
       if(!this.ready)this.still=[]
     }
     this.lastFrame=time;this.frame=f
     this.rig=f?.rig||null
     if(!f?.body){
-      this.level=0;this.still=[]
-      this.action=!f?'find':!f.frontFacing?'face':!f.legs?'feet':!f.arms?'wrists':'head'
+      this.level=0
+      this.action=!f?'find':!f.frontFacing?'face':'head'
       return
     }
-    this.lastFull=time
+    this.lastBody=time
     if(!this.ready){
       const first=this.still[0]
-      if(!f.aligned||(first&&Math.abs(first.height-f.height)>.091*f.size))this.still=[]
-      if(f.aligned)this.still.push({time,height:f.height,ground:f.ground,size:f.size,bend:f.rig.bend})
+      if(!f.aligned||(first&&Math.abs(first.height-f.height)>.19*f.size))this.still=[]
+      if(f.aligned)this.still.push({time,height:f.height,size:f.size,bend:f.rig.bend})
       const duration=this.still.length?time-this.still[0].time:0
-      this.level=Math.min(1,duration/900)
+      this.level=Math.min(1,duration/480)
       this.action=f.aligned?'steady':'neutral'
-      if(duration<900||this.still.length<4)return
+      if(duration<480||this.still.length<3)return
       const avg=k=>this.still.reduce((n,x)=>n+x[k],0)/this.still.length
-      this.base={ground:avg('ground'),height:avg('height'),size:avg('size'),bend:avg('bend')}
+      this.base={ground:f.ground,height:avg('height'),size:avg('size'),bend:avg('bend')}
       this.ready=true;this.still=[];this.action='ready'
     }
     f.rig.bend=bound(f.rig.bend-(this.base.bend||0),-.18,.33)
     const unit=mean(this.base.size,f.size)
     const rise=(f.height-this.base.height)/unit
-    const air=(f.ground-this.base.ground)/unit
-    if(f.closed&&Math.abs(f.ankle)<.12&&Math.abs(f.knee)<.14){
-      for(const k of ['ground','height','size'])this.base[k]+=.052*(f[k]-this.base[k])
+    if(f.feet&&this.base.ground==null)this.base.ground=f.ground
+    // With cropped legs use a larger torso rise for a jack instead of unseen feet.
+    const air=f.feet?(f.ground-this.base.ground)/unit:rise
+    if((f.closed||(!f.knees&&!f.up.some(Boolean)))&&Math.abs(f.ankle)<.12&&Math.abs(f.knee)<.14){
+      if(f.feet)this.base.ground+=.052*(f.ground-this.base.ground)
+      for(const k of ['height','size'])this.base[k]+=.052*(f[k]-this.base[k])
     }
     f.rig.lift=bound(Math.min(rise,air)*1.35,0,.73)
-    const inFlight=rise>.064&&air>.065
+    const inFlight=f.feet?rise>.064&&air>.065:rise>.095
     if(inFlight)this.flightAt=time
     if(f.closed&&!this.openAt)this.closedAt=time
     if(f.open&&time-this.closedAt<1800&&!this.openAt)this.openAt=time
@@ -124,54 +137,97 @@ export class Motion {
       this.openAt=0;this.closedAt=time
     }
     const both=f.up[0]&&f.up[1]
-    const spread=f.legsApart||both||this.openAt
+    const armsWide=f.rig.limb.every(l=>l.arm&&l.arm[1]>-.14&&Math.abs(l.arm[0])>.23)
+    const spread=both||armsWide||this.openAt||(f.legsApart&&f.up.some(Boolean))||f.high.every(Boolean)
     if(spread){
-      this.steps=[];this.samples=[];this.lastRun=-1e5;this.lastSide=0
+      this.clearStride()
     }else{
-      this.running(f,time,unit)
+      this.bouncing(f,time,unit)
+      if(f.knees)this.running(f,time,unit)
     }
     const active=this.velocity(time)>0
+    // Bouncing with both feet planted should still produce a visible stride.
+    const recentSteps=this.steps.length>=2&&time-this.steps.at(-1).time<870
+    f.rig.autoStride=active&&(!f.knees||(!recentSteps&&!f.high.some(Boolean)))
     const kneeLift=f.high[0]!==f.high[1]||Math.abs(f.knee)>.27
     const raised=f.up.some(Boolean)
-    const reach=f.rig.limb.every(l=>Math.abs(l.arm[0])>.32&&Math.abs(l.arm[1])<.32)
-    this.action=jack?'jack':f.open?'star':active?'running':both?'hands':raised?'hand':kneeLift?'knee':inFlight?'jump':reach?'stretch':Math.abs(f.rig.lean)>.18?'lean':this.steps.length?'swing':'ready'
+    const reach=f.rig.limb.every(l=>l.arm&&Math.abs(l.arm[0])>.32&&Math.abs(l.arm[1])<.32)
+    this.action=jack?'jack':f.open?'star':active?'running':both?'hands':raised?'hand':kneeLift?'knee':inFlight?'jump':reach?'stretch':Math.abs(f.rig.lean)>.18?'lean':(this.steps.length||this.turns.length)?'swing':'ready'
     if((!['ready','swing'].includes(this.action)&&this.action!==this.lastLabel)||active)this.lastAction=time
     this.lastLabel=this.action
-    this.level=active?Math.min(1,this.pace/3.7):Math.min(1,Math.max(Math.abs(f.knee),Math.abs(f.arm),Math.abs(rise)*3))
+    this.level=active?Math.min(1,this.pace/3.7):Math.min(1,Math.max(Math.abs(f.knee),Math.abs(f.arm??0),Math.abs(rise)*3))
+  }
+  bouncing(f,time,unit){
+    // Track alternating rises and falls of the torso. Require both the
+    // shoulders and hips to move together, including when legs are cropped.
+    const now={time,height:f.height,hip:f.hip,shoulder:f.shoulder,center:f.center}
+    const prev=this.extreme
+    if(!prev||time-prev.time>610){
+      this.extreme=now;this.direction=0;this.turns=[]
+      return
+    }
+    const dy=(now.height-prev.height)/unit
+    const dir=Math.sign(dy)
+    if(dir===this.direction&&dir!==0){this.extreme=now;return}
+    if(Math.abs(dy)<.036)return
+    if(dir*(now.hip-prev.hip)<.015*unit||dir*(now.shoulder-prev.shoulder)<.015*unit)return
+    this.extreme=now;this.direction=dir
+    const dt=time-(this.turns.at(-1)??-1e5)
+    if(dt>495||dt<76)this.turns=[]
+    if(Math.abs(dy)>.39||Math.abs(now.center-prev.center)>Math.abs(dy)*unit*2.25){
+      this.turns=[]
+      return
+    }
+    this.turns.push(time)
+    if(this.turns.length>4)this.turns.shift()
+    if(this.turns.length<4)return
+    const period=2*(time-this.turns[0])/3
+    if(period<228||period>850)return
+    this.pace=1000/period
+    this.lastRun=time
   }
   running(f,time,unit){
-    // Require alternating legs, opposite arm drive and an independent bounce.
-    // A moving background, squats, waving or a whole-frame translation cannot
-    // on their own advance the course.
-    const sign=Math.sign(f.knee+.6*f.ankle)
-    const step=Math.abs(f.knee)>.058&&Math.abs(f.ankle)>.075&&f.knee*f.ankle>0
-    const signal=step?sign:0
-    this.samples.push({time,arm:f.arm,body:f.height,hip:f.hip,side:signal})
-    this.samples=this.samples.filter(x=>time-x.time<1550)
+    // Fallback for light steps with little vertical movement.
+    const side=Math.sign(f.knee)
+    const foot=side*f.ankle>.055
+    const lift=Math.abs(f.knee)
+    const step=(lift>.036&&side*f.kneeHeight>.023)||(foot&&lift>.022)
+    this.samples.push({time,arm:f.arm,body:f.height})
+    this.samples=this.samples.filter(x=>time-x.time<1900)
     let prev=this.steps.at(-1)
-    if(prev&&time-prev.time>690){this.steps=[];this.lastSide=0;prev=null}
-    if(signal&&sign!==this.lastSide&&(!prev||time-prev.time>=138)){
-      this.steps.push({time,sign});this.lastSide=sign
-      if(this.steps.length>5)this.steps.shift()
+    if(prev&&time-prev.time>880){this.steps=[];prev=null}
+    if(step){
+      if(prev?.side===side){
+        prev.lift=Math.max(prev.lift,lift)
+        prev.foot||=foot
+      }else if(!prev||time-prev.time>=145){
+        this.steps.push({time,side,lift,foot})
+        if(this.steps.length>3)this.steps.shift()
+      }
     }
-    if(this.steps.length<3)return
-    const last3=this.steps.slice(-3),span=last3[2].time-last3[0].time
-    if(span<355||span>1090)return
-    const recent=this.samples.filter(v=>v.time>=last3[0].time-100)
-    const aligns=recent.filter(v=>v.side&&v.arm*v.side<-.043)
-    const range=key=>Math.max(...recent.map(v=>v[key]))-Math.min(...recent.map(v=>v[key]))
-    const opposite=aligns.some(v=>v.side===-1)&&aligns.some(v=>v.side===1)
-    const bounce=range('body')>.035*unit&&range('hip')>.023*unit
-    const vertical=recent.slice(1).map((v,i)=>(v.body-recent[i].body)/unit)
-    if(!vertical.some(d=>d>.009)||!vertical.some(d=>d<-.009))return
-    if(opposite&&bounce&&range('arm')>.15&&this.steps.at(-1).time>this.lastRun){
-      this.pace=2000/span
-      this.lastRun=this.steps.at(-1).time
+    if(this.steps.length<2)return
+    const last=this.steps.at(-1)
+    if(last.time<=this.lastRun||time-last.time>340)return
+    const interval=(last.time-this.steps[0].time)/(this.steps.length-1)
+    if(interval<175||interval>820)return
+    const recent=this.samples.filter(v=>v.time>=this.steps[0].time-115)
+    const range=values=>values.length?Math.max(...values)-Math.min(...values):0
+    const bounce=range(recent.map(v=>v.body))>.024*unit
+    const swing=range(recent.map(v=>v.arm).filter(Number.isFinite))>.13
+    const pair=this.steps.slice(-2)
+    const clear=pair.every(x=>x.lift>.064)
+    const feet=pair.every(x=>x.foot)
+    // Two steps with a supporting cue start the run. Without supporting
+    // cues, three distinct alternating knee lifts are sufficient.
+    if(feet||((swing||bounce)&&(clear||this.steps.length===3))||
+       (this.steps.length===3&&this.steps.every(x=>x.lift>.064))){
+      this.pace=1000/interval
+      this.lastRun=last.time
     }
   }
   current(now){return now-this.lastFrame<520}
   velocity(now){
-    if(!this.ready||!this.frame?.body||!this.current(now)||!this.pace||now-this.lastRun>bound(1290/this.pace,400,620))return 0
+    if(!this.ready||!this.frame?.body||!this.current(now)||!this.pace||now-this.lastRun>bound(1620/this.pace,600,950))return 0
     return bound(.66+this.pace*.97,1.85,4.48)
   }
 }
@@ -219,17 +275,18 @@ export class CameraInput{
     if(c.width!==w||c.height!==h){c.width=w;c.height=h}
     ctx.clearRect(0,0,w,h)
     if(!p)return
+    const visible=i=>(i===25||i===26)?seenPoint(p[i],.32,.32):seenPoint(p[i])
     const k=Math.max(1,Math.min(w,h)/220)
     ctx.lineCap='round'
     ctx.beginPath()
     for(const [a,b] of links){
-      if(!seenPoint(p[a])||!seenPoint(p[b]))continue
+      if(!visible(a)||!visible(b))continue
       ctx.moveTo(p[a].x*w,p[a].y*h);ctx.lineTo(p[b].x*w,p[b].y*h)
     }
     ctx.lineWidth=3.7*k;ctx.strokeStyle='#052751aa';ctx.stroke()
     ctx.lineWidth=1.85*k;ctx.strokeStyle=this.motion.frame?.body?'#3bffbd':'#ffdc43';ctx.stroke()
     for(const i of [11,12,13,14,15,16,23,24,25,26,27,28]){
-      if(!seenPoint(p[i]))continue
+      if(!visible(i))continue
       ctx.beginPath();ctx.arc(p[i].x*w,p[i].y*h,2.35*k,0,Math.PI*2)
       ctx.fillStyle='white';ctx.fill();ctx.lineWidth=.85*k;ctx.strokeStyle='#183252';ctx.stroke()
     }

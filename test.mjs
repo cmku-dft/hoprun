@@ -35,6 +35,7 @@ function person(time,pose={}){
     set(29,.058+jack*.136,.92-up*.098,-up*.058)
     set(31,.067+jack*.148,.934-up*.098,-up*.058-.087)
   }
+  if(missing>=0)p[missing].visibility=.1
   return {points:p,ratio:1,time}
 }
 function calibrated(){
@@ -51,12 +52,12 @@ function exercise(mode,fps=14){
     const stride=Math.sin(phase)
     const pose={stride,swing:stride,bounce:.026*Math.abs(stride)}
     if(mode==='wave'){pose.stride=0;pose.bounce=0}
-    if(mode==='sway'){pose.stride=0;pose.side=.071*stride}
+    if(mode==='sway'){pose.stride=0;pose.side=.071*stride;pose.bounce=0}
     if(mode==='legs')pose.swing=0
     if(mode==='same')pose.swing=-stride
     if(mode==='no bounce')pose.bounce=0
     if(mode==='missing')pose.missing=26
-    if(mode==='one leg')pose.stride=Math.max(0,stride)
+    if(mode==='one leg'){pose.stride=Math.max(0,stride);pose.bounce=0}
     const t=1100+i*1000/fps
     m.scan(person(t,pose))
     if(m.velocity(t))good++
@@ -67,8 +68,11 @@ function exercise(mode,fps=14){
 test('coordinate opposing arm swings, vertical bounce and steps at varied frame rates',()=>{
   for(const fps of [8,12,15,18])assert.ok(exercise('run',fps)>.67)
 })
-test('waving, translation, isolated knees and slow steps cannot move the course',()=>{
-  for(const mode of ['sway','wave','legs','same','no bounce','one leg','missing','march'])
+test('easy steps count with relaxed arms, small bounces or intermittent leg tracking',()=>{
+  for(const mode of ['legs','same','no bounce','missing','march'])assert.ok(exercise(mode)>.55,mode)
+})
+test('waving, swaying sideways or lifting just one leg cannot move the course',()=>{
+  for(const mode of ['sway','wave','one leg'])
     assert.equal(exercise(mode),0,mode)
 })
 test('jack needs feet apart, overhead hands, flight and return to closed stance',()=>{
@@ -89,8 +93,71 @@ test('mirror maps a single raised hand without requiring a run',()=>{
   m.scan({time:1190,points:[]})
   assert.equal(m.rig,null)
 })
-test('partial bodies cannot calibrate and stale poses expire',()=>{
+function cropped(time,pose={},last=24){
+  const frame=person(time,pose)
+  for(let i=last+1;i<33;i++)frame.points[i].y=1.2
+  return frame
+}
+test('calibrate within 600 ms without feet, knees or visible wrists',()=>{
+  for(const last of [24,26,32]){
+    const m=new Motion()
+    for(let j=0;j<=6;j++)m.scan(cropped(j*90,{missing:15,hand:1},last))
+    assert(m.ready);assert(!m.current(1800))
+  }
+  for(const missing of [0,11,24]){
+    const m=new Motion()
+    for(let j=0;j<20;j++)m.scan(person(j*90,{missing}))
+    assert(!m.ready)
+  }
+})
+function tracked(mode,fps){
   const m=new Motion()
-  for(let j=0;j<38;j++)m.scan(person(j*68,{missing:27}))
-  assert(!m.ready);assert(!m.current(4000))
+  const last=mode==='tiny steps'?26:24
+  for(let i=0;i<9;i++)m.scan(cropped(i*80,{},last))
+  let count=0
+  for(let i=0;i<fps*5;i++){
+    const t=710+i*1000/fps
+    const phase=2*Math.PI*2.27*i/fps
+    const dy=.009*Math.sin(phase)
+    const pose={bounce:dy}
+    if(mode==='tiny steps'){pose.stride=.24*Math.sin(phase/2);pose.bounce=0}
+    if(mode==='noise')pose.bounce=dy*.24
+    if(mode==='slow')pose.bounce=.035*Math.sin(phase*.29)
+    if(mode==='single')pose.bounce=i<fps*.43?dy:0
+    if(mode==='jack')pose.jack=1
+    const frame=cropped(t,pose,last)
+    if(mode==='shoulders')for(let k of [23,24])frame.points[k].y+=dy
+    m.scan(frame)
+    if(m.velocity(t))count++
+  }
+  for(let i=0;i<14;i++)m.scan(cropped(5710+i*100,{},last))
+  assert.equal(m.velocity(7010),0)
+  return count/(5*fps)
+}
+test('rhythmic torso bounces run without legs and small steps work without ankles',()=>{
+  for(const fps of [8,12,15,18])for(const mode of ['torso','tiny steps']){
+    const share=tracked(mode,fps)
+    assert(share>.54,mode+' '+fps+' fps '+share)
+  }
+})
+test('no progress for isolated, slow, shoulder-only or tiny jitter movements',()=>{
+  for(const mode of ['single','noise','shoulders','slow','jack'])assert.equal(tracked(mode,14),0,mode)
+})
+test('losing the torso stops progress and resets the rhythm after a gap',()=>{
+  const m=calibrated()
+  for(let i=0;i<=26;i++)m.scan(cropped(1100+100*i,{bounce:.019*Math.sin(i*Math.PI/2)}))
+  assert(m.velocity(3700)>0)
+  m.scan(cropped(3800,{missing:23}))
+  assert.equal(m.velocity(3800),0)
+  m.scan(cropped(4510))
+  assert.equal(m.velocity(4510),0)
+})
+
+test('torso rhythm drives an avatar stride even with planted feet',()=>{
+  const m=calibrated()
+  for(let i=0;i<=26;i++)m.scan(person(1100+i*100,{bounce:.013*Math.sin(i*Math.PI/2)}))
+  assert(m.velocity(3700)>0)
+  assert.equal(m.rig.autoStride,true)
+  for(let i=1;i<=20;i++)m.scan(person(3700+i*100))
+  assert.equal(m.rig.autoStride,false)
 })

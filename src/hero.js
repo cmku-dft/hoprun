@@ -113,7 +113,7 @@ export function createRunner(id){
   const legEnd=new T.Vector3()
   const q=new T.Quaternion(),q2=new T.Quaternion()
   let mirrored=null,previous=0,vertical=0,slide=0
-  function follow(rig,front){
+  function follow(rig,front,phase,speed){
     const now=performance.now()
     const alpha=mirrored!==front?1:1-Math.exp(-Math.min(120,now-previous)/59)
     mirrored=front;previous=now
@@ -134,7 +134,8 @@ export function createRunner(id){
     for(let i=0;i<2;i++){
       const side=i?1:-1
       const l=rig.limb[front?i:1-i],upper=paws[i],lower=elbows[i],leg=boots[i]
-      const a=l.arm?.slice()||[side*m*.16,-.82,0]
+      const stride=side*Math.sin(phase)
+      const a=l.arm?.slice()||[side*m*.16,-.82,speed>0?-.56*stride:0]
       // Keep the raised paws beside the oversized voxel head.
       if(a[1]>-.07)a[0]=side*m*Math.max(.42,Math.abs(a[0]))
       else if(a[0]*side*m<.035)a[0]=side*m*.035
@@ -147,7 +148,7 @@ export function createRunner(id){
       hands[i].position.y=-.32-raised*.127
       orient(upper,a,spine.quaternion)
       q.multiplyQuaternions(spine.quaternion,upper.quaternion)
-      let low=l.elbow?.slice()||a
+      let low=l.elbow?.slice()||(speed>0?[side*m*.05,-.29,.58-.35*stride]:a)
       if(a[1]>0&&low[1]>0)low[0]=side*m*Math.max(.059,side*m*low[0])
       orient(lower,low,q)
       q2.multiplyQuaternions(q,lower.quaternion)
@@ -156,8 +157,10 @@ export function createRunner(id){
       orient(hands[i],palm,q2)
       leg.position.set(side*.207,.695,0)
       leg.scale.setScalar(1.15)
-      orient(leg,l.thigh,null)
-      orient(knees[i],l.shin,leg.quaternion)
+      // Supply a stride for cropped or stationary legs during rhythmic bounces.
+      const stepping=speed>0&&(rig.autoStride||!l.thigh)
+      orient(leg,stepping?[0,-.82,.14+stride*.66]:l.thigh,null)
+      orient(knees[i],stepping?[0,-.83,-.38+stride*.56]:l.shin,leg.quaternion)
       q.multiplyQuaternions(leg.quaternion,knees[i].quaternion)
       orient(feet[i],l.foot,q,ahead)
       legEnd.set(0,-.298,0).applyQuaternion(leg.quaternion)
@@ -177,7 +180,7 @@ export function createRunner(id){
   }
 
   function pose(t,speed,menu,reduced,rig=null,front=false){
-    if(rig&&!menu){follow(rig,front);return}
+    if(rig&&!menu){follow(rig,front,t,speed);return}
     mirrored=null;vertical=0;slide=0
     root.position.x=0;spine.rotation.z=0
     const breath=Math.sin(t*3.45),idle=menu&&!reduced?breath:0
