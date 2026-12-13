@@ -1,28 +1,40 @@
 # Hop Run • วิ่งผจญภัย
 
-เกมวิ่งอยู่กับที่สำหรับ iPad และสมาร์ตโฟน ใช้กล้องหน้าเพื่อตรวจการขยับเป็นจังหวะ เลือกตัวละครบล็อกต้นฉบับได้ 3 ตัว แล้ววิ่งเก็บดาวผ่านสวนริมบึง เมืองลูกกวาด หรือหุบเขาหิมะ
+[เล่น Hop Run · Play now](https://cmku-dft.github.io/hoprun/)
+
+เกมวิ่งอยู่กับที่ผ่านกล้องหน้าสำหรับ iPad และสมาร์ตโฟน มีตัวละครบล็อกต้นฉบับ 3 ตัวและ 3 เส้นทาง เลือกภาษาได้ที่หน้าแรกด้วยปุ่ม **EN / ไทย** เกมจะจำภาษาที่เลือกไว้ในเบราว์เซอร์
+
+## How to play
+
+1. Open the link in Safari or Chrome and tap **EN**. Pick a character, map and time, then tap **Start run** and allow front camera access. The first camera session loads about 21 MB of pose tracking files.
+2. Place the device on a stable surface and play one at a time in a clear space with an adult nearby. Face the camera. Step back until your head, hands and feet fit in the preview. Stand still with feet together and arms down for a second. Wait for the countdown.
+3. Run in place with alternating knees, opposite arm swings and a natural bounce. Running advances the timer and collects stars. Tap **Mirror** to watch the character copy your movements, even while standing still.
+4. Try raising your arms or lifting a knee. For a jumping jack, jump with feet apart and arms overhead, then return to the starting position. Jacks have a separate counter. Leave room in the frame for your raised hands.
+5. Pause to end early. Video and pose data stay in the browser. The game does not record video, request microphone access or identify people. Lighting, occlusion and device speed can affect results. **Try without a camera** lets you tap to run.
 
 ## วิธีเล่น
 
 1. เปิดเว็บด้วย Safari หรือ Chrome ในเครื่องที่รองรับ WebGL 2 และอนุญาตให้ใช้กล้องได้ วางเครื่องให้นิ่งและเว้นที่ว่างรอบตัว ให้ผู้ใหญ่ดูแลเด็กขณะเล่น
 2. เลือกเพื่อนนักวิ่ง แผนที่ และเวลา ลองเริ่มที่ 1 นาที แล้วแตะ **เริ่มวิ่ง** อนุญาตให้เว็บใช้กล้องหน้า
-3. ถอยให้เห็นช่วงหัวถึงเข่าในกรอบ วิ่งเบา ๆ อยู่กับที่พร้อมแกว่งแขน เมื่อจับจังหวะได้ เกมจะนับถอยหลัง 3 วินาที หากยังไม่เริ่ม ให้เพิ่มแสง ปรับระยะ หรือเลื่อนความไวไปทางขวา
-4. เกมนับเวลาเฉพาะที่ตรวจพบการขยับ เก็บดาวตามทางอัตโนมัติ ทุก 10 ดวงได้โบนัสเพิ่ม 4 ดวง เมื่อหยุดขยับตัวละครจะหยุดตาม พักได้ทุกเมื่อ และกดพักเพื่อจบรอบก่อนเวลาได้
-5. แตะรูปกล้องเล็กเพื่อซ่อนภาพตัวอย่าง โดยระบบยังตรวจการเคลื่อนไหวอยู่ เมื่อกดพัก สลับออกจากเว็บ หรือจบรอบ เกมจะปิดกล้อง เมื่อหยุดขยับนาน 30 วินาที เกมจะพักให้อัตโนมัติ
-6. โหมดทดลองไม่เปิดกล้อง ใช้นิ้วแตะหน้าจอซ้ำ ๆ หรือกด Space เป็นจังหวะ ไม่มีการบันทึกดาวหรือคำนวณพลังงานในโหมดนี้
+3. หันหน้าเข้าหากล้อง ถอยให้เห็นตั้งแต่ศีรษะถึงเท้าและเผื่อที่สำหรับชูมือ ยืนเท้าชิด แขนลงข้างตัว นิ่งประมาณ 1 วินาที จนเกมเริ่มนับถอยหลัง
+4. วิ่งอยู่กับที่ ยกเข่าสลับข้าง แกว่งแขนตรงข้าม และปล่อยให้ลำตัวขยับขึ้นลงตามธรรมชาติ เกมจับเวลาและเก็บดาวเฉพาะตอนตรวจพบจังหวะวิ่ง
+5. แตะ **ดูกระจก** เพื่อให้ตัวละครหันมาหา ลองยกแขน ยกเข่า หรือเอียงตัว กระโดดตบโดยกระโดดกางขาพร้อมชูแขนขึ้น แล้วกลับมายืนชิดเท้าแขนลงข้างตัว เกมนับกระโดดตบแยกจากเวลาวิ่ง
+6. แตะรูปกล้องเล็กเพื่อซ่อนภาพตัวอย่าง โดยระบบยังตรวจการเคลื่อนไหวอยู่ เมื่อกดพัก สลับออกจากเว็บ หรือจบรอบ เกมจะปิดกล้อง เมื่อหยุดขยับนาน 30 วินาที เกมจะพักให้อัตโนมัติ
+7. โหมดทดลองไม่เปิดกล้อง ใช้นิ้วแตะหน้าจอซ้ำ ๆ หรือกด Space เป็นจังหวะ ไม่มีการบันทึกดาวหรือคำนวณพลังงานในโหมดนี้
 
 บน iPad ใช้ [แชร์ → เพิ่มไปยังหน้าจอโฮม](https://support.apple.com/th-th/guide/ipad/ipadc602b75b/27/ipados/27) เพื่อเข้าเกมครั้งต่อไปจากไอคอน
 
 ## ความเป็นส่วนตัวและข้อจำกัด
 
 - เว็บนี้เป็นเกมสาธารณะ ผู้ที่เปิดเว็บต้องอนุญาตให้ใช้กล้องบนอุปกรณ์ของตนเอง
-- ตัวเกมวิเคราะห์การเคลื่อนที่แนวดิ่งของภาพย่อภายในเบราว์เซอร์ ไม่มีการบันทึกวิดีโอ ขอไมโครโฟน ส่งภาพ หรือวิเคราะห์ใบหน้า รองรับทีละคน ฉากหลังที่ขยับหรือกล้องสั่นอาจทำให้นับคลาดเคลื่อน การประมวลผลไม่สามารถยืนยันได้ว่าการขยับทุกครั้งเป็นการวิ่ง
+- [MediaPipe Pose Landmarker Lite](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker/web_js) ประเมินตำแหน่งร่างกาย 33 จุดในเบราว์เซอร์ เกมนำทิศทางของแขน ขา มือ เท้า และลำตัวไปขยับข้อต่อของตัวละคร ไม่แยกท่าของแต่ละนิ้ว ไม่บันทึกหรือส่งภาพหรือพิกัดท่าทาง ไม่ระบุตัวบุคคล และไม่ขอใช้ไมโครโฟน
+- เล่นทีละคนในที่สว่าง กล้องนิ่ง หันหน้าเข้ากล้อง การบังกันของแขนขา ภาพไม่ครบตัว แสงน้อย หรืออุปกรณ์ที่ประมวลผลช้าอาจทำให้ท่าหรือจำนวนครั้งคลาดเคลื่อน ระบบประเมินจากจังหวะการเคลื่อนไหว จึงอาจนับท่าที่คล้ายการวิ่งได้
 - เก็บการตั้งค่าและยอดรวมของผู้เล่นทุกคนในเบราว์เซอร์นั้นด้วย localStorage ไม่มีการบันทึกชื่อ อายุ เพศ หรือน้ำหนัก โฮสต์อาจเก็บข้อมูลคำขอเว็บตามปกติ เช่น [GitHub Pages เก็บ IP เพื่อความปลอดภัย](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection)
-- ผู้ปกครองเลือกประเมินพลังงานรวมหลังจบรอบด้วยกล้องได้สำหรับอายุ 6–18 ปี ใช้เวลาขยับเป็นนาที × BMR ต่อหนึ่งนาทีจากสูตร Schofield × ค่า METy เฉลี่ยตามกลุ่มอายุ ข้อมูลอ้างอิงจาก [NCCOR กิจกรรม 15100X](https://www.nccor.org/tools-youthcompendium/met-view-by-individual-category/) และ [วิธีคำนวณ](https://www.nccor.org/tools-youthcompendium/how-to-use/) ผลลัพธ์เป็นค่าประมาณระดับกลุ่ม ไม่สามารถวัดพลังงานเฉพาะบุคคลได้โดยตรง
+- ผู้ปกครองเลือกประเมินพลังงานรวมหลังจบรอบด้วยกล้องได้สำหรับอายุ 6–18 ปี ใช้เวลาวิ่งเป็นนาที × BMR ต่อหนึ่งนาทีจากสูตร Schofield × ค่า METy เฉลี่ยตามกลุ่มอายุ ข้อมูลอ้างอิงจาก [NCCOR กิจกรรม 15100X](https://www.nccor.org/tools-youthcompendium/met-view-by-individual-category/) และ [วิธีคำนวณ](https://www.nccor.org/tools-youthcompendium/how-to-use/) ผลลัพธ์เป็นค่าประมาณระดับกลุ่ม ไม่สามารถวัดพลังงานเฉพาะบุคคลได้โดยตรง
 
 ## การพัฒนา
 
-ตัวเกมพร้อมใช้ใน `docs/index.html` รวมฟอนต์ รูปภาพ Three.js และประกาศสิทธิ์ไว้ในไฟล์เดียว เปิดผ่าน HTTPS หรือ localhost เพื่อใช้กล้อง โดย [เบราว์เซอร์ต้องได้รับอนุญาตจากผู้ใช้](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) การเปิดผ่าน IP ภายในบ้านแบบ HTTP บนมือถืออาจใช้กล้องไม่ได้
+เผยแพร่ทั้งโฟลเดอร์ `docs/` รวมถึง `pose/` โดยรักษาโครงสร้างเดิม เกมโหลดโมเดลและ WebAssembly จากโฮสต์เดียวกันเมื่อเริ่มใช้กล้อง ขนาดรวมก่อนบีบอัดประมาณ 21 MB โหมดทดลองไม่ต้องโหลดโมเดล เปิดผ่าน HTTPS หรือ localhost เพื่อใช้กล้อง โดย [เบราว์เซอร์ต้องได้รับอนุญาตจากผู้ใช้](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) การเปิดผ่าน IP ภายในบ้านแบบ HTTP บนมือถืออาจใช้กล้องไม่ได้
 
 ใช้ Node.js 22 ขึ้นไปและรันคำสั่งจากโฟลเดอร์โครงการเมื่อต้องการแก้ไขเกม
 
@@ -35,9 +47,12 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 
 เปิด [localhost](http://127.0.0.1:8000/) บนเครื่องเดียวกัน สำหรับ [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) ให้ใช้สาขา main และโฟลเดอร์ docs
 
-- `src/main.js` จัดการหน้าจอ เสียง และการเล่น
+- `src/main.js` จัดการหน้าจอ เสียง และการเล่น ข้อความทั้งสองภาษาอยู่ใน `src/language.js`
+- `src/tracker.js` เรียกโมเดลผ่าน Web Worker หรือประมวลผลในหน้าหลักเมื่อใช้ Worker ไม่ได้
 - `src/motion.js` จัดการกล้องและตรวจจับจังหวะ
 - `src/run.js` จับเวลา นับดาว และประเมินพลังงาน
 - `src/world.js` และ `src/hero.js` สร้างฉากและตัวละครสามมิติ
 - `art/` เก็บภาพตัวอย่างแต่ละฉากและไอคอน
 - Three.js ใช้สัญญาอนุญาต MIT ส่วนฟอนต์ Kanit และ Nunito ใช้ SIL Open Font License รายละเอียดฝังไว้ท้ายไฟล์เกม
+- MediaPipe Tasks Vision และ [Pose Landmarker Lite (float16 v1)](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) ดูประกาศสิทธิ์ที่ `docs/pose/LICENSE` และ `docs/pose/NOTICE`
+- The local build of MediaPipe Tasks Vision disables its metrics queue and uploader in `build.mjs`. Camera mode loads only same-origin files. The page also limits network connections to its own origin.

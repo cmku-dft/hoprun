@@ -3,16 +3,39 @@ import {animals} from './hero'
 import {CameraInput} from './motion'
 import {Run,kcal} from './run'
 const $=id=>document.getElementById(id),icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
-const thumbs=/*THUMBNAILS*/
+const thumbs=/*THUMBNAILS*/[]
 const txt=(id,t)=>{if($(id).textContent!==String(t))$(id).textContent=t}
 const show=(id,visible=true)=>{$(id).hidden=!visible}
 const pad=n=>String(n).padStart(2,'0'),clock=sec=>pad(Math.floor(sec/60))+':'+pad(Math.floor(sec%60))
 const readLocal=(key,d)=>{try{return JSON.parse(localStorage.getItem('hoprun.v1.'+key))??d}catch{return d}}
 const saveLocal=(key,data)=>{try{localStorage.setItem('hoprun.v1.'+key,JSON.stringify(data))}catch{}}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-let prefs={place:0,animal:0,minutes:3,sound:true,gain:1,...readLocal('settings',{})}
+let prefs={place:0,animal:0,minutes:3,sound:true,language:"th",front:false,...readLocal('settings',{})}
 const choices=[1,3,5,10,15,20]
-if(typeof prefs.gain!=="number"||prefs.gain<.6||prefs.gain>2.4)prefs.gain=1
+if(prefs.language!=='en')prefs.language='th'
+let words=copyBook[prefs.language]
+const tr=key=>words[key]
+const mapTitle=()=>tr('place')[prefs.place]
+const friend=()=>tr('friends')[prefs.animal]
+const qs=s=>document.querySelector(s)
+const setLabel=(selector,text)=>qs(selector).setAttribute('aria-label',text)
+function localize(){
+  const en=prefs.language==='en'
+  words=copyBook[prefs.language]
+  document.documentElement.lang=prefs.language
+  document.title=tr('title')
+  txt('language',en?'ไทย':'EN')
+  $('language').lang=en?'th':'en'
+  const labels={history:'history',help:'help',lang:'lang',prev:'prev',next:'next',preview:'preview',pause:'pause',mirror:'switch'}
+  for(const [action,key] of Object.entries(labels))setLabel('[data-act="'+action+'"]',tr(key))
+  setLabel('#view',tr('route'))
+  qs('.map small').textContent=tr('map')
+  qs('.goal small').textContent=tr('goal')
+  qs('.start').innerHTML=icon('camera')+tr('start')
+  qs('.demo').innerHTML=icon('gamepad')+tr('demo')
+  qs('#totalJacks span').textContent=tr('jack')
+  txt('tap',tr('tap'))
+}
 if(!choices.includes(prefs.minutes))prefs.minutes=3
 if(![0,1,2].includes(prefs.place))prefs.place=0
 if(![0,1,2].includes(prefs.animal))prefs.animal=0
@@ -21,7 +44,7 @@ if(!Number.isFinite(stats.stars)||!Number.isFinite(stats.seconds)||!Number.isFin
 const panel=$('panel'),preview=$('monitor'),cam=new CameraInput($('feed'))
 let world,session=null,screen='home',overlay='',context,restoring=false
 let last=0,lastTap=-1e4,lastDraw=-1e3,startAt=0,drawTime=0,lastCount=0,watch
-let idleStart=0,readyToRun=0,streamReady=0,glLost=false
+let idleStart=0,streamReady=0,glLost=false,showJackUntil=0
 function audioOn(){
   if(!prefs.sound)return
   try{
@@ -40,11 +63,12 @@ function sound(notes,duration=.078){
   })
 }
 function sync(){
+  localize()
   world.switch(prefs.place,prefs.animal)
-  txt('mapName',places[prefs.place]);txt('goalText',prefs.minutes+' นาที');txt('heroName',animals[prefs.animal])
+  txt('mapName',mapTitle());txt('goalText',prefs.minutes+' '+tr('min'));txt('heroName',friend())
   $('thumb').src=thumbs[prefs.place];txt('bank',stats.stars)
   $('sound').innerHTML=icon(prefs.sound?'audio':'mute')
-  $('sound').setAttribute('aria-label',prefs.sound?'ปิดเสียง':'เปิดเสียง')
+  $('sound').setAttribute('aria-label',tr(prefs.sound?'soundOff':'soundOn'))
   saveLocal('settings',prefs)
   lastDraw=-1000
 }
@@ -69,7 +93,8 @@ function button(action,label,kind='solid'){
 function dialog(type,title,body,close=true){
   overlay=type
   $('home').inert=true;$('game').inert=true
-  panel.innerHTML=(close?'<button class="close" aria-label="ปิด" data-act="close">'+icon('close')+'</button>':'')+'<h2 id="title">'+title+'</h2>'+body
+  panel.dataset.screen=type
+  panel.innerHTML=(close?'<button class="close" aria-label="'+tr('close')+'" data-act="close">'+icon('close')+'</button>':'')+'<h2 id="title">'+title+'</h2>'+body
   show('modal');panel.scrollTop=0;panel.focus({preventScroll:true})
 }
 function home(){
@@ -79,41 +104,45 @@ function home(){
 }
 function options(which){
   if(which==='goal'){
-    dialog(which,'เลือกเวลาวิ่ง','<div class="grid">'+choices.map(n=>button('min'+n,n+' นาที','option'+(n===prefs.minutes?' active':''))).join('')+'</div><p class="sub">เกมนับเวลาเฉพาะตอนที่ขยับ พักได้ทุกเมื่อ</p>')
+    dialog(which,tr('chooseTime'),'<div class="grid">'+choices.map(n=>button('min'+n,n+' '+tr('min'),'option'+(n===prefs.minutes?' active':''))).join('')+'</div><p class="sub">'+tr('timerHint')+'</p>')
   }else if(which==='map'){
-    dialog(which,'เลือกแผนที่',places.map((name,i)=>button('place'+i,'<img alt="" src="'+thumbs[i]+'">'+name+(i===prefs.place?icon('star'):''),'option mapRow'+(i===prefs.place?' active':''))).join(''))
+    dialog(which,tr('chooseMap'),tr('place').map((name,i)=>button('place'+i,'<img alt="" src="'+thumbs[i]+'">'+name+(i===prefs.place?icon('star'):''),'option mapRow'+(i===prefs.place?' active':''))).join(''))
   }else if(which==='history'){
-    dialog(which,'ผลงานบนเครื่องนี้','<div class="stats"><div><small>ดาวสะสม</small><strong>'+icon('star')+stats.stars+'</strong></div><div><small>รอบที่วิ่งจบ</small><strong>'+stats.tours+'</strong></div></div><p>เวลาที่ขยับรวม '+Math.floor(stats.seconds/60)+' นาที '+Math.floor(stats.seconds%60)+' วินาที</p><p class="sub">รวมทุกคนที่ใช้เบราว์เซอร์นี้ เฉพาะโหมดกล้อง</p>'+button('close','กลับไปเล่น'))
+    dialog(which,tr('records'),'<div class="stats"><div><small>'+tr('stars')+'</small><strong>'+icon('star')+stats.stars+'</strong></div><div><small>'+tr('tours')+'</small><strong>'+stats.tours+'</strong></div></div><p>'+tr('duration')+' '+Math.floor(stats.seconds/60)+' '+tr('min')+' '+Math.floor(stats.seconds%60)+' '+tr('sec')+'</p><p class="sub">'+tr('local')+'</p>'+button('close',tr('return')))
   }else{
-    dialog('help','วิธีเล่น',['เลือกเพื่อนนักวิ่ง แผนที่ และเวลาวิ่ง','วางจอให้นิ่ง เคลียร์พื้นที่รอบตัว แล้วกดเริ่มวิ่งเพื่อเปิดกล้องหน้า','ถอยให้เห็นหัวถึงเข่า วิ่งอยู่กับที่และแกว่งแขนตามสบาย','เก็บดาวตามทาง ผ่านซุ้มทุก 10 ดวงได้เพิ่ม 4 ดวง หยุดขยับเมื่ออยากพัก'].map((t,i)=>'<div class="step"><em>'+(i+1)+'</em>'+t+'</div>').join('')+'<p class="sub">ภาพกล้องประมวลผลในเครื่องเท่านั้น ไม่มีการบันทึกภาพหรือเสียง เล่นทีละคนโดยมีผู้ใหญ่ดูแล</p>'+button('close','เข้าใจแล้ว'))
+    dialog('help',tr('help'),tr('steps').map((t,i)=>'<div class="step"><em>'+(i+1)+'</em>'+t+'</div>').join('')+'<p class="sub">'+tr('privacy')+'</p>'+button('close',tr('gotIt')))
   }
 }
 function start(trial){
   session=new Run(prefs.minutes*60,trial)
+  session.jacks=0;session.front=!trial&&prefs.front===true
   if(trial)countdown()
   else setup(false)
 }
 function setup(resume){
   restoring=resume
-  screen='setup';readyToRun=0;streamReady=0
+  screen='setup';streamReady=0
   show('game',false);show('home')
   cam.stop();detach()
-  dialog('setup',resume?'พร้อมวิ่งต่อไหม':'เตรียมตัววิ่ง','<div id="holder"></div><div id="status" role="status">กำลังเปิดกล้องหน้า…</div><p>วางจอให้นิ่ง ถอยให้เห็นหัวถึงเข่า<br>วิ่งอยู่กับที่เพื่อเริ่มนับถอยหลัง</p><div class="sensitivity"><label for="gain">ความไวกล้อง</label><input id="gain" type="range" min="0.6" max="2.4" step="0.1" value="'+prefs.gain+'"></div><p class="sub">เว้นที่ว่างรอบตัว • ไม่บันทึกหรือส่งภาพออกจากเครื่อง</p>'+(resume?'':button('demo',icon('gamepad')+'ลองเล่นโดยไม่ใช้กล้อง','link')))
+  dialog('setup',tr(resume?'againReady':'getReady'),'<div id="holder"></div><div id="status" role="status">'+tr('camera')+'</div><p>'+tr('guide')+'</p><p class="sub">'+tr('privacyShort')+'</p>'+(resume?'':button('demo',icon('gamepad')+tr('demo'),'link')))
   $('holder').append(preview);preview.className='setup';show('monitor')
-  $('gain').oninput=e=>{prefs.gain=+e.target.value;cam.motion.gain=prefs.gain;saveLocal('settings',prefs)}
-  cam.motion.gain=+prefs.gain||1;preview.querySelector('i').style.width='0'
+  preview.querySelector('i').style.width='0'
   cam.open(()=>{
     streamReady=performance.now()
-    txt('status','ลองวิ่งอยู่กับที่ได้เลย')
-  },e=>cameraError(e),()=>cameraError(new Error('lost')))
+    txt('status',tr('find'))
+  },cameraError,()=>cameraError(new Error('lost')),()=>txt('status',tr('loading')))
 }
 function cameraError(e){
-  if(screen==="run"||screen==="count")restoring=true
-  release()
-  cam.stop();detach()
+  if(screen==='run'||screen==='count')restoring=true
+  release();cam.stop();detach()
   screen='error';show('game',false)
-  const msg=e.message==='secure'?'เปิดลิงก์ HTTPS ใน Safari หรือ Chrome เพื่อใช้กล้อง':e.name==='NotAllowedError'?'อนุญาตให้เว็บไซต์นี้ใช้กล้องในการตั้งค่าเบราว์เซอร์ แล้วลองอีกครั้ง':e.name==='NotFoundError'?'ไม่พบกล้อง ลองเปิดเกมบน iPad หรือมือถือ':e.message==='lost'?'สัญญาณกล้องขาดหาย ลองเปิดกล้องอีกครั้ง':'ปิดแอปอื่นที่ใช้กล้อง แล้วลองเปิดใหม่อีกครั้ง'
-  dialog('error','เปิดกล้องไม่ได้','<p>'+msg+'</p>'+button('retry',icon('camera')+'ลองอีกครั้ง')+(restoring?button('end','จบรอบนี้','link'):button('demo','ลองเล่นโดยไม่ใช้กล้อง','link')))
+  const kind=e.message==='model'?'modelHelp':e.message==='secure'?'secure':e.name==='NotAllowedError'?'denied':e.name==='NotFoundError'?'missing':e.message==='lost'?'lost':'unknown'
+  dialog('error',tr(kind==='modelHelp'?'model':'error'),'<p>'+tr(kind)+'</p>'+button('retry',icon('camera')+tr('retry'))+(restoring?button('end',tr('end'),'link'):button('demo',tr('demo'),'link')))
+}
+function viewLabel(){
+  qs('#mirror span').textContent=tr(session.front?'rear':'front')
+  $('mirror').setAttribute('aria-label',tr('switch')+' • '+qs('#mirror span').textContent)
+  $('mirror').setAttribute('aria-pressed',String(!!session.front))
 }
 function countdown(){
   if(!session)return
@@ -124,7 +153,10 @@ function countdown(){
     $('feed').play().catch(()=>{})
   }
   hideDialog();show('home',false);show('game');show('tap',false);show('plus',false);show('prompt',false)
-  txt('target','เป้าหมาย '+prefs.minutes+' นาที')
+  txt('target',tr('target')+' '+prefs.minutes+' '+tr('min'))
+  show('moves',false);showJackUntil=0;viewLabel()
+  qs('#totalJacks b').textContent=session.jacks
+  session.rig=cam.motion.rig
   show('count');screen='count';lastCount=0;lastTap=-1e4
   startAt=performance.now()+3000
   session.speed=0;session.spark=0;hud()
@@ -145,15 +177,17 @@ function pause(){
   release();cam.stop();detach();session.speed=0
   screen='paused';show('game');show('home',false)
   show('count',false);show('tap',false);show('prompt',false)
-  dialog('paused','พักสักหน่อย',summary()+button('resume',icon('play')+'วิ่งต่อ')+button('end','จบรอบนี้','link'),false)
+  session.rig=null
+  dialog('paused',tr('break'),summary()+button('resume',icon('play')+tr('resume'))+button('end',tr('end'),'link'),false)
 }
 function summary(){
-  return '<div class="stats"><div><small>เวลาที่'+(session.trial?'เล่น':'วิ่ง')+'</small><strong>'+clock(session.active)+'</strong></div><div><small>ดาวที่เก็บได้</small><strong>'+icon('star')+session.total+'</strong></div></div>'
+  const jacks=session.trial?'':'<div><small>'+tr('jack')+'</small><strong>'+session.jacks+'</strong></div>'
+  return '<div class="stats"><div><small>'+tr(session.trial?'playTime':'runTime')+'</small><strong>'+clock(session.active)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'
 }
 function finish(){
   release();cam.stop();detach()
   if(!session||screen==='result')return
-  session.speed=0;screen='result';show('home',false);show('game',false)
+  session.speed=0;session.rig=null;screen='result';show('home',false);show('game',false)
   if(!session.trial){
     stats.stars+=session.total;stats.seconds+=session.active
     if(session.completed)stats.tours++
@@ -162,11 +196,11 @@ function finish(){
   sound([523,659,784,1047],.132);result()
 }
 function result(){
-  const detail=session.trial?'<p class="sub">โหมดทดลอง ไม่นับดาวสะสมหรือพลังงาน</p>':session.active>0?button('energy','ผู้ปกครอง • ประเมินพลังงาน','link'):''
-  dialog('result',session.completed?'เก่งมาก วิ่งครบแล้ว!':'สรุปรอบนี้','<p>'+animals[prefs.animal]+' • '+places[prefs.place]+'</p>'+summary()+detail+button('again','เล่นอีกครั้ง')+button('home','กลับหน้าหลัก','link'),false)
+  const detail=session.trial?'<p class="sub">'+tr('demoNote')+'</p>':session.active>0?button('energy',tr('parent'),'link'):''
+  dialog('result',tr(session.completed?'complete':'summary'),'<p>'+friend()+' • '+mapTitle()+'</p>'+summary()+detail+button('again',tr('replay'))+button('home',tr('home'),'link'),false)
 }
 function energy(){
-  dialog('energy','พลังงานโดยประมาณ','<p class="sub">สำหรับผู้ปกครอง • อายุ 6–18 ปี<br>ใช้ข้อมูลเฉพาะรอบนี้ ไม่บันทึกอายุ เพศ หรือน้ำหนัก</p><div id="energy"><label>อายุ (ปี)<select id="age"><option value="">เลือก</option>'+['6–9','10–12','13–15','16–18'].map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label><label>เพศตามสูตร<select id="sex"><option value="">เลือก</option><option value="m">ชาย</option><option value="f">หญิง</option></select></label><label class="wide">น้ำหนัก (กก.)<input type="number" inputmode="decimal" min="1" max="300" step="0.1" id="kg" autocomplete="off" placeholder="กรอกน้ำหนัก"></label><div class="wide" id="estimate" aria-live="polite">— kcal</div></div><p class="sub">พลังงานรวมช่วงที่ขยับ '+clock(session.active)+' นาที คำนวณจากค่าเฉลี่ยเกมวิ่งของ NCCOR และสูตร Schofield อาจต่างจากค่าจริงของแต่ละคน</p>'+button('back','กลับไปดูผล'))
+  dialog('energy',tr('energy'),'<p class="sub">'+tr('parents')+'<br>'+tr('ephemeral')+'</p><div id="energy"><label>'+tr('age')+'<select id="age"><option value="">'+tr('choose')+'</option>'+['6–9','10–12','13–15','16–18'].map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label><label>'+tr('sex')+'<select id="sex"><option value="">'+tr('choose')+'</option><option value="m">'+tr('male')+'</option><option value="f">'+tr('female')+'</option></select></label><label class="wide">'+tr('weight')+'<input type="number" inputmode="decimal" min="1" max="300" step="0.1" id="kg" autocomplete="off" placeholder="'+tr('input')+'"></label><div class="wide" id="estimate" aria-live="polite">— kcal</div></div><p class="sub">'+tr('kcal')+' '+clock(session.active)+' • '+tr('note')+'</p>'+button('back',tr('back')))
   $('energy').oninput=()=>{
     const r=$('age').value!==''?kcal(session.active,+$('age').value,$('sex').value,+$('kg').value):null
     txt('estimate',(r?'≈ '+r:'—')+' kcal')
@@ -213,6 +247,15 @@ document.addEventListener('click',e=>{
 })
 function action(a){
   if(a==='tap'){move();return}
+  if(a==='lang'){
+    prefs.language=prefs.language==='en'?'th':'en'
+    return sync()
+  }
+  if(a==='mirror'&&session&&!session.trial){
+    session.front=prefs.front=!session.front
+    saveLocal('settings',prefs);viewLabel()
+    return
+  }
   if(a==='sound')prefs.sound=!prefs.sound
   audioOn();sound([550],.06)
   if(a==='prev'||a==='next')prefs.animal=(prefs.animal+(a==='prev'?2:1))%3
@@ -234,36 +277,47 @@ function action(a){
   if(a==='preview'){preview.classList.toggle('mini');$('feed').play().catch(()=>{})}
 }
 function update(now,dt){
+  const motion=cam.motion
   if(['setup','count','run'].includes(screen)&&!session.trial&&streamReady){
     cam.tick(now)
-    preview.querySelector('i').style.width=(cam.motion.level*100)+'%'
-    if(now-Math.max(streamReady,cam.lastSample)>4000){restoring=screen!=='setup'||restoring;return cameraError(new Error('lost'))}
+    preview.querySelector('i').style.width=(motion.level*100)+'%'
+    preview.classList.toggle('tracking',!!motion.rig&&motion.current(now))
+    if(now-Math.max(streamReady,cam.lastSample)>5500)return cameraError(new Error('lost'))
+    if(now-cam.latest>6400)return cameraError(new Error('model'))
+    session.rig=motion.current(now)?motion.rig:null
   }
   if(screen==='setup'&&streamReady){
     if(now-streamReady>90000){if(restoring)pause();else home();return}
-    if(cam.motion.velocity(now)&&now-streamReady>950){
-      if(!readyToRun)readyToRun=now
-      txt('status','จับจังหวะได้แล้ว วิ่งต่อเลย!')
-      if(now-readyToRun>639)countdown()
-    }else{
-      readyToRun=0
-      txt('status',now-streamReady>6500?'แกว่งแขนชัดขึ้น หรือลองเพิ่มความไว':'ลองวิ่งอยู่กับที่ได้เลย')
-    }
+    txt('status',tr(motion.current(now)?motion.action:'wait'))
+    $('status').classList.toggle('ready',!!motion.frame?.aligned)
+    if(motion.ready&&motion.current(now))countdown()
   }else if(screen==='count'){
     let n=Math.max(0,Math.ceil((startAt-now)/1000))
     if(n!==lastCount){txt('count',n);sound([n===0?1000:610],.129);lastCount=n}
     if(!n){
       show('count',false);screen='run';idleStart=now;show('tap',session.trial)
-      txt('prompt','วิ่งอยู่กับที่เพื่อไปต่อ')
+      show('moves',!session.trial)
+      session.jackMark=motion.jacks
+      motion.clearSteps()
     }
   }else if(screen==='run'){
-    const speed=session.trial?(now-lastTap<510?3.58:0):cam.motion.velocity(now)
-    if(speed)idleStart=now
+    const speed=session.trial?(now-lastTap<510?3.58:0):motion.velocity(now)
+    if(speed||motion.lastAction>idleStart)idleStart=now
     if(!session.trial&&now-idleStart>30000)return pause()
     if(session.update(dt,speed))reward()
-    show('prompt',!speed&&!session.trial)
-    if(session.trial)txt('tap',speed?'แตะต่อไป!':'แตะรัว ๆ เพื่อวิ่ง')
     hud()
+    if(session.trial)txt('tap',tr(speed?'more':'tap'))
+    else{
+      if(motion.jacks>session.jackMark){
+        session.jacks+=motion.jacks-session.jackMark;session.jackMark=motion.jacks
+        qs('#totalJacks b').textContent=session.jacks
+        sound([698,880,1175],.093);session.spark=1;showJackUntil=now+880
+      }
+      const key=now<showJackUntil?'jack':!motion.current(now)?'wait':speed?'running':motion.action==='running'?'ready':motion.action
+      if($('prompt').dataset.pose!==key)$('prompt').dataset.pose=key
+      txt('prompt',tr(key)+(key==='jack'?' +1':''))
+      show('prompt')
+    }
     if(session.completed)finish()
   }
 }
@@ -300,11 +354,11 @@ try{
   window.addEventListener('resize',resize)
   window.addEventListener('pagehide',leave)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();else{last=performance.now();resize()}})
-  $('view').addEventListener('webglcontextlost',e=>{e.preventDefault();leave();glLost=true;show('loading');txt('loading','กำลังโหลดภาพเกมอีกครั้ง…')})
+  $('view').addEventListener('webglcontextlost',e=>{e.preventDefault();leave();glLost=true;show('loading');txt('loading',tr('reload'))})
   $('view').addEventListener('webglcontextrestored',()=>{resize();glLost=false;show('loading',false)})
   resize();home();show('loading',false)
   requestAnimationFrame(frame)
 }catch(e){
   console.error(e)
-  txt('loading','แสดงภาพ 3 มิติไม่ได้ ลองเปิดใน Safari หรือ Chrome ที่รองรับ WebGL 2')
+  txt('loading',tr('unsupported'))
 }

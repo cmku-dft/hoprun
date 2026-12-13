@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hop Run">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; font-src data:; img-src data:; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Hop Run • วิ่งผจญภัย</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' fill='%23ffbf1e' rx='11'/%3E%3Cpath d='M29 4 10 29H22L18 46 40 20H27Z' fill='%23162e59'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,TOUCH_ICON">
@@ -36,7 +36,7 @@
 <canvas id="view" aria-label="เส้นทางวิ่งสามมิติ"></canvas>
 <section id="home" hidden>
   <div class="corner ltop"><button class="score" data-act="history" aria-label="ดาวสะสมและผลงาน"><svg><use href="#star"/></svg><strong id="bank">0</strong></button></div>
-  <div class="corner rtop"><button class="bubble" id="sound" data-act="sound" aria-label="ปิดเสียง"><svg><use href="#audio"/></svg></button>
+  <div class="corner rtop"><button class="bubble" id="language" data-act="lang" lang="en" aria-label="English">EN</button><button class="bubble" id="sound" data-act="sound" aria-label="ปิดเสียง"><svg><use href="#audio"/></svg></button>
   <button class="bubble" data-act="help" aria-label="วิธีเล่น"><svg><use href="#help"/></svg></button></div>
   <h1 aria-label="Hop Run">
     <svg id="logo" viewBox="0 0 550 150" aria-hidden="true">
@@ -82,11 +82,15 @@
   <div class="corner rtop"><button class="bubble" data-act="pause" aria-label="พักเกม"><svg><use href="#pause"/></svg></button></div>
   <div class="race"><div id="time">00:00</div><div class="track"><i id="progress"></i></div><small id="target"></small></div>
   <div id="prompt" hidden></div>
+  <div id="moves" hidden>
+    <div id="totalJacks"><span></span><b>0</b></div>
+    <button id="mirror" class="option" data-act="mirror"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10A9 9 0 0 1 19 6L21 9M21 4V9H16M21 14A9 9 0 0 1 5 18L3 15M3 20V15H8" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>
+  </div>
   <button id="tap" data-act="tap" hidden>แตะรัว ๆ เพื่อวิ่ง</button>
   <div id="count" hidden></div>
   <div id="plus" hidden>+1<span>★</span></div>
 </section>
-<div id="monitor" hidden><video muted autoplay playsinline id="feed"></video><div id="guide"></div><div id="meter"><i></i></div><button class="bubble" data-act="preview" aria-label="ซ่อนหรือแสดงภาพกล้อง"><svg><use href="#camera"/></svg></button></div>
+<div id="monitor" hidden><video muted autoplay playsinline id="feed"></video><canvas id="skeleton" aria-hidden="true"></canvas><div id="guide"></div><div id="meter"><i></i></div><button class="bubble" data-act="preview" aria-label="ซ่อนหรือแสดงภาพกล้อง"><svg><use href="#camera"/></svg></button></div>
 <div id="modal" hidden><article aria-modal="true" role="dialog" aria-labelledby="title" id="panel" tabindex="-1"></article></div>
 <div id="loading">HOP RUN</div>
 </main>

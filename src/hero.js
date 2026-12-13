@@ -25,7 +25,7 @@ export function createRunner(id){
     g.setAttribute('color',new T.BufferAttribute(v,3));parts.get(p).push(g)
   }
   const spine=joint(root,0,.73),head=joint(spine,0,.712,.021)
-  const paws=[],boots=[],ears=[],eyes=[]
+  const paws=[],boots=[],ears=[],eyes=[],elbows=[],hands=[],knees=[],feet=[]
   box(spine,'#242a55',0,.024,0,.72,.31,.49,.06)
   box(spine,A,0,.363,0,.8,.675,.55,.071)
   box(spine,'#fffbee',0,.104,0,.81,.079,.551,.02)
@@ -76,16 +76,20 @@ export function createRunner(id){
     paws.push(arm);boots.push(leg)
     box(arm,A,0,-.04,0,.28,.307,.397,.046)
     box(arm,gold,0,-.153,.013,.286,.079,.404)
-    box(arm,panda?D:F,0,-.306,.044,.265,.277,.335,.023,.0,-.23)
-    box(arm,fox?D:panda?D:F,0,-.425,.162,.287,.276,.322,.049,0,-.54)
-    box(leg,'#27355d',0,-.118,0,.33,.34,.447,.044)
-    box(leg,panda?D:F,0,-.305,0,.245,.191,.279)
-    box(leg,cream,0,-.365,0,.263,.095,.303)
-    box(leg,fox?'#fc4026':bunny?'#ae51df':'#ff8c19',0,-.465,.067,.34,.192,.531,.042)
-    box(leg,sole,0,-.555,.066,.364,.104,.553,.026)
-    box(leg,'#252545',0,-.613,.066,.339,.029,.497,.014)
-    box(leg,sole,0,-.455,.259,.347,.143,.188,.036)
-    box(leg,gold,s*.169,-.45,-.019,.013,.05,.144,.008,0,.52)
+    const lower=joint(arm,0,-.207,0),hand=joint(lower,0,-.244,0)
+    const shin=joint(leg,0,-.298,0),foot=joint(shin,0,-.131,0)
+    elbows.push(lower);hands.push(hand);knees.push(shin);feet.push(foot)
+    box(lower,panda?D:F,0,-.118,0,.249,.305,.303,.037)
+    box(hand,fox?D:panda?D:F,0,-.056,0,.284,.225,.29,.049)
+    box(hand,fox?'#71302c':panda?'#415272':'#ffd5c9',-s*.108,-.039,.112,.112,.148,.115,.027)
+    box(leg,'#27355d',0,-.126,0,.33,.342,.405,.044)
+    box(shin,panda?D:F,0,-.03,0,.245,.191,.264)
+    box(shin,cream,0,-.087,0,.263,.095,.303)
+    box(foot,fox?'#fc4026':bunny?'#ae51df':'#ff8c19',0,-.036,.067,.34,.192,.531,.042)
+    box(foot,sole,0,-.126,.066,.364,.104,.553,.026)
+    box(foot,'#252545',0,-.184,.066,.339,.029,.497,.014)
+    box(foot,sole,0,-.026,.259,.347,.143,.188,.036)
+    box(foot,gold,s*.169,-.021,-.019,.013,.05,.144,.008,0,.52)
   }
   let tail=joint(spine,0,.06,-.213)
   if(fox){
@@ -98,11 +102,84 @@ export function createRunner(id){
   for(let [q,gs] of parts){
     if(!gs.length)continue
     const m=new T.Mesh(mergeGeometries(gs),mat)
-    m.castShadow=true;m.receiveShadow=true;q.add(m)
+    m.castShadow=true;m.receiveShadow=true;q.add(m);q.userData.shape=m
     gs.forEach(g=>g.dispose())
   }
   
-  function pose(t,speed,menu,reduced){
+  // Aiming a child bone is done in its parent's local coordinates. Full limb
+  // lengths stay fixed even when a wrist moves closer to the camera.
+  const down=new T.Vector3(0,-1,0),ahead=new T.Vector3(0,0,1)
+  const axis=new T.Vector3(),target=new T.Quaternion(),inv=new T.Quaternion()
+  const legEnd=new T.Vector3()
+  const q=new T.Quaternion(),q2=new T.Quaternion()
+  let mirrored=null,previous=0,vertical=0,slide=0
+  function follow(rig,front){
+    const now=performance.now()
+    const alpha=mirrored!==front?1:1-Math.exp(-Math.min(120,now-previous)/59)
+    mirrored=front;previous=now
+    const blend=(a,b)=>a+(b-a)*alpha
+    const m=front?1:-1
+    root.rotation.y=front?0:Math.PI
+    spine.position.y=.778
+    spine.rotation.set(blend(spine.rotation.x,rig.bend),blend(spine.rotation.y,-rig.twist*m),blend(spine.rotation.z,rig.lean*m))
+    head.rotation.set(-spine.rotation.x*.59,blend(head.rotation.y,rig.turn*m*.88),blend(head.rotation.z,rig.roll*m-spine.rotation.z*.68))
+    function orient(bone,value,parent,ref=down){
+      if(value)axis.set(value[0]*m,value[1],value[2]).normalize()
+      else axis.copy(ref)
+      if(parent)axis.applyQuaternion(inv.copy(parent).invert())
+      target.setFromUnitVectors(ref,axis)
+      bone.quaternion.slerp(target,alpha)
+    }
+    let clearance=.06
+    for(let i=0;i<2;i++){
+      const side=i?1:-1
+      const l=rig.limb[front?i:1-i],upper=paws[i],lower=elbows[i],leg=boots[i]
+      const a=l.arm?.slice()||[side*m*.16,-.82,0]
+      // Keep the raised paws beside the oversized voxel head.
+      if(a[1]>-.07)a[0]=side*m*Math.max(.42,Math.abs(a[0]))
+      else if(a[0]*side*m<.035)a[0]=side*m*.035
+      const raised=T.MathUtils.clamp((a[1]+.2)*2.3,0,1)
+      upper.position.set(side*(.51+.084*raised),.553+.077*raised,.035)
+      upper.scale.setScalar(1.085)
+      upper.userData.shape.scale.y=1.46+raised*.77
+      lower.position.y=-.299-raised*.167
+      lower.userData.shape.scale.y=1.31+raised*.48
+      hands[i].position.y=-.32-raised*.127
+      orient(upper,a,spine.quaternion)
+      q.multiplyQuaternions(spine.quaternion,upper.quaternion)
+      let low=l.elbow?.slice()||a
+      if(a[1]>0&&low[1]>0)low[0]=side*m*Math.max(.059,side*m*low[0])
+      orient(lower,low,q)
+      q2.multiplyQuaternions(q,lower.quaternion)
+      const palm=l.palm?.slice()||low
+      if(a[1]>0&&low[1]>0)palm[0]=side*m*Math.max(-.027,side*m*palm[0])
+      orient(hands[i],palm,q2)
+      leg.position.set(side*.207,.695,0)
+      leg.scale.setScalar(1.15)
+      orient(leg,l.thigh,null)
+      orient(knees[i],l.shin,leg.quaternion)
+      q.multiplyQuaternions(leg.quaternion,knees[i].quaternion)
+      orient(feet[i],l.foot,q,ahead)
+      legEnd.set(0,-.298,0).applyQuaternion(leg.quaternion)
+      let y=legEnd.y
+      legEnd.set(0,-.131,0).applyQuaternion(q)
+      y+=legEnd.y
+      q2.multiplyQuaternions(q,feet[i].quaternion)
+      legEnd.set(0,-.19,.065).applyQuaternion(q2)
+      clearance=Math.max(clearance,-1.15*(y+legEnd.y))
+      ears[i].rotation.z=-side*.21
+      eyes[i].scale.y=1
+    }
+    const yTarget=T.MathUtils.clamp(clearance-.695,-.145,.16)+rig.lift
+    vertical=blend(vertical,yTarget);slide=blend(slide,rig.center*.41)
+    root.position.y+=vertical;root.position.x=slide
+    tail.rotation.x=.04;tail.rotation.y=front?-.82:.93
+  }
+
+  function pose(t,speed,menu,reduced,rig=null,front=false){
+    if(rig&&!menu){follow(rig,front);return}
+    mirrored=null;vertical=0;slide=0
+    root.position.x=0;spine.rotation.z=0
     const breath=Math.sin(t*3.45),idle=menu&&!reduced?breath:0
     const moving=menu?.82:Math.min(1,speed*.48)
     
@@ -115,9 +192,16 @@ export function createRunner(id){
     head.rotation.x=-.177*moving+idle*.026
     head.rotation.y=menu?.211+idle*.031:a*.122
     head.rotation.z=menu?.055+idle*.021:a*.03
-    root.rotation.y=menu?-.426:Math.PI
+    root.rotation.y=menu?-.426:front?0:Math.PI
     for(let i=0;i<2;i++){
       let s=i?1:-1
+      paws[i].scale.setScalar(1);boots[i].scale.setScalar(1)
+      paws[i].position.set(.484*s,.467,0)
+      paws[i].userData.shape.scale.y=1;elbows[i].userData.shape.scale.y=1
+      elbows[i].position.y=-.207;hands[i].position.y=-.244
+      paws[i].rotation.set(0,0,0);boots[i].rotation.set(0,0,0)
+      elbows[i].rotation.set(-.53,0,0);hands[i].rotation.set(-.125,0,0)
+      knees[i].rotation.set(0,0,0);feet[i].rotation.set(0,0,0)
       paws[i].rotation.x=s*a*1.173-.213
       paws[i].rotation.z=s*(.166+.297*moving)
       boots[i].rotation.x=-s*a*1.125+.084*moving

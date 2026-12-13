@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hop Run">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; font-src data:; img-src data:; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Hop Run • วิ่งผจญภัย</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' fill='%23ffbf1e' rx='11'/%3E%3Cpath d='M29 4 10 29H22L18 46 40 20H27Z' fill='%23162e59'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAADVUlEQVR4Ae3BIW9dBQCG4XdfDnaoEkzNRVXgrxh/YK4pYYLcBIEamVr4ATUzZGpJFYKkQYykKQLkFFd0eqJqR5PdGWYRBXwhueSctPfb+zx37r+8ukIqEaQiQSoSpCJBKhKkIkEqEqQiQSoSpCJBKhKkIkEqEqQiQSoSpCJBKhKkIgMzuzxacpscnF3wPrk8WnKbHJxdMKcgFQlSkSAVCVKRIBW5c//l1RUTuDxasssOzi7YZZdHS3bZwdkFUwhSkSAVCVKRIBUJUpEgFQlSkSAVCVKRIBUJUpGBmY2rDbfJ4nSP98m42nCbLE73mFOQigSpSJCKBKlIkIoM3JR7D5nV+gT9h3sPmdX6hJsQpCJBKhKkIkEqEqQiQSoSpCJBKhKkIkEqEqQiA1u6PFrS6NefP2GXLdhjl10eLbnOwdkF2whSkSAVCVKRIBUJUpGBm7I+odKnHzGJV2+Y1fqERkEqEqQiQSoSpCJBKjIwkXG1YReMqw2NxtWGXTCuNlxncbrHFIJUJEhFglQkSEWCVGRgVzx5zTYW+0u2Ma42TOLVG27Ek9dsY7G/ZBvjasMuCFKRIBUJUpEgFQlSkSAVCVKRIBUJUpEgFQlSkYEdsdhfon+32F8iCFKRIBUJUpEgFQlSkSAVCVKRIBUJUpEgFQlSkSAVCVKRIBUJUpEgFQlSkYG53X3AFMZvuN6750zieM02FotD5jSO52xj5B6TuPuAWb17zpyCVCRIRYJUJEhFglRkYCrHa6719BmzOl6jvx2vmcTTZ8zqeM21Tg+ZQpCKBKlIkIoEqUiQigzM7fEjGo3jOZUeP2KXBalIkIoEqUiQigSpyHDx4i3b+BD9Y7E4ZE7jeI7g4sVbthGkIkEqEqQiQSoSpCJBKhKkIkEqEqQiQSoSpCIDmtT42ZdsY/Hbj2g6QSoSpCJBKhKkIkEqMqD/ZRzPmcLI52g6QSoSpCJBKhKkIkEqMjCRxeIQ6aYFqUiQigSpSJCKBKnIwJb+ePgLt8kHP33LNn7//gfeJx9//RXb+POL79hlQSoSpCJBKhKkIkEqEqQiQSoSpCJBKhKkIkEqEqQiQSoSpCJBKhKkIkEqEqQiQSoSpCJBKhKkIkEqEqQiQSoSpCJBKhKkIkEq8hftDGroja4LWwAAAABJRU5ErkJggg==">
@@ -203,6 +203,67 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
 @media(orientation:portrait) and (max-width:364px){
  .tile{font-size:4.01vw;padding:0 5% 2px;gap:4%}
 }
+#language{font-size:calc(var(--btn)*.39);font-weight:900}
+#language[lang=th]{font-size:calc(var(--btn)*.32)}
+#skeleton{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1);pointer-events:none}
+.mini #skeleton{visibility:hidden}
+.setup #guide{inset:5% 31%;border-width:1.5px;opacity:.67}
+#monitor.tracking #guide{display:none}
+#monitor.setup{height:clamp(160px,36dvh,350px)}
+#moves{position:absolute;bottom:max(15px,var(--bot));right:var(--side);display:grid;gap:9px;justify-items:end}
+#totalJacks,#mirror{font-size:clamp(15px,2.16dvh,19px);padding:7px 14px;min-height:40px;font-weight:700;gap:9px;display:flex;align-items:center;line-height:1.15}
+#totalJacks{background:#102950e8;border-radius:15px;color:white}
+#totalJacks b{font-size:1.25em;color:#ffe139}
+#mirror{border-radius:16px;width:auto}
+#prompt{bottom:var(--bot);padding:.39em .99em;font-size:clamp(15px,2.48dvh,23px);max-width:44%;white-space:normal;line-height:1.25;pointer-events:none}
+#prompt[data-pose=running],#prompt[data-pose=jack]{background:#06564bea;color:#e5fff7}
+#status{line-height:1.33;min-height:1.35em}
+#status.ready{color:#057459}
+#heroName{font-family:Kanit,Nunito,sans-serif}
+:lang(en) #heroName{font-family:Nunito,sans-serif;font-weight:1000}
+:lang(en) .tile b{font-size:.92em;font-weight:900}
+:lang(en) .tile small{font-weight:800}
+:lang(en) .tile{gap:4%}
+:lang(en) .start{font-weight:1000}
+:lang(en) .demo{font-weight:800}
+:lang(en) #panel h2{font-weight:1000}
+:lang(en) .step,:lang(en) #panel p{font-weight:700}
+:lang(en) .stats small{font-weight:800}
+#panel[data-screen=setup]{width:min(100%,475px)}
+#panel[data-screen=setup] p{margin:6px 0}
+#meter{height:6px}
+@media(max-width:520px){
+ #moves{gap:6px}
+ #totalJacks,#mirror{padding:7px 10px;gap:6px;font-size:14px;min-height:35px}
+ #mirror{min-height:41px}
+ :lang(en) .tile b{font-size:.835em}
+ :lang(en) .tile span{line-height:1.26}
+ :lang(en) #thumb{width:25%}
+ :lang(en) .tile svg:last-child{font-size:.55em}
+ :lang(en) .step{font-size:15px}
+ .stats{gap:5px;padding:10px 6px}
+ .stats small{font-size:13px}
+ .stats strong{font-size:24px}
+}
+@media(max-aspect-ratio: 82/100){
+ #prompt{bottom:auto;top:22%;max-width:86%;width:max-content;z-index:1}
+ #monitor:not(.setup):not(.mini){width:29vw;height:15dvh}
+ #target{max-width:100%}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #panel[data-screen=setup]{width:min(92%,580px)}
+ #monitor.setup{height:clamp(134px,48dvh,255px)}
+ #moves{gap:5px}
+ #totalJacks,#mirror{padding:6px 10px;min-height:34px;font-size:14px}
+ #prompt{max-width:39%;font-size:14px}
+ :lang(en) .tile b{font-size:.86em}
+ #panel[data-screen=setup] h2{margin-bottom:5px}
+ #panel[data-screen=setup] p{font-size:14px;line-height:1.26}
+ #panel[data-screen=setup] .link{margin:5px auto 0;padding:6px;font-size:14px}
+ #panel[data-screen=setup] .sub{font-size:13px}
+ #status{font-size:16px}
+ #panel[data-screen=setup]{padding-top:14px;padding-bottom:13px}
+}
 </style>
 </head>
 <body>
@@ -228,7 +289,7 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
 <canvas id="view" aria-label="เส้นทางวิ่งสามมิติ"></canvas>
 <section id="home" hidden>
   <div class="corner ltop"><button class="score" data-act="history" aria-label="ดาวสะสมและผลงาน"><svg><use href="#star"/></svg><strong id="bank">0</strong></button></div>
-  <div class="corner rtop"><button class="bubble" id="sound" data-act="sound" aria-label="ปิดเสียง"><svg><use href="#audio"/></svg></button>
+  <div class="corner rtop"><button class="bubble" id="language" data-act="lang" lang="en" aria-label="English">EN</button><button class="bubble" id="sound" data-act="sound" aria-label="ปิดเสียง"><svg><use href="#audio"/></svg></button>
   <button class="bubble" data-act="help" aria-label="วิธีเล่น"><svg><use href="#help"/></svg></button></div>
   <h1 aria-label="Hop Run">
     <svg id="logo" viewBox="0 0 550 150" aria-hidden="true">
@@ -274,11 +335,15 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
   <div class="corner rtop"><button class="bubble" data-act="pause" aria-label="พักเกม"><svg><use href="#pause"/></svg></button></div>
   <div class="race"><div id="time">00:00</div><div class="track"><i id="progress"></i></div><small id="target"></small></div>
   <div id="prompt" hidden></div>
+  <div id="moves" hidden>
+    <div id="totalJacks"><span></span><b>0</b></div>
+    <button id="mirror" class="option" data-act="mirror"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10A9 9 0 0 1 19 6L21 9M21 4V9H16M21 14A9 9 0 0 1 5 18L3 15M3 20V15H8" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>
+  </div>
   <button id="tap" data-act="tap" hidden>แตะรัว ๆ เพื่อวิ่ง</button>
   <div id="count" hidden></div>
   <div id="plus" hidden>+1<span>★</span></div>
 </section>
-<div id="monitor" hidden><video muted autoplay playsinline id="feed"></video><div id="guide"></div><div id="meter"><i></i></div><button class="bubble" data-act="preview" aria-label="ซ่อนหรือแสดงภาพกล้อง"><svg><use href="#camera"/></svg></button></div>
+<div id="monitor" hidden><video muted autoplay playsinline id="feed"></video><canvas id="skeleton" aria-hidden="true"></canvas><div id="guide"></div><div id="meter"><i></i></div><button class="bubble" data-act="preview" aria-label="ซ่อนหรือแสดงภาพกล้อง"><svg><use href="#camera"/></svg></button></div>
 <div id="modal" hidden><article aria-modal="true" role="dialog" aria-labelledby="title" id="panel" tabindex="-1"></article></div>
 <div id="loading">HOP RUN</div>
 </main>
@@ -78635,7 +78700,7 @@ function createRunner(id){
     g.setAttribute('color',new T.BufferAttribute(v,3));parts.get(p).push(g)
   }
   const spine=joint(root,0,.73),head=joint(spine,0,.712,.021)
-  const paws=[],boots=[],ears=[],eyes=[]
+  const paws=[],boots=[],ears=[],eyes=[],elbows=[],hands=[],knees=[],feet=[]
   box(spine,'#242a55',0,.024,0,.72,.31,.49,.06)
   box(spine,A,0,.363,0,.8,.675,.55,.071)
   box(spine,'#fffbee',0,.104,0,.81,.079,.551,.02)
@@ -78686,16 +78751,20 @@ function createRunner(id){
     paws.push(arm);boots.push(leg)
     box(arm,A,0,-.04,0,.28,.307,.397,.046)
     box(arm,gold,0,-.153,.013,.286,.079,.404)
-    box(arm,panda?D:F,0,-.306,.044,.265,.277,.335,.023,.0,-.23)
-    box(arm,fox?D:panda?D:F,0,-.425,.162,.287,.276,.322,.049,0,-.54)
-    box(leg,'#27355d',0,-.118,0,.33,.34,.447,.044)
-    box(leg,panda?D:F,0,-.305,0,.245,.191,.279)
-    box(leg,cream,0,-.365,0,.263,.095,.303)
-    box(leg,fox?'#fc4026':bunny?'#ae51df':'#ff8c19',0,-.465,.067,.34,.192,.531,.042)
-    box(leg,sole,0,-.555,.066,.364,.104,.553,.026)
-    box(leg,'#252545',0,-.613,.066,.339,.029,.497,.014)
-    box(leg,sole,0,-.455,.259,.347,.143,.188,.036)
-    box(leg,gold,s*.169,-.45,-.019,.013,.05,.144,.008,0,.52)
+    const lower=joint(arm,0,-.207,0),hand=joint(lower,0,-.244,0)
+    const shin=joint(leg,0,-.298,0),foot=joint(shin,0,-.131,0)
+    elbows.push(lower);hands.push(hand);knees.push(shin);feet.push(foot)
+    box(lower,panda?D:F,0,-.118,0,.249,.305,.303,.037)
+    box(hand,fox?D:panda?D:F,0,-.056,0,.284,.225,.29,.049)
+    box(hand,fox?'#71302c':panda?'#415272':'#ffd5c9',-s*.108,-.039,.112,.112,.148,.115,.027)
+    box(leg,'#27355d',0,-.126,0,.33,.342,.405,.044)
+    box(shin,panda?D:F,0,-.03,0,.245,.191,.264)
+    box(shin,cream,0,-.087,0,.263,.095,.303)
+    box(foot,fox?'#fc4026':bunny?'#ae51df':'#ff8c19',0,-.036,.067,.34,.192,.531,.042)
+    box(foot,sole,0,-.126,.066,.364,.104,.553,.026)
+    box(foot,'#252545',0,-.184,.066,.339,.029,.497,.014)
+    box(foot,sole,0,-.026,.259,.347,.143,.188,.036)
+    box(foot,gold,s*.169,-.021,-.019,.013,.05,.144,.008,0,.52)
   }
   let tail=joint(spine,0,.06,-.213)
   if(fox){
@@ -78708,11 +78777,84 @@ function createRunner(id){
   for(let [q,gs] of parts){
     if(!gs.length)continue
     const m=new T.Mesh(mergeGeometries(gs),mat)
-    m.castShadow=true;m.receiveShadow=true;q.add(m)
+    m.castShadow=true;m.receiveShadow=true;q.add(m);q.userData.shape=m
     gs.forEach(g=>g.dispose())
   }
   
-  function pose(t,speed,menu,reduced){
+  // Aiming a child bone is done in its parent's local coordinates. Full limb
+  // lengths stay fixed even when a wrist moves closer to the camera.
+  const down=new T.Vector3(0,-1,0),ahead=new T.Vector3(0,0,1)
+  const axis=new T.Vector3(),target=new T.Quaternion(),inv=new T.Quaternion()
+  const legEnd=new T.Vector3()
+  const q=new T.Quaternion(),q2=new T.Quaternion()
+  let mirrored=null,previous=0,vertical=0,slide=0
+  function follow(rig,front){
+    const now=performance.now()
+    const alpha=mirrored!==front?1:1-Math.exp(-Math.min(120,now-previous)/59)
+    mirrored=front;previous=now
+    const blend=(a,b)=>a+(b-a)*alpha
+    const m=front?1:-1
+    root.rotation.y=front?0:Math.PI
+    spine.position.y=.778
+    spine.rotation.set(blend(spine.rotation.x,rig.bend),blend(spine.rotation.y,-rig.twist*m),blend(spine.rotation.z,rig.lean*m))
+    head.rotation.set(-spine.rotation.x*.59,blend(head.rotation.y,rig.turn*m*.88),blend(head.rotation.z,rig.roll*m-spine.rotation.z*.68))
+    function orient(bone,value,parent,ref=down){
+      if(value)axis.set(value[0]*m,value[1],value[2]).normalize()
+      else axis.copy(ref)
+      if(parent)axis.applyQuaternion(inv.copy(parent).invert())
+      target.setFromUnitVectors(ref,axis)
+      bone.quaternion.slerp(target,alpha)
+    }
+    let clearance=.06
+    for(let i=0;i<2;i++){
+      const side=i?1:-1
+      const l=rig.limb[front?i:1-i],upper=paws[i],lower=elbows[i],leg=boots[i]
+      const a=l.arm?.slice()||[side*m*.16,-.82,0]
+      // Keep the raised paws beside the oversized voxel head.
+      if(a[1]>-.07)a[0]=side*m*Math.max(.42,Math.abs(a[0]))
+      else if(a[0]*side*m<.035)a[0]=side*m*.035
+      const raised=T.MathUtils.clamp((a[1]+.2)*2.3,0,1)
+      upper.position.set(side*(.51+.084*raised),.553+.077*raised,.035)
+      upper.scale.setScalar(1.085)
+      upper.userData.shape.scale.y=1.46+raised*.77
+      lower.position.y=-.299-raised*.167
+      lower.userData.shape.scale.y=1.31+raised*.48
+      hands[i].position.y=-.32-raised*.127
+      orient(upper,a,spine.quaternion)
+      q.multiplyQuaternions(spine.quaternion,upper.quaternion)
+      let low=l.elbow?.slice()||a
+      if(a[1]>0&&low[1]>0)low[0]=side*m*Math.max(.059,side*m*low[0])
+      orient(lower,low,q)
+      q2.multiplyQuaternions(q,lower.quaternion)
+      const palm=l.palm?.slice()||low
+      if(a[1]>0&&low[1]>0)palm[0]=side*m*Math.max(-.027,side*m*palm[0])
+      orient(hands[i],palm,q2)
+      leg.position.set(side*.207,.695,0)
+      leg.scale.setScalar(1.15)
+      orient(leg,l.thigh,null)
+      orient(knees[i],l.shin,leg.quaternion)
+      q.multiplyQuaternions(leg.quaternion,knees[i].quaternion)
+      orient(feet[i],l.foot,q,ahead)
+      legEnd.set(0,-.298,0).applyQuaternion(leg.quaternion)
+      let y=legEnd.y
+      legEnd.set(0,-.131,0).applyQuaternion(q)
+      y+=legEnd.y
+      q2.multiplyQuaternions(q,feet[i].quaternion)
+      legEnd.set(0,-.19,.065).applyQuaternion(q2)
+      clearance=Math.max(clearance,-1.15*(y+legEnd.y))
+      ears[i].rotation.z=-side*.21
+      eyes[i].scale.y=1
+    }
+    const yTarget=T.MathUtils.clamp(clearance-.695,-.145,.16)+rig.lift
+    vertical=blend(vertical,yTarget);slide=blend(slide,rig.center*.41)
+    root.position.y+=vertical;root.position.x=slide
+    tail.rotation.x=.04;tail.rotation.y=front?-.82:.93
+  }
+
+  function pose(t,speed,menu,reduced,rig=null,front=false){
+    if(rig&&!menu){follow(rig,front);return}
+    mirrored=null;vertical=0;slide=0
+    root.position.x=0;spine.rotation.z=0
     const breath=Math.sin(t*3.45),idle=menu&&!reduced?breath:0
     const moving=menu?.82:Math.min(1,speed*.48)
     
@@ -78725,9 +78867,16 @@ function createRunner(id){
     head.rotation.x=-.177*moving+idle*.026
     head.rotation.y=menu?.211+idle*.031:a*.122
     head.rotation.z=menu?.055+idle*.021:a*.03
-    root.rotation.y=menu?-.426:Math.PI
+    root.rotation.y=menu?-.426:front?0:Math.PI
     for(let i=0;i<2;i++){
       let s=i?1:-1
+      paws[i].scale.setScalar(1);boots[i].scale.setScalar(1)
+      paws[i].position.set(.484*s,.467,0)
+      paws[i].userData.shape.scale.y=1;elbows[i].userData.shape.scale.y=1
+      elbows[i].position.y=-.207;hands[i].position.y=-.244
+      paws[i].rotation.set(0,0,0);boots[i].rotation.set(0,0,0)
+      elbows[i].rotation.set(-.53,0,0);hands[i].rotation.set(-.125,0,0)
+      knees[i].rotation.set(0,0,0);feet[i].rotation.set(0,0,0)
       paws[i].rotation.x=s*a*1.173-.213
       paws[i].rotation.z=s*(.166+.297*moving)
       boots[i].rotation.x=-s*a*1.125+.084*moving
@@ -79102,8 +79251,8 @@ class World{
     hero.root.visible=!picture
     hero.root.scale.setScalar(menu?(mobile?Math.min(.842,aspect*1.813):short?.865:.964):1)
     hero.root.position.y=menu?(mobile?.199:short?.191:0):0
-    hero.pose(menu?t:phase,speed,menu,reduced)
-    if(!menu)hero.root.rotation.y-=Math.atan((path(d+2)-path(d))*.4)
+    hero.pose(menu?t:phase,speed,menu,reduced,state.rig,state.front)
+    if(!menu&&!state.rig&&!state.front)hero.root.rotation.y-=Math.atan((path(d+2)-path(d))*.4)
     this.chunks.forEach((m,i)=>{
       m.position.z=d-i*12-Math.floor((d-i*12+70)/84)*84
       m.castShadow=m.position.z>=-20
@@ -79136,117 +79285,373 @@ class World{
   }
 }
 
-// Centre-weighted motion detector. All times are in ms. No image leaves memory.
-// Track the sign of vertical flow in three areas and require repeated reversals.
-// Luma compensation rejects uniform exposure changes. Edges estimate camera noise.
-class Motion {
-  constructor(){
-    this.previous=null
-    this.gain=1
-    this.reset()
+// This factory is also run inside a dedicated worker. Only the local model is fetched.
+// The worker and the main-thread fallback both accept one frame at a time.
+async function loadLandmarker(base,background){
+  if(!self.Vision){
+    if(background)importScripts(base+'vision_bundle.js')
+    else await new Promise((resolve,reject)=>{
+      const el=document.createElement('script')
+      el.src=base+'vision_bundle.js'
+      el.onload=resolve;el.onerror=()=>reject(new Error('library'))
+      document.head.append(el)
+    })
   }
-  reset(){
-    this.previous=null
-    this.zones=Array.from({length:3},()=>({sign:0,last:-1e5,turns:[]}))
-    this.lastMove=-1e5;this.strength=0;this.level=0;this.rhythm=0
-  }
-  scan(frame,now){
-    const n=80
-    let cur=new Float32Array(n*n),prev=this.previous
-    let drift=0
-    for(let j=0;j<cur.length;j++){
-      cur[j]=(frame[j*4]+2*frame[j*4+1]+frame[j*4+2])*.25
-      if(prev)drift+=cur[j]-prev[j]
-    }
-    this.previous=cur
-    if(!prev||now-this.seen>410){this.seen=now;return}
-    this.seen=now;drift/=cur.length
-    let noise=0,edges=0,inside=0,total=0
-    const flow=[0,0,0],mass=[0,0,0]
-    for(let y=5;y<76;y++){
-      for(let x=2;x<78;x++){
-        const i=y*n+x,dt=cur[i]-prev[i]-drift,mag=Math.abs(dt)
-        if(x<10||x>=70){noise+=Math.min(mag,24);edges++;continue}
-        if(x<15||x>=65)continue
-        let zone=y<42?0:x<40?1:2
-        let grad=(cur[i+n]-cur[i-n]+prev[i+n]-prev[i-n])*.25
-        inside+=Math.min(48,Math.max(0,mag-4))
-        total++
-        if(Math.abs(grad)>3){
-          flow[zone]-=Math.min(38,Math.max(-38,dt))*grad
-          mass[zone]+=grad*grad
-        }
+  const {FilesetResolver,PoseLandmarker}=self.Vision
+  const files=await FilesetResolver.forVisionTasks(base+'wasm')
+  const options={runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.53,
+    minPosePresenceConfidence:.54,minTrackingConfidence:.53,outputSegmentationMasks:false,
+    baseOptions:{modelAssetPath:base+'pose_landmarker_lite.task',delegate:'CPU'}}
+  if(!background)options.canvas=document.createElement('canvas')
+  return PoseLandmarker.createFromOptions(files,options)
+}
+
+function poseWorker(){
+  let model
+  self.onmessage=async({data})=>{
+    try{
+      if(data.base){
+        model=await loadLandmarker(data.base,true)
+        self.postMessage({ready:true})
+      }else{
+        const {landmarks,worldLandmarks}=model.detectForVideo(data.image,data.time)
+        self.postMessage({time:data.time,points:landmarks[0],world:worldLandmarks[0],ratio:data.ratio})
       }
-    }
-    let instant=Math.max(0,inside/total-.52*Math.max(0,noise/edges-2))*this.gain
-    this.strength=.53*this.strength+.47*instant
-    this.level=Math.min(1,this.strength/3.4)
-    let rhythm=0
-    for(let i=0;i<3;i++){
-      let z=this.zones[i],v=flow[i]/(mass[i]+4500)
-      if(Math.abs(v)*this.gain>.116&&instant>.45){
-        let s=Math.sign(v)
-        if(z.sign!==s&&now-z.last>=82){
-          if(now-z.last>690)z.turns.length=0
-          z.last=now;z.sign=s;z.turns.push(now)
-        }
-      }
-      z.turns=z.turns.filter(a=>now-a<1620)
-      if(z.turns.length>=3&&now-z.last<460){
-        const hz=500*(z.turns.length-1)/(z.last-z.turns[0])
-        rhythm=Math.max(rhythm,hz*(i===0?1:1.7))
-      }
-    }
-    if(this.strength>.73&&rhythm>.69&&instant>.33){
-      this.lastMove=now;this.rhythm=Math.min(3.45,rhythm)
-    }
-  }
-  velocity(now){
-    if(now-this.lastMove>530)return 0
-    return Math.min(4.3,1.05+this.rhythm*.74+this.level*.77)
+    }catch(err){self.postMessage({error:err.message||'inference'})}
+    finally{data.image?.close()}
   }
 }
+
+class PoseTracker{
+  constructor(result,fail){
+    this.result=result;this.fail=fail
+    this.base=new URL('./pose/',document.baseURI).href
+    this.frame=document.createElement('canvas')
+    this.ctx=this.frame.getContext('2d',{alpha:false})
+  }
+  async start(){
+    if(typeof Worker!=='undefined'&&typeof createImageBitmap==='function'&&typeof OffscreenCanvas!=='undefined'){
+      try{
+        const src=loadLandmarker.toString()+'\n('+poseWorker.toString()+')()'
+        const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}))
+        try{this.thread=new Worker(url)}finally{URL.revokeObjectURL(url)}
+        await new Promise((resolve,reject)=>{
+          this.cancelStart=reject
+          const worker=this.thread
+          worker.onerror=e=>{
+            e.preventDefault()
+            if(this.ready)this.fallback()
+            else reject(new Error('worker'))
+          }
+          worker.onmessage=({data})=>{
+            if(this.closed||this.thread!==worker)return
+            if(data.error){
+              if(!this.ready)reject(new Error(data.error));else this.fallback()
+            }else if(data.ready)resolve()
+            else this.receive(data)
+          }
+          worker.postMessage({base:this.base})
+        })
+        if(this.closed)return
+        this.ready=true
+        return
+      }catch{this.thread?.terminate();this.thread=null}
+    }
+    await this.inline()
+  }
+  async inline(){
+    if(this.closed)return
+    const task=await loadLandmarker(this.base,false)
+    if(this.closed){task.close();return}
+    this.model=task;this.ready=true;this.busy=false
+  }
+  async fallback(){
+    if(this.closed||!this.thread)return
+    this.thread.terminate();this.thread=null;this.ready=false
+    try{await this.inline()}catch{if(!this.closed)this.fail()}
+  }
+  receive(data){
+    this.busy=false
+    if(!this.closed)this.result(data)
+  }
+  async send(v,time){
+    if(!this.ready||this.busy||this.closed)return
+    this.busy=true
+    const w=v.videoWidth,h=v.videoHeight,r=Math.min(1,512/Math.max(w,h))
+    const cw=Math.round(w*r),ch=Math.round(h*r)
+    if(this.frame.width!==cw||this.frame.height!==ch){this.frame.width=cw;this.frame.height=ch}
+    try{
+      this.ctx.drawImage(v,0,0,cw,ch)
+      if(this.thread){
+        const image=await createImageBitmap(this.frame)
+        if(this.closed||!this.thread){image.close();return}
+        this.thread.postMessage({image,time,ratio:w/h},[image])
+      }else{
+        const {landmarks,worldLandmarks}=this.model.detectForVideo(this.frame,time)
+        this.receive({time,points:landmarks[0],world:worldLandmarks[0],ratio:w/h})
+      }
+    }catch{
+      if(this.closed)return
+      if(this.thread)this.fallback()
+      else this.fail()
+    }
+  }
+  close(){
+    this.closed=true
+    this.cancelStart?.(new Error('closed'))
+    this.thread?.terminate();this.model?.close()
+    this.frame.width=this.frame.height=1
+  }
+}
+
+
+
+// All classification thresholds are in torso lengths and milliseconds, so the
+// same gesture works at different camera distances. Landmarks are never saved.
+const bound=(n,a,b)=>Math.max(a,Math.min(b,n))
+const mean=(a,b)=>(a+b)*.5
+const angle2=(p,q)=>Math.atan2(q.y-p.y,q.x-p.x)
+const links=[[11,12],[11,23],[12,24],[23,24],[11,13],[13,15],[15,19],[15,17],[12,14],[14,16],[16,20],[16,18],[23,25],[25,27],[27,31],[24,26],[26,28],[28,32]]
+const seenPoint=(v,min=.44)=>v&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&v.x>0&&v.x<1&&v.y>0&&v.y<1&&(v.visibility??1)>=min&&(v.presence??1)>=.45
+function poseData(raw,world,ratio){
+  if(!raw||raw.length<33||![11,12,23,24].every(i=>seenPoint(raw[i],.56)))return null
+  // The preview is mirrored. +X points to the viewer's right, +Y up, +Z forward.
+  const p=raw.map((v,i)=>({x:(.5-v.x)*ratio,y:-v.y,z:-(v.z||0)*ratio,
+    seen:seenPoint(v),world:world?.[i]}))
+  const hip=mean(p[23].y,p[24].y),center=mean(p[23].x,p[24].x)
+  const shoulder=mean(p[11].y,p[12].y),size=shoulder-hip
+  if(size<.091||size>.69||Math.abs(center)>ratio*.42)return null
+  const has=(...idx)=>idx.every(i=>p[i].seen)
+  const legs=has(25,26,27,28)&&Math.max(raw[27].y,raw[28].y)<.987
+  const arms=has(13,14,15,16)
+  const frontFacing=Math.abs(p[12].x-p[11].x)>.31*size&&p[12].x>p[11].x
+  const body=legs&&arms&&has(0)&&raw[0].y>.014&&frontFacing
+  const s=Math.max(.075,Math.abs(p[12].x-p[11].x))
+  const dir=(a,b,depth=1)=>{
+    if(!has(a,b))return null
+    const u=p[a],v=p[b]
+    let x=(v.x-u.x)/size,y=(v.y-u.y)/size,z=(v.z-u.z)/size
+    if(u.world&&v.world){
+      const h=Math.max(.25,Math.abs(mean(world[23].y,world[24].y)-mean(world[11].y,world[12].y)))
+      z=.78*(u.world.z-v.world.z)/h+.22*z
+    }
+    return [x,y,bound(z*depth,-1.3,1.3)]
+  }
+  const limb=[0,1].map(i=>{
+    const arm=dir(11+i,13+i,.84),elbow=dir(13+i,15+i,.94)
+    let palm=dir(15+i,19+i,.7)||dir(15+i,17+i,.7)||elbow
+    const thigh=dir(23+i,25+i),shin=dir(25+i,27+i),foot=dir(29+i,31+i,.8)
+    if(thigh&&thigh[1]>-.61)thigh[2]=Math.max(.18,thigh[2])
+    if(foot)foot[2]=Math.max(.15,foot[2])
+    return {arm,elbow,palm,thigh,shin,foot}
+  })
+  const legGap=Math.abs(p[27].x-p[28].x)/size
+  const up=[0,1].map(i=>has(15+i)&&p[15+i].y>p[11+i].y+.19*size)
+  const high=[0,1].map(i=>has(25+i)&&p[25+i].y>p[23+i].y-.53*size)
+  const rig={
+    limb,center:bound(center/size,-1,1),lift:0,
+    lean:bound(Math.atan2(center-mean(p[11].x,p[12].x),size),-.53,.53),
+    bend:bound((mean(p[11].z,p[12].z)-mean(p[23].z,p[24].z))/size,-.16,.43),
+    twist:bound(Math.atan2(p[11].z-p[12].z,s),-.58,.58),
+    roll:has(7,8)?bound(angle2(p[7],p[8]),-.46,.46):0,
+    turn:has(0,7,8)?bound((p[0].x-mean(p[7].x,p[8].x))/size*2,-.47,.47):0
+  }
+  const knee=((p[25].y-p[23].y)-(p[26].y-p[24].y))/size
+  const ankle=(p[27].y-p[28].y)/size
+  const wrist=((p[15].y-p[11].y)-(p[16].y-p[12].y))/size
+  const fore=((p[15].z-p[11].z)-(p[16].z-p[12].z))/size
+  const arm=wrist+.37*bound(fore,-1.5,1.5)
+  const height=mean(hip,shoulder)
+  const ground=Math.min(p[27].y,p[28].y)
+  const legsApart=legGap>Math.max(.91,1.36*s/size)
+  const closed=legGap<.77&&[0,1].every(i=>p[15+i].y<hip+.38*size)
+  const open=legsApart&&up.every(Boolean)&&[0,1].every(i=>p[15+i].y>shoulder+.43*size)
+  const aligned=body&&closed&&Math.abs(knee)<.18&&Math.abs(ankle)<.18&&!high.some(Boolean)
+  return {body,frontFacing,legs,arms,size,rig,up,high,hip,height,ground,ankle,knee,arm,open,closed,legsApart,aligned}
+}
+
+class Motion {
+  constructor(){this.reset()}
+  reset(){
+    this.lastFrame=-1e5;this.lastRun=-1e5;this.lastFull=-1e5
+    this.base=null;this.still=[];this.ready=false;this.level=0;this.rig=null
+    this.jacks=0;this.lastAction=-1e5;this.action='find';this.pace=0
+    this.clearSteps()
+  }
+  clearSteps(){
+    this.samples=[];this.steps=[];this.lastSide=0
+    this.closedAt=-1e5;this.openAt=0;this.flightAt=-1e5
+    this.lastRun=-1e5
+  }
+  scan({points,world,ratio,time}){
+    const f=poseData(points,world,ratio)
+    if(time-this.lastFrame>590||time-this.lastFull>340){
+      this.clearSteps()
+      if(!this.ready)this.still=[]
+    }
+    this.lastFrame=time;this.frame=f
+    this.rig=f?.rig||null
+    if(!f?.body){
+      this.level=0;this.still=[]
+      this.action=!f?'find':!f.frontFacing?'face':!f.legs?'feet':!f.arms?'wrists':'head'
+      return
+    }
+    this.lastFull=time
+    if(!this.ready){
+      const first=this.still[0]
+      if(!f.aligned||(first&&Math.abs(first.height-f.height)>.091*f.size))this.still=[]
+      if(f.aligned)this.still.push({time,height:f.height,ground:f.ground,size:f.size,bend:f.rig.bend})
+      const duration=this.still.length?time-this.still[0].time:0
+      this.level=Math.min(1,duration/900)
+      this.action=f.aligned?'steady':'neutral'
+      if(duration<900||this.still.length<4)return
+      const avg=k=>this.still.reduce((n,x)=>n+x[k],0)/this.still.length
+      this.base={ground:avg('ground'),height:avg('height'),size:avg('size'),bend:avg('bend')}
+      this.ready=true;this.still=[];this.action='ready'
+    }
+    f.rig.bend=bound(f.rig.bend-(this.base.bend||0),-.18,.33)
+    const unit=mean(this.base.size,f.size)
+    const rise=(f.height-this.base.height)/unit
+    const air=(f.ground-this.base.ground)/unit
+    if(f.closed&&Math.abs(f.ankle)<.12&&Math.abs(f.knee)<.14){
+      for(const k of ['ground','height','size'])this.base[k]+=.052*(f[k]-this.base[k])
+    }
+    f.rig.lift=bound(Math.min(rise,air)*1.35,0,.73)
+    const inFlight=rise>.064&&air>.065
+    if(inFlight)this.flightAt=time
+    if(f.closed&&!this.openAt)this.closedAt=time
+    if(f.open&&time-this.closedAt<1800&&!this.openAt)this.openAt=time
+    if(this.openAt&&time-this.openAt>2050)this.openAt=0
+    let jack=false
+    if(f.closed&&this.openAt){
+      if(time-this.openAt>110&&this.flightAt>=this.openAt-650&&time-this.flightAt<1800){
+        this.jacks++;jack=true;this.lastAction=time
+      }
+      this.openAt=0;this.closedAt=time
+    }
+    const both=f.up[0]&&f.up[1]
+    const spread=f.legsApart||both||this.openAt
+    if(spread){
+      this.steps=[];this.samples=[];this.lastRun=-1e5;this.lastSide=0
+    }else{
+      this.running(f,time,unit)
+    }
+    const active=this.velocity(time)>0
+    const kneeLift=f.high[0]!==f.high[1]||Math.abs(f.knee)>.27
+    const raised=f.up.some(Boolean)
+    const reach=f.rig.limb.every(l=>Math.abs(l.arm[0])>.32&&Math.abs(l.arm[1])<.32)
+    this.action=jack?'jack':f.open?'star':active?'running':both?'hands':raised?'hand':kneeLift?'knee':inFlight?'jump':reach?'stretch':Math.abs(f.rig.lean)>.18?'lean':this.steps.length?'swing':'ready'
+    if((!['ready','swing'].includes(this.action)&&this.action!==this.lastLabel)||active)this.lastAction=time
+    this.lastLabel=this.action
+    this.level=active?Math.min(1,this.pace/3.7):Math.min(1,Math.max(Math.abs(f.knee),Math.abs(f.arm),Math.abs(rise)*3))
+  }
+  running(f,time,unit){
+    // Require alternating legs, opposite arm drive and an independent bounce.
+    // A moving background, squats, waving or a whole-frame translation cannot
+    // on their own advance the course.
+    const sign=Math.sign(f.knee+.6*f.ankle)
+    const step=Math.abs(f.knee)>.058&&Math.abs(f.ankle)>.075&&f.knee*f.ankle>0
+    const signal=step?sign:0
+    this.samples.push({time,arm:f.arm,body:f.height,hip:f.hip,side:signal})
+    this.samples=this.samples.filter(x=>time-x.time<1550)
+    let prev=this.steps.at(-1)
+    if(prev&&time-prev.time>690){this.steps=[];this.lastSide=0;prev=null}
+    if(signal&&sign!==this.lastSide&&(!prev||time-prev.time>=138)){
+      this.steps.push({time,sign});this.lastSide=sign
+      if(this.steps.length>5)this.steps.shift()
+    }
+    if(this.steps.length<3)return
+    const last3=this.steps.slice(-3),span=last3[2].time-last3[0].time
+    if(span<355||span>1090)return
+    const recent=this.samples.filter(v=>v.time>=last3[0].time-100)
+    const aligns=recent.filter(v=>v.side&&v.arm*v.side<-.043)
+    const range=key=>Math.max(...recent.map(v=>v[key]))-Math.min(...recent.map(v=>v[key]))
+    const opposite=aligns.some(v=>v.side===-1)&&aligns.some(v=>v.side===1)
+    const bounce=range('body')>.035*unit&&range('hip')>.023*unit
+    const vertical=recent.slice(1).map((v,i)=>(v.body-recent[i].body)/unit)
+    if(!vertical.some(d=>d>.009)||!vertical.some(d=>d<-.009))return
+    if(opposite&&bounce&&range('arm')>.15&&this.steps.at(-1).time>this.lastRun){
+      this.pace=2000/span
+      this.lastRun=this.steps.at(-1).time
+    }
+  }
+  current(now){return now-this.lastFrame<520}
+  velocity(now){
+    if(!this.ready||!this.frame?.body||!this.current(now)||!this.pace||now-this.lastRun>bound(1290/this.pace,400,620))return 0
+    return bound(.66+this.pace*.97,1.85,4.48)
+  }
+}
+
 class CameraInput{
   constructor(video){
-    this.video=video
-    video.muted=true;video.playsInline=true;video.autoplay=true
-    this.motion=new Motion()
-    this.serial=0
-    this.canvas=document.createElement('canvas')
-    this.canvas.width=this.canvas.height=80
-    this.ctx=this.canvas.getContext('2d',{willReadFrequently:true})
+    this.video=video;video.muted=true;video.playsInline=true;video.autoplay=true
+    this.motion=new Motion();this.serial=0
+    this.overlay=document.getElementById('skeleton')
+    this.pen=this.overlay.getContext('2d')
   }
-  async open(ok,fail,lost){
+  async open(ok,fail,lost,loading){
     this.stop()
     const serial=this.serial
+    let modelStage=false
     try{
-      if(!isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new Error('secure')
+      if(location.protocol==='file:'||!isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new Error('secure')
       const input=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}})
       if(this.serial!==serial){input.getTracks().forEach(t=>t.stop());return}
       this.input=input
       this.video.muted=true;this.video.srcObject=input
       input.getVideoTracks()[0].onended=()=>{if(this.serial===serial)lost()}
       await this.video.play()
-      if(this.serial===serial){this.lastSample=-1e5;this.lastTime=-1;ok()}
+      if(this.serial!==serial)return
+      modelStage=true;loading()
+      const modelFail=()=>{if(this.serial===serial)fail(new Error('model'))}
+      this.tracker=new PoseTracker(data=>{
+        if(serial!==this.serial)return
+        this.motion.scan(data);this.draw(data.points)
+        this.latest=performance.now()
+      },modelFail)
+      this.timer=setTimeout(modelFail,60000)
+      await this.tracker.start()
+      if(this.serial!==serial)return
+      clearTimeout(this.timer);this.latest=performance.now();this.lastSample=-1e5;this.lastTime=-1
+      ok()
     }catch(e){
       if(this.serial!==serial)return
-      this.stop();fail(e)
+      this.stop();fail(modelStage?new Error('model'):e)
+    }
+  }
+  draw(p){
+    const c=this.overlay,ctx=this.pen
+    const w=this.video.videoWidth,h=this.video.videoHeight
+    if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    ctx.clearRect(0,0,w,h)
+    if(!p)return
+    const k=Math.max(1,Math.min(w,h)/220)
+    ctx.lineCap='round'
+    ctx.beginPath()
+    for(const [a,b] of links){
+      if(!seenPoint(p[a])||!seenPoint(p[b]))continue
+      ctx.moveTo(p[a].x*w,p[a].y*h);ctx.lineTo(p[b].x*w,p[b].y*h)
+    }
+    ctx.lineWidth=3.7*k;ctx.strokeStyle='#052751aa';ctx.stroke()
+    ctx.lineWidth=1.85*k;ctx.strokeStyle=this.motion.frame?.body?'#3bffbd':'#ffdc43';ctx.stroke()
+    for(const i of [11,12,13,14,15,16,23,24,25,26,27,28]){
+      if(!seenPoint(p[i]))continue
+      ctx.beginPath();ctx.arc(p[i].x*w,p[i].y*h,2.35*k,0,Math.PI*2)
+      ctx.fillStyle='white';ctx.fill();ctx.lineWidth=.85*k;ctx.strokeStyle='#183252';ctx.stroke()
     }
   }
   tick(time){
-    const v=this.video
-    if(!this.input||v.readyState<2||time-this.lastSample<49||this.lastTime===v.currentTime)return
+    const v=this.video,engine=this.tracker
+    if(!engine?.ready||engine.busy||v.readyState<2||time-this.lastSample<(engine.thread?54:89)||this.lastTime===v.currentTime)return
     this.lastTime=v.currentTime;this.lastSample=time
-    const {videoWidth:w,videoHeight:h}=v
-    const cw=Math.min(h*1.13,w)
-    this.ctx.drawImage(v,(w-cw)/2,0,cw,h,0,0,80,80)
-    this.motion.scan(this.ctx.getImageData(0,0,80,80).data,time)
+    engine.send(v,time)
   }
   stop(){
-    this.serial++
-    if(this.input)this.input.getTracks().forEach(t=>t.stop())
+    this.serial++;clearTimeout(this.timer)
+    this.tracker?.close();this.tracker=null
+    this.input?.getTracks().forEach(t=>t.stop())
     this.input=null;this.video.srcObject=null;this.motion.reset()
-    this.ctx.clearRect(0,0,80,80)
+    this.pen.clearRect(0,0,this.overlay.width,this.overlay.height)
   }
 }
 
@@ -79284,6 +79689,63 @@ function kcal(seconds,band,sex,weight){
   return ((a*weight+b)/1440*m*seconds/60).toFixed(1)
 }
 
+const copyBook={
+  th:{
+    title:'Hop Run • วิ่งผจญภัย',place:['สวนริมบึง','เมืองลูกกวาด','หุบเขาหิมะ'],friends:['ฟ็อกซี่','โมจิ','เปาเปา'],
+    route:'เส้นทางวิ่งสามมิติ',stars:'ดาวสะสม',history:'ดาวสะสมและผลงาน',soundOn:'เปิดเสียง',soundOff:'ปิดเสียง',
+    help:'วิธีเล่น',prev:'ตัวละครก่อนหน้า',next:'ตัวละครถัดไป',map:'แผนที่',goal:'เวลาวิ่ง',min:'นาที',sec:'วินาที',
+    start:'เริ่มวิ่ง',demo:'ลองเล่นโดยไม่ใช้กล้อง',pause:'พักเกม',tap:'แตะรัว ๆ เพื่อวิ่ง',more:'แตะต่อไป!',
+    preview:'ซ่อนหรือแสดงภาพกล้อง',close:'ปิด',lang:'English',chooseMap:'เลือกแผนที่',chooseTime:'เลือกเวลาวิ่ง',
+    timerHint:'เฉพาะจังหวะวิ่งจะเพิ่มเวลา ยกแขนและกระโดดตบได้ตลอด',records:'ผลงานบนเครื่องนี้',tours:'รอบที่วิ่งจบ',
+    duration:'เวลาวิ่งรวม',local:'รวมทุกคนที่ใช้เบราว์เซอร์นี้ เฉพาะโหมดกล้อง',return:'กลับไปเล่น',gotIt:'เข้าใจแล้ว',
+    steps:['เลือกตัวละคร แผนที่ และเวลา แล้วกดเริ่มวิ่ง','ตั้งเครื่องให้นิ่ง ถอยให้เห็นหัวถึงเท้า ยืนเอาแขนลงข้างลำตัวจนเริ่มนับถอยหลัง','วิ่งอยู่กับที่ ยกเข่าสลับข้างและแกว่งแขนตรงข้าม เก็บดาวอัตโนมัติ ผ่านซุ้มได้โบนัสอีก 4 ดวง','ลองยกแขน ยกเข่า หรือกระโดดตบ กดปุ่มกระจกเพื่อดูท่าจากด้านหน้า เกมนับกระโดดตบแยกจากเวลาวิ่ง'],
+    privacy:'ภาพประมวลผลในเครื่อง ไม่บันทึกวิดีโอหรือเสียง เล่นทีละคนในพื้นที่โล่งโดยมีผู้ใหญ่ดูแล',
+    getReady:'เตรียมตัววิ่ง',againReady:'พร้อมวิ่งต่อไหม',camera:'กำลังเปิดกล้องหน้า…',loading:'กำลังโหลดตัวตรวจจับท่า (ครั้งแรกประมาณ 21 MB)…',
+    guide:'ถอยให้เห็นหัวถึงเท้า ยืนหันเข้ากล้อง เท้าชิด แขนลงข้างตัว',privacyShort:'เว้นที่ว่างสำหรับกางแขน • ภาพอยู่ในเครื่องเท่านั้น',
+    secure:'เปิดลิงก์ HTTPS ใน Safari หรือ Chrome เพื่อใช้กล้อง',denied:'อนุญาตให้เว็บไซต์นี้ใช้กล้องในการตั้งค่าเบราว์เซอร์ แล้วลองอีกครั้ง',
+    missing:'ไม่พบกล้อง ลองเปิดเกมบน iPad หรือมือถือ',lost:'สัญญาณกล้องขาดหาย ลองเปิดกล้องอีกครั้ง',
+    unknown:'ปิดแอปอื่นที่ใช้กล้อง แล้วลองเปิดใหม่อีกครั้ง',error:'เปิดกล้องไม่ได้',retry:'ลองอีกครั้ง',
+    model:'ตรวจท่าทางไม่ได้',modelHelp:'เช็กอินเทอร์เน็ตแล้วลองอีกครั้ง หรือเปิดลิงก์เกมใน Safari หรือ Chrome รุ่นล่าสุด',
+    end:'จบรอบนี้',target:'เป้าหมาย',break:'พักสักหน่อย',resume:'วิ่งต่อ',playTime:'เวลาที่เล่น',runTime:'เวลาวิ่ง',score:'ดาวที่เก็บได้',
+    demoNote:'โหมดทดลอง ไม่นับดาวสะสมหรือพลังงาน',parent:'ผู้ปกครอง • ประเมินพลังงาน',complete:'เก่งมาก วิ่งครบแล้ว!',summary:'สรุปรอบนี้',
+    replay:'เล่นอีกครั้ง',home:'กลับหน้าหลัก',energy:'พลังงานโดยประมาณ',parents:'สำหรับผู้ปกครอง • อายุ 6–18 ปี',
+    ephemeral:'ใช้ข้อมูลเฉพาะรอบนี้ ไม่บันทึกอายุ เพศ หรือน้ำหนัก',age:'อายุ (ปี)',sex:'เพศตามสูตร',choose:'เลือก',male:'ชาย',female:'หญิง',
+    weight:'น้ำหนัก (กก.)',input:'กรอกน้ำหนัก',kcal:'พลังงานรวมช่วงที่วิ่ง',note:'คำนวณจากค่าเฉลี่ยเกมวิ่งของ NCCOR และสูตร Schofield อาจต่างจากค่าจริงของแต่ละคน',
+    back:'กลับไปดูผล',reload:'กำลังโหลดภาพเกมอีกครั้ง…',unsupported:'แสดงภาพ 3 มิติไม่ได้ ลองเปิดใน Safari หรือ Chrome ที่รองรับ WebGL 2',
+    face:'หันหน้าเข้าหากล้อง',find:'ยืนกลางภาพให้เห็นทั้งตัว',feet:'ถอยให้เห็นเข่าและเท้าทั้งสองข้าง',wrists:'กางแขนเล็กน้อยให้เห็นมือทั้งสองข้าง',head:'ถอยให้เห็นศีรษะด้วย',
+    steady:'ยืนนิ่งอีกนิด…',neutral:'ยืนตรง เท้าชิด วางแขนข้างลำตัว',ready:'ยกเข่าสลับข้างแล้วแกว่งแขน',swing:'แกว่งแขนสลับกับขาแล้ววิ่งต่อเนื่อง',
+    running:'กำลังวิ่ง',star:'กางขา ยกแขน',hand:'ยกแขน',hands:'ชูสองมือ',knee:'ยกเข่า',stretch:'กางแขน',jump:'กระโดด',lean:'เอียงตัว',
+    jack:'กระโดดตบ',front:'ดูกระจก',rear:'ดูด้านหลัง',calibrate:'จับท่าได้แล้ว!',wait:'กำลังหาตำแหน่ง…',switch:'เปลี่ยนมุมมอง'
+  },
+  en:{
+    title:'Hop Run • Run in place',place:['Lake Park','Candy City','Snow Valley'],friends:['Foxy','Mochi','Bao Bao'],
+    route:'3D running trail',stars:'Stars',history:'Stars and records',soundOn:'Turn sound on',soundOff:'Mute sound',
+    help:'How to play',prev:'Previous character',next:'Next character',map:'Map',goal:'Run time',min:'min',sec:'sec',
+    start:'Start run',demo:'Try without a camera',pause:'Pause',tap:'Keep tapping to run',more:'Keep tapping!',
+    preview:'Hide or show the camera preview',close:'Close',lang:'เปลี่ยนเป็นภาษาไทย',chooseMap:'Choose a map',chooseTime:'Choose your run time',
+    timerHint:'Only running advances the timer. You can try other poses anytime.',records:'On this device',tours:'Finished runs',
+    duration:'Total run time',local:'All camera runs in this browser are combined.',return:'Back to the game',gotIt:'Got it',
+    steps:['Pick a character, map and time. Tap Start run.','Prop up the screen. Step back so your whole body fits. Stand with your arms down for the countdown.','Run in place, alternating knees and swinging the opposite arm. Collect stars as you go. Each gate gives 4 extra stars.','Raise an arm, lift a knee or do jumping jacks. Tap Mirror to see your character from the front. Jacks count separately from running time.'],
+    privacy:'Video stays on this device. No recording or microphone. Play one at a time in a clear space with an adult nearby.',
+    getReady:'Get ready',againReady:'Ready to resume?',camera:'Opening front camera…',loading:'Loading pose tracking (about 21 MB on first use)…',
+    guide:'Face the camera, head to toe in view. Feet together, arms down.',privacyShort:'Leave room to stretch. Video stays on this device.',
+    secure:'Open the HTTPS game link in Safari or Chrome to use the camera.',denied:'Allow camera access for this website in your browser settings, then try again.',
+    missing:'No camera found. Try an iPad or phone.',lost:'Camera disconnected. Try opening it again.',
+    unknown:'Close other apps using your camera and try again.',error:'Camera unavailable',retry:'Try again',
+    model:'Tracking unavailable',modelHelp:'Check your connection and retry, or open the game link in an up-to-date Safari or Chrome browser.',
+    end:'End this run',target:'Goal',break:'Take a break',resume:'Resume',playTime:'Play time',runTime:'Run time',score:'Stars',
+    demoNote:'Practice mode. Stars and energy are not recorded.',parent:'Parents • Estimate energy',complete:'You did it!',summary:'Run summary',
+    replay:'Play again',home:'Home',energy:'Estimated energy',parents:'For parents • Ages 6–18',
+    ephemeral:'Age, sex and weight are used only for this calculation and are never saved.',age:'Age (years)',sex:'Sex for formula',choose:'Choose',male:'Male',female:'Female',
+    weight:'Weight (kg)',input:'Enter weight',kcal:'Estimated total energy for a run of',note:'Based on NCCOR averages for active running games and the Schofield equations. Individual results vary.',
+    back:'Back to results',reload:'Restoring graphics…',unsupported:'3D graphics unavailable. Try Safari or Chrome with WebGL 2.',
+    face:'Face the camera',find:'Stand in the middle, head to toe',feet:'Step back until both feet are visible',wrists:'Keep both hands in view',head:'Move back so your head is visible',
+    steady:'Hold still a moment…',neutral:'Feet together, arms down',ready:'Alternate knees and swing your arms',swing:'Swing opposite arms as you run',
+    running:'Running',star:'Star pose',hand:'Arm up',hands:'Hands up',knee:'Knee up',stretch:'Arms out',jump:'Jump',lean:'Lean',
+    jack:'Jumping jacks',front:'Mirror',rear:'Back view',calibrate:'All set!',wait:'Finding you…',switch:'Switch view'
+  }
+}
+
 
 
 
@@ -79296,9 +79758,32 @@ const pad=n=>String(n).padStart(2,'0'),clock=sec=>pad(Math.floor(sec/60))+':'+pa
 const readLocal=(key,d)=>{try{return JSON.parse(localStorage.getItem('hoprun.v1.'+key))??d}catch{return d}}
 const saveLocal=(key,data)=>{try{localStorage.setItem('hoprun.v1.'+key,JSON.stringify(data))}catch{}}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-let prefs={place:0,animal:0,minutes:3,sound:true,gain:1,...readLocal('settings',{})}
+let prefs={place:0,animal:0,minutes:3,sound:true,language:"th",front:false,...readLocal('settings',{})}
 const choices=[1,3,5,10,15,20]
-if(typeof prefs.gain!=="number"||prefs.gain<.6||prefs.gain>2.4)prefs.gain=1
+if(prefs.language!=='en')prefs.language='th'
+let words=copyBook[prefs.language]
+const tr=key=>words[key]
+const mapTitle=()=>tr('place')[prefs.place]
+const friend=()=>tr('friends')[prefs.animal]
+const qs=s=>document.querySelector(s)
+const setLabel=(selector,text)=>qs(selector).setAttribute('aria-label',text)
+function localize(){
+  const en=prefs.language==='en'
+  words=copyBook[prefs.language]
+  document.documentElement.lang=prefs.language
+  document.title=tr('title')
+  txt('language',en?'ไทย':'EN')
+  $('language').lang=en?'th':'en'
+  const labels={history:'history',help:'help',lang:'lang',prev:'prev',next:'next',preview:'preview',pause:'pause',mirror:'switch'}
+  for(const [action,key] of Object.entries(labels))setLabel('[data-act="'+action+'"]',tr(key))
+  setLabel('#view',tr('route'))
+  qs('.map small').textContent=tr('map')
+  qs('.goal small').textContent=tr('goal')
+  qs('.start').innerHTML=icon('camera')+tr('start')
+  qs('.demo').innerHTML=icon('gamepad')+tr('demo')
+  qs('#totalJacks span').textContent=tr('jack')
+  txt('tap',tr('tap'))
+}
 if(!choices.includes(prefs.minutes))prefs.minutes=3
 if(![0,1,2].includes(prefs.place))prefs.place=0
 if(![0,1,2].includes(prefs.animal))prefs.animal=0
@@ -79307,7 +79792,7 @@ if(!Number.isFinite(stats.stars)||!Number.isFinite(stats.seconds)||!Number.isFin
 const panel=$('panel'),preview=$('monitor'),cam=new CameraInput($('feed'))
 let world,session=null,screen='home',overlay='',context,restoring=false
 let last=0,lastTap=-1e4,lastDraw=-1e3,startAt=0,drawTime=0,lastCount=0,watch
-let idleStart=0,readyToRun=0,streamReady=0,glLost=false
+let idleStart=0,streamReady=0,glLost=false,showJackUntil=0
 function audioOn(){
   if(!prefs.sound)return
   try{
@@ -79326,11 +79811,12 @@ function sound(notes,duration=.078){
   })
 }
 function sync(){
+  localize()
   world.switch(prefs.place,prefs.animal)
-  txt('mapName',places[prefs.place]);txt('goalText',prefs.minutes+' นาที');txt('heroName',animals[prefs.animal])
+  txt('mapName',mapTitle());txt('goalText',prefs.minutes+' '+tr('min'));txt('heroName',friend())
   $('thumb').src=thumbs[prefs.place];txt('bank',stats.stars)
   $('sound').innerHTML=icon(prefs.sound?'audio':'mute')
-  $('sound').setAttribute('aria-label',prefs.sound?'ปิดเสียง':'เปิดเสียง')
+  $('sound').setAttribute('aria-label',tr(prefs.sound?'soundOff':'soundOn'))
   saveLocal('settings',prefs)
   lastDraw=-1000
 }
@@ -79355,7 +79841,8 @@ function button(action,label,kind='solid'){
 function dialog(type,title,body,close=true){
   overlay=type
   $('home').inert=true;$('game').inert=true
-  panel.innerHTML=(close?'<button class="close" aria-label="ปิด" data-act="close">'+icon('close')+'</button>':'')+'<h2 id="title">'+title+'</h2>'+body
+  panel.dataset.screen=type
+  panel.innerHTML=(close?'<button class="close" aria-label="'+tr('close')+'" data-act="close">'+icon('close')+'</button>':'')+'<h2 id="title">'+title+'</h2>'+body
   show('modal');panel.scrollTop=0;panel.focus({preventScroll:true})
 }
 function home(){
@@ -79365,41 +79852,45 @@ function home(){
 }
 function options(which){
   if(which==='goal'){
-    dialog(which,'เลือกเวลาวิ่ง','<div class="grid">'+choices.map(n=>button('min'+n,n+' นาที','option'+(n===prefs.minutes?' active':''))).join('')+'</div><p class="sub">เกมนับเวลาเฉพาะตอนที่ขยับ พักได้ทุกเมื่อ</p>')
+    dialog(which,tr('chooseTime'),'<div class="grid">'+choices.map(n=>button('min'+n,n+' '+tr('min'),'option'+(n===prefs.minutes?' active':''))).join('')+'</div><p class="sub">'+tr('timerHint')+'</p>')
   }else if(which==='map'){
-    dialog(which,'เลือกแผนที่',places.map((name,i)=>button('place'+i,'<img alt="" src="'+thumbs[i]+'">'+name+(i===prefs.place?icon('star'):''),'option mapRow'+(i===prefs.place?' active':''))).join(''))
+    dialog(which,tr('chooseMap'),tr('place').map((name,i)=>button('place'+i,'<img alt="" src="'+thumbs[i]+'">'+name+(i===prefs.place?icon('star'):''),'option mapRow'+(i===prefs.place?' active':''))).join(''))
   }else if(which==='history'){
-    dialog(which,'ผลงานบนเครื่องนี้','<div class="stats"><div><small>ดาวสะสม</small><strong>'+icon('star')+stats.stars+'</strong></div><div><small>รอบที่วิ่งจบ</small><strong>'+stats.tours+'</strong></div></div><p>เวลาที่ขยับรวม '+Math.floor(stats.seconds/60)+' นาที '+Math.floor(stats.seconds%60)+' วินาที</p><p class="sub">รวมทุกคนที่ใช้เบราว์เซอร์นี้ เฉพาะโหมดกล้อง</p>'+button('close','กลับไปเล่น'))
+    dialog(which,tr('records'),'<div class="stats"><div><small>'+tr('stars')+'</small><strong>'+icon('star')+stats.stars+'</strong></div><div><small>'+tr('tours')+'</small><strong>'+stats.tours+'</strong></div></div><p>'+tr('duration')+' '+Math.floor(stats.seconds/60)+' '+tr('min')+' '+Math.floor(stats.seconds%60)+' '+tr('sec')+'</p><p class="sub">'+tr('local')+'</p>'+button('close',tr('return')))
   }else{
-    dialog('help','วิธีเล่น',['เลือกเพื่อนนักวิ่ง แผนที่ และเวลาวิ่ง','วางจอให้นิ่ง เคลียร์พื้นที่รอบตัว แล้วกดเริ่มวิ่งเพื่อเปิดกล้องหน้า','ถอยให้เห็นหัวถึงเข่า วิ่งอยู่กับที่และแกว่งแขนตามสบาย','เก็บดาวตามทาง ผ่านซุ้มทุก 10 ดวงได้เพิ่ม 4 ดวง หยุดขยับเมื่ออยากพัก'].map((t,i)=>'<div class="step"><em>'+(i+1)+'</em>'+t+'</div>').join('')+'<p class="sub">ภาพกล้องประมวลผลในเครื่องเท่านั้น ไม่มีการบันทึกภาพหรือเสียง เล่นทีละคนโดยมีผู้ใหญ่ดูแล</p>'+button('close','เข้าใจแล้ว'))
+    dialog('help',tr('help'),tr('steps').map((t,i)=>'<div class="step"><em>'+(i+1)+'</em>'+t+'</div>').join('')+'<p class="sub">'+tr('privacy')+'</p>'+button('close',tr('gotIt')))
   }
 }
 function start(trial){
   session=new Run(prefs.minutes*60,trial)
+  session.jacks=0;session.front=!trial&&prefs.front===true
   if(trial)countdown()
   else setup(false)
 }
 function setup(resume){
   restoring=resume
-  screen='setup';readyToRun=0;streamReady=0
+  screen='setup';streamReady=0
   show('game',false);show('home')
   cam.stop();detach()
-  dialog('setup',resume?'พร้อมวิ่งต่อไหม':'เตรียมตัววิ่ง','<div id="holder"></div><div id="status" role="status">กำลังเปิดกล้องหน้า…</div><p>วางจอให้นิ่ง ถอยให้เห็นหัวถึงเข่า<br>วิ่งอยู่กับที่เพื่อเริ่มนับถอยหลัง</p><div class="sensitivity"><label for="gain">ความไวกล้อง</label><input id="gain" type="range" min="0.6" max="2.4" step="0.1" value="'+prefs.gain+'"></div><p class="sub">เว้นที่ว่างรอบตัว • ไม่บันทึกหรือส่งภาพออกจากเครื่อง</p>'+(resume?'':button('demo',icon('gamepad')+'ลองเล่นโดยไม่ใช้กล้อง','link')))
+  dialog('setup',tr(resume?'againReady':'getReady'),'<div id="holder"></div><div id="status" role="status">'+tr('camera')+'</div><p>'+tr('guide')+'</p><p class="sub">'+tr('privacyShort')+'</p>'+(resume?'':button('demo',icon('gamepad')+tr('demo'),'link')))
   $('holder').append(preview);preview.className='setup';show('monitor')
-  $('gain').oninput=e=>{prefs.gain=+e.target.value;cam.motion.gain=prefs.gain;saveLocal('settings',prefs)}
-  cam.motion.gain=+prefs.gain||1;preview.querySelector('i').style.width='0'
+  preview.querySelector('i').style.width='0'
   cam.open(()=>{
     streamReady=performance.now()
-    txt('status','ลองวิ่งอยู่กับที่ได้เลย')
-  },e=>cameraError(e),()=>cameraError(new Error('lost')))
+    txt('status',tr('find'))
+  },cameraError,()=>cameraError(new Error('lost')),()=>txt('status',tr('loading')))
 }
 function cameraError(e){
-  if(screen==="run"||screen==="count")restoring=true
-  release()
-  cam.stop();detach()
+  if(screen==='run'||screen==='count')restoring=true
+  release();cam.stop();detach()
   screen='error';show('game',false)
-  const msg=e.message==='secure'?'เปิดลิงก์ HTTPS ใน Safari หรือ Chrome เพื่อใช้กล้อง':e.name==='NotAllowedError'?'อนุญาตให้เว็บไซต์นี้ใช้กล้องในการตั้งค่าเบราว์เซอร์ แล้วลองอีกครั้ง':e.name==='NotFoundError'?'ไม่พบกล้อง ลองเปิดเกมบน iPad หรือมือถือ':e.message==='lost'?'สัญญาณกล้องขาดหาย ลองเปิดกล้องอีกครั้ง':'ปิดแอปอื่นที่ใช้กล้อง แล้วลองเปิดใหม่อีกครั้ง'
-  dialog('error','เปิดกล้องไม่ได้','<p>'+msg+'</p>'+button('retry',icon('camera')+'ลองอีกครั้ง')+(restoring?button('end','จบรอบนี้','link'):button('demo','ลองเล่นโดยไม่ใช้กล้อง','link')))
+  const kind=e.message==='model'?'modelHelp':e.message==='secure'?'secure':e.name==='NotAllowedError'?'denied':e.name==='NotFoundError'?'missing':e.message==='lost'?'lost':'unknown'
+  dialog('error',tr(kind==='modelHelp'?'model':'error'),'<p>'+tr(kind)+'</p>'+button('retry',icon('camera')+tr('retry'))+(restoring?button('end',tr('end'),'link'):button('demo',tr('demo'),'link')))
+}
+function viewLabel(){
+  qs('#mirror span').textContent=tr(session.front?'rear':'front')
+  $('mirror').setAttribute('aria-label',tr('switch')+' • '+qs('#mirror span').textContent)
+  $('mirror').setAttribute('aria-pressed',String(!!session.front))
 }
 function countdown(){
   if(!session)return
@@ -79410,7 +79901,10 @@ function countdown(){
     $('feed').play().catch(()=>{})
   }
   hideDialog();show('home',false);show('game');show('tap',false);show('plus',false);show('prompt',false)
-  txt('target','เป้าหมาย '+prefs.minutes+' นาที')
+  txt('target',tr('target')+' '+prefs.minutes+' '+tr('min'))
+  show('moves',false);showJackUntil=0;viewLabel()
+  qs('#totalJacks b').textContent=session.jacks
+  session.rig=cam.motion.rig
   show('count');screen='count';lastCount=0;lastTap=-1e4
   startAt=performance.now()+3000
   session.speed=0;session.spark=0;hud()
@@ -79431,15 +79925,17 @@ function pause(){
   release();cam.stop();detach();session.speed=0
   screen='paused';show('game');show('home',false)
   show('count',false);show('tap',false);show('prompt',false)
-  dialog('paused','พักสักหน่อย',summary()+button('resume',icon('play')+'วิ่งต่อ')+button('end','จบรอบนี้','link'),false)
+  session.rig=null
+  dialog('paused',tr('break'),summary()+button('resume',icon('play')+tr('resume'))+button('end',tr('end'),'link'),false)
 }
 function summary(){
-  return '<div class="stats"><div><small>เวลาที่'+(session.trial?'เล่น':'วิ่ง')+'</small><strong>'+clock(session.active)+'</strong></div><div><small>ดาวที่เก็บได้</small><strong>'+icon('star')+session.total+'</strong></div></div>'
+  const jacks=session.trial?'':'<div><small>'+tr('jack')+'</small><strong>'+session.jacks+'</strong></div>'
+  return '<div class="stats"><div><small>'+tr(session.trial?'playTime':'runTime')+'</small><strong>'+clock(session.active)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'
 }
 function finish(){
   release();cam.stop();detach()
   if(!session||screen==='result')return
-  session.speed=0;screen='result';show('home',false);show('game',false)
+  session.speed=0;session.rig=null;screen='result';show('home',false);show('game',false)
   if(!session.trial){
     stats.stars+=session.total;stats.seconds+=session.active
     if(session.completed)stats.tours++
@@ -79448,11 +79944,11 @@ function finish(){
   sound([523,659,784,1047],.132);result()
 }
 function result(){
-  const detail=session.trial?'<p class="sub">โหมดทดลอง ไม่นับดาวสะสมหรือพลังงาน</p>':session.active>0?button('energy','ผู้ปกครอง • ประเมินพลังงาน','link'):''
-  dialog('result',session.completed?'เก่งมาก วิ่งครบแล้ว!':'สรุปรอบนี้','<p>'+animals[prefs.animal]+' • '+places[prefs.place]+'</p>'+summary()+detail+button('again','เล่นอีกครั้ง')+button('home','กลับหน้าหลัก','link'),false)
+  const detail=session.trial?'<p class="sub">'+tr('demoNote')+'</p>':session.active>0?button('energy',tr('parent'),'link'):''
+  dialog('result',tr(session.completed?'complete':'summary'),'<p>'+friend()+' • '+mapTitle()+'</p>'+summary()+detail+button('again',tr('replay'))+button('home',tr('home'),'link'),false)
 }
 function energy(){
-  dialog('energy','พลังงานโดยประมาณ','<p class="sub">สำหรับผู้ปกครอง • อายุ 6–18 ปี<br>ใช้ข้อมูลเฉพาะรอบนี้ ไม่บันทึกอายุ เพศ หรือน้ำหนัก</p><div id="energy"><label>อายุ (ปี)<select id="age"><option value="">เลือก</option>'+['6–9','10–12','13–15','16–18'].map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label><label>เพศตามสูตร<select id="sex"><option value="">เลือก</option><option value="m">ชาย</option><option value="f">หญิง</option></select></label><label class="wide">น้ำหนัก (กก.)<input type="number" inputmode="decimal" min="1" max="300" step="0.1" id="kg" autocomplete="off" placeholder="กรอกน้ำหนัก"></label><div class="wide" id="estimate" aria-live="polite">— kcal</div></div><p class="sub">พลังงานรวมช่วงที่ขยับ '+clock(session.active)+' นาที คำนวณจากค่าเฉลี่ยเกมวิ่งของ NCCOR และสูตร Schofield อาจต่างจากค่าจริงของแต่ละคน</p>'+button('back','กลับไปดูผล'))
+  dialog('energy',tr('energy'),'<p class="sub">'+tr('parents')+'<br>'+tr('ephemeral')+'</p><div id="energy"><label>'+tr('age')+'<select id="age"><option value="">'+tr('choose')+'</option>'+['6–9','10–12','13–15','16–18'].map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label><label>'+tr('sex')+'<select id="sex"><option value="">'+tr('choose')+'</option><option value="m">'+tr('male')+'</option><option value="f">'+tr('female')+'</option></select></label><label class="wide">'+tr('weight')+'<input type="number" inputmode="decimal" min="1" max="300" step="0.1" id="kg" autocomplete="off" placeholder="'+tr('input')+'"></label><div class="wide" id="estimate" aria-live="polite">— kcal</div></div><p class="sub">'+tr('kcal')+' '+clock(session.active)+' • '+tr('note')+'</p>'+button('back',tr('back')))
   $('energy').oninput=()=>{
     const r=$('age').value!==''?kcal(session.active,+$('age').value,$('sex').value,+$('kg').value):null
     txt('estimate',(r?'≈ '+r:'—')+' kcal')
@@ -79499,6 +79995,15 @@ document.addEventListener('click',e=>{
 })
 function action(a){
   if(a==='tap'){move();return}
+  if(a==='lang'){
+    prefs.language=prefs.language==='en'?'th':'en'
+    return sync()
+  }
+  if(a==='mirror'&&session&&!session.trial){
+    session.front=prefs.front=!session.front
+    saveLocal('settings',prefs);viewLabel()
+    return
+  }
   if(a==='sound')prefs.sound=!prefs.sound
   audioOn();sound([550],.06)
   if(a==='prev'||a==='next')prefs.animal=(prefs.animal+(a==='prev'?2:1))%3
@@ -79520,36 +80025,47 @@ function action(a){
   if(a==='preview'){preview.classList.toggle('mini');$('feed').play().catch(()=>{})}
 }
 function update(now,dt){
+  const motion=cam.motion
   if(['setup','count','run'].includes(screen)&&!session.trial&&streamReady){
     cam.tick(now)
-    preview.querySelector('i').style.width=(cam.motion.level*100)+'%'
-    if(now-Math.max(streamReady,cam.lastSample)>4000){restoring=screen!=='setup'||restoring;return cameraError(new Error('lost'))}
+    preview.querySelector('i').style.width=(motion.level*100)+'%'
+    preview.classList.toggle('tracking',!!motion.rig&&motion.current(now))
+    if(now-Math.max(streamReady,cam.lastSample)>5500)return cameraError(new Error('lost'))
+    if(now-cam.latest>6400)return cameraError(new Error('model'))
+    session.rig=motion.current(now)?motion.rig:null
   }
   if(screen==='setup'&&streamReady){
     if(now-streamReady>90000){if(restoring)pause();else home();return}
-    if(cam.motion.velocity(now)&&now-streamReady>950){
-      if(!readyToRun)readyToRun=now
-      txt('status','จับจังหวะได้แล้ว วิ่งต่อเลย!')
-      if(now-readyToRun>639)countdown()
-    }else{
-      readyToRun=0
-      txt('status',now-streamReady>6500?'แกว่งแขนชัดขึ้น หรือลองเพิ่มความไว':'ลองวิ่งอยู่กับที่ได้เลย')
-    }
+    txt('status',tr(motion.current(now)?motion.action:'wait'))
+    $('status').classList.toggle('ready',!!motion.frame?.aligned)
+    if(motion.ready&&motion.current(now))countdown()
   }else if(screen==='count'){
     let n=Math.max(0,Math.ceil((startAt-now)/1000))
     if(n!==lastCount){txt('count',n);sound([n===0?1000:610],.129);lastCount=n}
     if(!n){
       show('count',false);screen='run';idleStart=now;show('tap',session.trial)
-      txt('prompt','วิ่งอยู่กับที่เพื่อไปต่อ')
+      show('moves',!session.trial)
+      session.jackMark=motion.jacks
+      motion.clearSteps()
     }
   }else if(screen==='run'){
-    const speed=session.trial?(now-lastTap<510?3.58:0):cam.motion.velocity(now)
-    if(speed)idleStart=now
+    const speed=session.trial?(now-lastTap<510?3.58:0):motion.velocity(now)
+    if(speed||motion.lastAction>idleStart)idleStart=now
     if(!session.trial&&now-idleStart>30000)return pause()
     if(session.update(dt,speed))reward()
-    show('prompt',!speed&&!session.trial)
-    if(session.trial)txt('tap',speed?'แตะต่อไป!':'แตะรัว ๆ เพื่อวิ่ง')
     hud()
+    if(session.trial)txt('tap',tr(speed?'more':'tap'))
+    else{
+      if(motion.jacks>session.jackMark){
+        session.jacks+=motion.jacks-session.jackMark;session.jackMark=motion.jacks
+        qs('#totalJacks b').textContent=session.jacks
+        sound([698,880,1175],.093);session.spark=1;showJackUntil=now+880
+      }
+      const key=now<showJackUntil?'jack':!motion.current(now)?'wait':speed?'running':motion.action==='running'?'ready':motion.action
+      if($('prompt').dataset.pose!==key)$('prompt').dataset.pose=key
+      txt('prompt',tr(key)+(key==='jack'?' +1':''))
+      show('prompt')
+    }
     if(session.completed)finish()
   }
 }
@@ -79586,13 +80102,13 @@ try{
   window.addEventListener('resize',resize)
   window.addEventListener('pagehide',leave)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();else{last=performance.now();resize()}})
-  $('view').addEventListener('webglcontextlost',e=>{e.preventDefault();leave();glLost=true;show('loading');txt('loading','กำลังโหลดภาพเกมอีกครั้ง…')})
+  $('view').addEventListener('webglcontextlost',e=>{e.preventDefault();leave();glLost=true;show('loading');txt('loading',tr('reload'))})
   $('view').addEventListener('webglcontextrestored',()=>{resize();glLost=false;show('loading',false)})
   resize();home();show('loading',false)
   requestAnimationFrame(frame)
 }catch(e){
   console.error(e)
-  txt('loading','แสดงภาพ 3 มิติไม่ได้ ลองเปิดใน Safari หรือ Chrome ที่รองรับ WebGL 2')
+  txt('loading',tr('unsupported'))
 }
 
 })();</script>
