@@ -262,9 +262,12 @@ function star(){
 
 export class World{
   constructor(canvas){
-    const touch=navigator.maxTouchPoints>0
+    const tabletDisplay=devicePixelRatio>=1.5 && (
+      (Math.min(screen.width,screen.height)===768&&Math.max(screen.width,screen.height)===1024) ||
+      (Math.min(innerWidth,innerHeight)===768&&Math.max(innerWidth,innerHeight)<=1024))
+    const touch=navigator.maxTouchPoints>0 || 'ontouchstart' in window || matchMedia('(pointer: coarse)').matches || tabletDisplay
     const tablet=touch&&Math.max(screen.width,screen.height)<=1024&&Math.min(screen.width,screen.height)>=700
-    this.light=touch&&(tablet||navigator.hardwareConcurrency<=2)
+    this.light=tabletDisplay||tablet||(touch&&navigator.hardwareConcurrency<=2)
     this.maxPixels=this.light?990000:touch?1280000:2100000
     this.frameLimit=touch?30:50
     const renderer=this.renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'})
