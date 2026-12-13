@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#39baff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hop Run">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Hop Run • วิ่งผจญภัย</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' fill='%23ffbf1e' rx='11'/%3E%3Cpath d='M29 4 10 29H22L18 46 40 20H27Z' fill='%23162e59'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,TOUCH_ICON">
+<style>/*THEME*/</style>
+</head>
+<body>
+<svg class="assets" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffed57"/><stop offset=".54" stop-color="#ffda20"/><stop offset="1" stop-color="#ffb10b"/></linearGradient>
+<linearGradient id="cloud" x2="0" y2="1"><stop stop-color="white"/><stop offset=".61" stop-color="#fff"/><stop offset="1" stop-color="#c2eeff"/></linearGradient>
+<symbol id="star" viewBox="0 0 48 48"><path d="M21 5Q24-1 27 5L32 14L43 16Q49 17 44 23L37 30L39 41Q40 47 34 44L24 39L14 44Q8 47 9 41L11 30L4 23Q-1 17 5 16L16 14Z" stroke="#172f57" stroke-width="3.3" stroke-linejoin="round" fill="#f08316"/><path d="M23 5Q24 3 25 5L31 16L43 18Q45 18 43 20L34 28L36 39L24 33L12 39L14 28L5 19L17 16Z" fill="url(#sun)"/><path d="M23 9L18 19L10 20" fill="none" stroke="#fffebc" stroke-width="3.3" stroke-linecap="round"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path fill="currentColor" d="M2 9Q2 8 3 8H6L11 4Q13 2 13 5V19Q13 22 11 20L6 16H3Q2 16 2 15Z"/><path d="M16 8Q20 12 16 16M19 5Q25 12 19 19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path fill="currentColor" d="M2 9Q2 8 3 8H6L11 4Q13 2 13 5V19Q13 22 11 20L6 16H3Q2 16 2 15Z"/><path d="M16 9L22 15M22 9L16 15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><path d="M6.8 7Q7.2 3.6 12.2 3.6C18.9 3.6 19.2 9.1 15.2 11.3Q12 12.8 12 15" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"/><circle cx="12" cy="20" r="2.05" fill="currentColor"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M8 4L16 12L8 20" stroke="currentColor" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="camera" viewBox="0 0 32 26"><rect x="1" y="4" width="20" height="18" rx="4.4" fill="currentColor"/><path d="M23 10L29 6Q31 5 31 7V19Q31 21 29 20L23 16Z" fill="currentColor"/></symbol>
+<symbol id="gamepad" viewBox="0 0 32 24"><path d="M10 4H22Q27 3 29 11L30 17Q30 24 24 20L20 17H12L8 20Q2 24 2 17L3 11Q5 3 10 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path stroke="currentColor" stroke-width="2.4" d="M7 11H13M10 8V14" stroke-linecap="round"/><circle cx="20.5" cy="12" r="1.6" fill="currentColor"/><circle cx="24" cy="9" r="1.6" fill="currentColor"/></symbol>
+<symbol id="timer" viewBox="0 0 52 54"><g stroke="#17325b" stroke-width="3.5" stroke-linecap="round"><path d="M25 4V13M17 4H33" stroke-width="5.5"/><path d="M38 16L43 10" stroke-width="5"/><circle cx="25" cy="30" r="20.7" fill="#2ab9ff"/><circle cx="25" cy="30" r="15" stroke-width="2.2" fill="#fff"/><path d="M25 20V30L32 34" stroke-width="4" fill="none"/></g></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18" stroke-width="4" stroke="currentColor" stroke-linecap="round"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5.5" height="16" rx="1.6" fill="currentColor"/><rect x="14" y="4" width="5.5" height="16" rx="1.6" fill="currentColor"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4Q6 1 9 3L21 10Q24 12 21 14L9 21Q6 23 6 20Z" fill="currentColor"/></symbol>
+<symbol id="sparkle" viewBox="0 0 50 58"><path d="M24 1L30 20L48 28L31 34L25 56L18 35L1 28L18 20Z" fill="#fff"/></symbol>
+</defs>
+</svg>
+<main id="app">
+<canvas id="view" aria-label="เส้นทางวิ่งสามมิติ"></canvas>
+<section id="home" hidden>
+  <div class="corner ltop"><button class="score" data-act="history" aria-label="ดาวสะสมและผลงาน"><svg><use href="#star"/></svg><strong id="bank">0</strong></button></div>
+  <div class="corner rtop"><button class="bubble" id="sound" data-act="sound" aria-label="ปิดเสียง"><svg><use href="#audio"/></svg></button>
+  <button class="bubble" data-act="help" aria-label="วิธีเล่น"><svg><use href="#help"/></svg></button></div>
+  <h1 aria-label="Hop Run">
+    <svg id="logo" viewBox="0 0 550 150" aria-hidden="true">
+    <defs>
+    <g id="hop" fill-rule="evenodd">
+    <path d="M4 20L29 18V52L50 50V15L76 12V108L50 111V75L29 77V114L4 116Z"/>
+    <path d="M120 6Q157 3 158 54Q160 105 120 108Q81 111 81 61Q81 9 120 6ZM120 31Q109 32 109 59Q109 85 120 84Q131 83 131 56Q131 30 120 31Z"/>
+    <path d="M164 7L201 5Q239 3 239 40Q239 77 199 78L191 78V102L164 103ZM191 28V55L199 55Q212 55 212 41Q212 27 199 28Z"/>
+    </g>
+    <g id="run" fill-rule="evenodd">
+    <path d="M255 5L293 6Q330 6 330 39Q330 60 313 68L337 106L304 104L285 71H282V103L255 102ZM282 29V52H291Q303 52 303 40Q303 29 291 29Z"/>
+    <path d="M337 7L364 9V69Q364 83 375 84Q386 85 386 70V11L413 13V72Q413 113 375 110Q337 108 337 70Z"/>
+    <path d="M420 14L446 16L469 65V19L494 22V118L469 115L445 66V112L420 109Z"/>
+    </g>
+    <g id="both"><use href="#hop"/><use href="#run"/></g>
+    </defs>
+    <g transform="translate(39 11) skewX(-9)" stroke-linejoin="round">
+    <g fill="#132c54" stroke="#132c54" stroke-width="16"><use href="#both" y="12"/><use href="#both" y="5"/><use href="#both"/></g>
+    <use href="#hop" fill="#338cd2" y="9"/><use href="#run" fill="#e45a09" y="9"/>
+    <use href="#hop" fill="#76cdf6" y="5"/><use href="#run" fill="#ff8d00" y="5"/>
+    <use href="#hop" fill="url(#cloud)" stroke="#fff" stroke-width="2.5"/>
+    <use href="#run" fill="url(#sun)" stroke="#fff08a" stroke-width="2.5"/>
+    <path d="M259 12H290M341 14H357M425 21L440 22M474 26L488 28" stroke="#fffbc1" stroke-width="4.5" stroke-linecap="round"/>
+    </g></svg>
+    <svg class="shine s1"><use href="#sparkle"/></svg><svg class="shine s2"><use href="#sparkle"/></svg><svg class="shine s3"><use href="#sparkle"/></svg>
+  </h1>
+  <div class="selectHero">
+    <button class="bubble prev" data-act="prev" aria-label="ตัวละครก่อนหน้า"><svg><use href="#arrow"/></svg></button>
+    <button class="bubble" data-act="next" aria-label="ตัวละครถัดไป"><svg><use href="#arrow"/></svg></button>
+  </div>
+  <div id="heroName" aria-live="polite"></div>
+  <div class="tray">
+    <div class="bar">
+      <button class="tile map" data-act="map"><img id="thumb" alt=""><span><small>แผนที่</small><b id="mapName"></b></span><svg><use href="#arrow"/></svg></button>
+      <button class="tile goal" data-act="goal"><svg class="chrono"><use href="#timer"/></svg><span><small>เวลาวิ่ง</small><b id="goalText"></b></span><svg><use href="#arrow"/></svg></button>
+      <button class="start" data-act="start"><svg><use href="#camera"/></svg>เริ่มวิ่ง</button>
+    </div>
+    <button class="demo" data-act="demo"><svg><use href="#gamepad"/></svg>ลองเล่นโดยไม่ใช้กล้อง</button>
+  </div>
+</section>
+<section id="game" hidden>
+  <div class="corner ltop"><div class="score"><svg><use href="#star"/></svg><strong id="points">0</strong></div></div>
+  <div class="corner rtop"><button class="bubble" data-act="pause" aria-label="พักเกม"><svg><use href="#pause"/></svg></button></div>
+  <div class="race"><div id="time">00:00</div><div class="track"><i id="progress"></i></div><small id="target"></small></div>
+  <div id="prompt" hidden></div>
+  <button id="tap" data-act="tap" hidden>แตะรัว ๆ เพื่อวิ่ง</button>
+  <div id="count" hidden></div>
+  <div id="plus" hidden>+1<span>★</span></div>
+</section>
+<div id="monitor" hidden><video muted autoplay playsinline id="feed"></video><div id="guide"></div><div id="meter"><i></i></div><button class="bubble" data-act="preview" aria-label="ซ่อนหรือแสดงภาพกล้อง"><svg><use href="#camera"/></svg></button></div>
+<div id="modal" hidden><article aria-modal="true" role="dialog" aria-labelledby="title" id="panel" tabindex="-1"></article></div>
+<div id="loading">HOP RUN</div>
+</main>
+<script>/*PLAY*/</script>
+</body>
+</html>
