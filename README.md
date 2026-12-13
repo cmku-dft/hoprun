@@ -16,7 +16,7 @@ For squats, high knees and side steps, include both knees. Quick Exercise keeps 
 
 ## How to play
 
-1. Open the link in Safari or Chrome and tap **EN**. Pick a character, map and time, then tap **Start run** and allow front camera access. The first camera session loads about 21 MB of pose tracking files.
+1. Open the link in Safari or Chrome and tap **EN**. Pick a character, map and time, then tap **Start run** and allow front camera access. The first camera session transfers about 9.3 MB of compressed pose tracking files on GitHub Pages. The model downloads while the WebAssembly runtime loads.
 2. Place the device on a stable surface and play one at a time in a clear space with an adult nearby. Face the camera. Fit your head and hips in the preview. Stand comfortably for about half a second. Your feet can be outside the frame. Wait for the countdown. The preview shows Upper body, Knees or Full body. All three work for running.
 3. Jog in place or bounce gently in rhythm. The game tracks your shoulders and hips moving up and down together. When knees are in view, alternating small steps also work. The round timer runs continuously after the countdown, including during jumps and tracking gaps. Pause or leave the page to stop the clock. Detected running still drives distance and star collection. Tap **Mirror** to watch the character copy your movements, even while standing still.
 4. Start with arms down, jump with feet apart and both arms raised, then lower your arms to complete a jumping jack. Keep elbows and hips visible. When wrists or legs leave the frame, the game estimates jacks from the elbow cycle and torso bounce. The count is separate from run time.
@@ -74,7 +74,7 @@ The gauge shows estimated steps per minute (SPM) from bounce or step rhythm. Pra
 
 ## การพัฒนา
 
-เผยแพร่ทั้งโฟลเดอร์ `docs/` รวมถึง `pose/` โดยรักษาโครงสร้างเดิม เกมโหลดโมเดลและ WebAssembly จากโฮสต์เดียวกันเมื่อเริ่มใช้กล้อง ขนาดรวมก่อนบีบอัดประมาณ 21 MB โหมดทดลองไม่ต้องโหลดโมเดล เปิดผ่าน HTTPS หรือ localhost เพื่อใช้กล้อง โดย [เบราว์เซอร์ต้องได้รับอนุญาตจากผู้ใช้](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) การเปิดผ่าน IP ภายในบ้านแบบ HTTP บนมือถืออาจใช้กล้องไม่ได้
+เผยแพร่ทั้งโฟลเดอร์ `docs/` รวมถึง `pose/` โดยรักษาโครงสร้างเดิม เกมโหลดโมเดลและ WebAssembly จากโฮสต์เดียวกันเมื่อเริ่มใช้กล้อง ขนาดรวมก่อนบีบอัดประมาณ 21 MB และรับส่งจริงประมาณ 9.3 MB บน GitHub Pages โหมดทดลองไม่ต้องโหลดโมเดล เปิดผ่าน HTTPS หรือ localhost เพื่อใช้กล้อง โดย [เบราว์เซอร์ต้องได้รับอนุญาตจากผู้ใช้](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) การเปิดผ่าน IP ภายในบ้านแบบ HTTP บนมือถืออาจใช้กล้องไม่ได้
 
 ใช้ Node.js 22 ขึ้นไปและรันคำสั่งจากโฟลเดอร์โครงการเมื่อต้องการแก้ไขเกม
 

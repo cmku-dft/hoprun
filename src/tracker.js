@@ -1,22 +1,36 @@
 // This factory is also run inside a dedicated worker. Only the local model is fetched.
 // The worker and the main-thread fallback both accept one frame at a time.
-async function loadLandmarker(base,background){
-  if(!self.Vision){
-    if(background)importScripts(base+'vision_bundle.js')
-    else await new Promise((resolve,reject)=>{
-      const el=document.createElement('script')
-      el.src=base+'vision_bundle.js'
-      el.onload=resolve;el.onerror=()=>reject(new Error('library'))
-      document.head.append(el)
-    })
+async function loadLandmarker(base,background,signal){
+  const modelAssetPath=base+'pose_landmarker_lite.task'
+  const download=new AbortController()
+  const abort=()=>download.abort()
+  signal?.addEventListener('abort',abort,{once:true})
+  if(signal?.aborted)abort()
+  // MediaPipe consumes this response after its WebAssembly runtime is ready.
+  // Start both requests together so a slow connection does not pay two waits.
+  const modelAssetResponse=fetch(modelAssetPath,{signal:download.signal})
+  modelAssetResponse.catch(()=>{})
+  try{
+    if(!self.Vision){
+      if(background)importScripts(base+'vision_bundle.js?loader=2')
+      else await new Promise((resolve,reject)=>{
+        const el=document.createElement('script')
+        el.src=base+'vision_bundle.js?loader=2'
+        el.onload=resolve;el.onerror=()=>reject(new Error('library'))
+        document.head.append(el)
+      })
+    }
+    const {FilesetResolver,PoseLandmarker}=self.Vision
+    const files=await FilesetResolver.forVisionTasks(base+'wasm')
+    const options={runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.53,
+      minPosePresenceConfidence:.54,minTrackingConfidence:.53,outputSegmentationMasks:false,
+      baseOptions:{modelAssetPath,modelAssetResponse,delegate:'CPU'}}
+    if(!background)options.canvas=document.createElement('canvas')
+    return await PoseLandmarker.createFromOptions(files,options)
+  }finally{
+    abort()
+    signal?.removeEventListener('abort',abort)
   }
-  const {FilesetResolver,PoseLandmarker}=self.Vision
-  const files=await FilesetResolver.forVisionTasks(base+'wasm')
-  const options={runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.53,
-    minPosePresenceConfidence:.54,minTrackingConfidence:.53,outputSegmentationMasks:false,
-    baseOptions:{modelAssetPath:base+'pose_landmarker_lite.task',delegate:'CPU'}}
-  if(!background)options.canvas=document.createElement('canvas')
-  return PoseLandmarker.createFromOptions(files,options)
 }
 
 function poseWorker(){
@@ -74,7 +88,8 @@ export class PoseTracker{
   }
   async inline(){
     if(this.closed)return
-    const task=await loadLandmarker(this.base,false)
+    this.modelLoad=new AbortController()
+    const task=await loadLandmarker(this.base,false,this.modelLoad.signal)
     if(this.closed){task.close();return}
     this.model=task;this.ready=true;this.busy=false
   }
@@ -111,6 +126,7 @@ export class PoseTracker{
   }
   close(){
     this.closed=true
+    this.modelLoad?.abort()
     this.cancelStart?.(new Error('closed'))
     this.thread?.terminate();this.model?.close()
     this.frame.width=this.frame.height=1

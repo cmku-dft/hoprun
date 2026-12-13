@@ -79722,23 +79722,37 @@ class World{
 
 // This factory is also run inside a dedicated worker. Only the local model is fetched.
 // The worker and the main-thread fallback both accept one frame at a time.
-async function loadLandmarker(base,background){
-  if(!self.Vision){
-    if(background)importScripts(base+'vision_bundle.js')
-    else await new Promise((resolve,reject)=>{
-      const el=document.createElement('script')
-      el.src=base+'vision_bundle.js'
-      el.onload=resolve;el.onerror=()=>reject(new Error('library'))
-      document.head.append(el)
-    })
+async function loadLandmarker(base,background,signal){
+  const modelAssetPath=base+'pose_landmarker_lite.task'
+  const download=new AbortController()
+  const abort=()=>download.abort()
+  signal?.addEventListener('abort',abort,{once:true})
+  if(signal?.aborted)abort()
+  // MediaPipe consumes this response after its WebAssembly runtime is ready.
+  // Start both requests together so a slow connection does not pay two waits.
+  const modelAssetResponse=fetch(modelAssetPath,{signal:download.signal})
+  modelAssetResponse.catch(()=>{})
+  try{
+    if(!self.Vision){
+      if(background)importScripts(base+'vision_bundle.js?loader=2')
+      else await new Promise((resolve,reject)=>{
+        const el=document.createElement('script')
+        el.src=base+'vision_bundle.js?loader=2'
+        el.onload=resolve;el.onerror=()=>reject(new Error('library'))
+        document.head.append(el)
+      })
+    }
+    const {FilesetResolver,PoseLandmarker}=self.Vision
+    const files=await FilesetResolver.forVisionTasks(base+'wasm')
+    const options={runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.53,
+      minPosePresenceConfidence:.54,minTrackingConfidence:.53,outputSegmentationMasks:false,
+      baseOptions:{modelAssetPath,modelAssetResponse,delegate:'CPU'}}
+    if(!background)options.canvas=document.createElement('canvas')
+    return await PoseLandmarker.createFromOptions(files,options)
+  }finally{
+    abort()
+    signal?.removeEventListener('abort',abort)
   }
-  const {FilesetResolver,PoseLandmarker}=self.Vision
-  const files=await FilesetResolver.forVisionTasks(base+'wasm')
-  const options={runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.53,
-    minPosePresenceConfidence:.54,minTrackingConfidence:.53,outputSegmentationMasks:false,
-    baseOptions:{modelAssetPath:base+'pose_landmarker_lite.task',delegate:'CPU'}}
-  if(!background)options.canvas=document.createElement('canvas')
-  return PoseLandmarker.createFromOptions(files,options)
 }
 
 function poseWorker(){
@@ -79796,7 +79810,8 @@ class PoseTracker{
   }
   async inline(){
     if(this.closed)return
-    const task=await loadLandmarker(this.base,false)
+    this.modelLoad=new AbortController()
+    const task=await loadLandmarker(this.base,false,this.modelLoad.signal)
     if(this.closed){task.close();return}
     this.model=task;this.ready=true;this.busy=false
   }
@@ -79833,6 +79848,7 @@ class PoseTracker{
   }
   close(){
     this.closed=true
+    this.modelLoad?.abort()
     this.cancelStart?.(new Error('closed'))
     this.thread?.terminate();this.model?.close()
     this.frame.width=this.frame.height=1
@@ -80630,7 +80646,7 @@ const copyBook={
     duration:'เวลาเล่นรวม',local:'รวมทุกคนที่ใช้เบราว์เซอร์นี้ เฉพาะโหมดกล้อง',return:'กลับไปเล่น',gotIt:'เข้าใจแล้ว',
     steps:['วิ่งอิสระเพื่อเล่นแบบเดิม ผจญภัยเพื่อสลับท่าตามด่าน หรือเลือกท่าเพื่อฝึกท่าเดียว แต่ละครั้งที่ทำท่าครบได้ 2 ดาว เฉพาะโหมดผจญภัยจะเปลี่ยนท่าเมื่อไม่เห็นเข่า','เลือกตัวละคร แผนที่ และเวลา แล้วกดเริ่มวิ่ง เวลาเดินต่อเนื่องหลังนับถอยหลัง','ตั้งเครื่องให้นิ่ง หันเข้ากล้อง ให้เห็นตั้งแต่หัวถึงสะโพก แล้วยืนนิ่งสักครู่','วิ่งอยู่กับที่หรือเด้งตัวขึ้นลงเบา ๆ เป็นจังหวะ เก็บดาวอัตโนมัติ ผ่านซุ้มได้โบนัสอีก 4 ดวง','ดูความถี่ก้าวโดยประมาณที่มุมซ้าย สปรินต์ให้ครบ 5 วินาทีเพื่อเข้าเทอร์โบ ได้ดาวสองเท่า ถ้าชะลอไม่เกิน 0.6 วินาที แถบจะค้างไว้','กระโดดตบ เริ่มจากแขนลง กระโดดกางขาพร้อมยกสองแขน แล้วลดแขนกลับข้างตัว ให้กล้องเห็นศอกทั้งสองข้าง เวลาเดินต่อระหว่างกระโดดตบ','ชกหินกลางอากาศ แตะเพชร หรือรับของจากนก ยื่นมือหรือยกเข่าสูงด้านเดียวกับไอเทมก่อนวงแหวนหมด เก็บติดกันได้คอมโบ พลาดแล้วไม่เสียดาว','กดดูกระจกเพื่อดูท่าจากด้านหน้า โหมดทดลองให้แตะไอเทมบนจอ'],
     privacy:'ภาพประมวลผลในเครื่อง ไม่บันทึกวิดีโอหรือเสียง เล่นทีละคนในพื้นที่โล่งโดยมีผู้ใหญ่ดูแล',
-    getReady:'เตรียมตัววิ่ง',againReady:'พร้อมวิ่งต่อไหม',camera:'กำลังเปิดกล้องหน้า…',loading:'กำลังโหลดตัวตรวจจับท่า (ครั้งแรกประมาณ 21 MB)…',
+    getReady:'เตรียมตัววิ่ง',againReady:'พร้อมวิ่งต่อไหม',camera:'กำลังเปิดกล้องหน้า…',loading:'กำลังเตรียมตัวตรวจจับท่า…',
     guide:'หันเข้ากล้อง ให้เห็นหัวถึงสะโพก แล้วยืนนิ่งสักครู่',privacyShort:'เว้นที่ว่างสำหรับกางแขน • ภาพอยู่ในเครื่องเท่านั้น',
     secure:'เปิดลิงก์ HTTPS ใน Safari หรือ Chrome เพื่อใช้กล้อง',denied:'อนุญาตให้เว็บไซต์นี้ใช้กล้องในการตั้งค่าเบราว์เซอร์ แล้วลองอีกครั้ง',
     missing:'ไม่พบกล้อง ลองเปิดเกมบน iPad หรือมือถือ',lost:'สัญญาณกล้องขาดหาย ลองเปิดกล้องอีกครั้ง',
@@ -80668,7 +80684,7 @@ const copyBook={
     duration:'Total play time',local:'All camera runs in this browser are combined.',return:'Back to the game',gotIt:'Got it',
     steps:['Choose Free Run, follow the Adventure trail or pick a Quick Exercise. Each completed rep earns 2 stars. Only Adventure swaps moves when your knees leave the frame.','Pick a character, map and time. Tap Start run.','Prop up the screen. Face the camera with your head and hips in view. Stand still for a moment.','Jog in place or gently bounce up and down in rhythm. Collect stars as you go. Each gate gives 4 extra stars.','SPM estimates steps per minute. Sprint for 5 seconds for Turbo speed and double stars. A dip of up to 0.6 seconds saves your charge.','Start with arms down. Jump with legs apart and both arms up, then lower your arms. Keep elbows visible. The clock keeps running during jacks.','Punch rocks, reach for gems or catch a delivery from a bird. Extend a hand or lift a knee high on the same side as the item before the ring runs out. Chain catches for a combo. Misses cost no stars.','Tap Mirror for a front view. In practice mode, tap the floating item.'],
     privacy:'Video stays on this device. No recording or microphone. Play one at a time in a clear space with an adult nearby.',
-    getReady:'Get ready',againReady:'Ready to resume?',camera:'Opening front camera…',loading:'Loading pose tracking (about 21 MB on first use)…',
+    getReady:'Get ready',againReady:'Ready to resume?',camera:'Opening front camera…',loading:'Getting pose tracking ready…',
     guide:'Face the camera with your head and hips in view. Stand still for a moment.',privacyShort:'Leave room to stretch. Video stays on this device.',
     secure:'Open the HTTPS game link in Safari or Chrome to use the camera.',denied:'Allow camera access for this website in your browser settings, then try again.',
     missing:'No camera found. Try an iPad or phone.',lost:'Camera disconnected. Try opening it again.',

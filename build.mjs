@@ -25,10 +25,16 @@ const bundle=read(mp+'vision_bundle.js')
 const from=bundle.indexOf('yh=class{constructor(t){this.i=[],this.u=new hh')
 const to=bundle.indexOf(';class Eh{',from)
 if(from<0||to<=from||!bundle.slice(from,to).includes('odml.pa.googleapis.com/v1/log'))throw Error('Review MediaPipe logging before updating the bundle')
-const local='/* Modified by Hop Run: disabled the metrics queue and network uploader. */\n'+
+const local='/* Modified by Hop Run: removed telemetry and enabled parallel pose asset loading. */\n'+
   bundle.slice(0,from)+'yh=class{constructor(){this.error=true;this.i=[]}close(){}flush(){}}'+bundle.slice(to)
 if(local.includes('odml.pa.googleapis.com'))throw Error('Unexpected metrics URL')
-fs.writeFileSync('docs/pose/vision_bundle.js',local)
+// Let the existing file-loading path consume a request started alongside
+// WebAssembly. Keep its filesystem handoff instead of embedding the model
+// bytes in the graph config on memory-constrained devices.
+const modelFetch='if(e.modelAssetPath)return fetch(e.modelAssetPath.toString()).then('
+if(local.split(modelFetch).length!==2)throw Error('Review MediaPipe model loading before updating the bundle')
+const parallel=local.replace(modelFetch,'if(e.modelAssetPath)return (e.modelAssetResponse??fetch(e.modelAssetPath.toString())).then(')
+fs.writeFileSync('docs/pose/vision_bundle.js',parallel)
 for(const file of ['LICENSE','NOTICE','wasm/vision_wasm_internal.js','wasm/vision_wasm_internal.wasm']){
   fs.copyFileSync(mp+file,'docs/pose/'+file)
 }
