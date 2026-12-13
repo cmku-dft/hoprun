@@ -79797,10 +79797,17 @@ class Run {
     this.resetPace()
   }
   resetPace(){
-    this.speed=0;this.cadence=0;this.zone='idle';this.charge=0;this.turbo=false
+    this.speed=0;this.cadence=0;this.zone='idle';this.charge=0;this.turbo=false;this.gap=0
   }
-  update(dt,speed,spm){
+  update(dt,speed,spm,trackingGap=false){
     this.spark=Math.max(0,this.spark-2.22*dt)
+    // A dropped camera sample freezes the streak but never adds distance,
+    // active time or charge. A true stop, pause or longer loss clears it.
+    if(!speed&&trackingGap&&!this.trial&&this.cadence&&this.gap+dt<=.36){
+      this.gap+=dt;this.speed=0
+      return false
+    }
+    this.gap=0
     if(!speed||this.completed){this.resetPace();return false}
     const step=Math.min(this.goal-this.active,dt)
     const target=spm??(speed-.66)*60/.97
@@ -80368,7 +80375,8 @@ function update(now,dt){
     const speed=session.trial?(now-lastTap<Math.min(880,Math.max(510,84000/tapRate))?1:0):motion.velocity(now)
     if(speed||motion.lastAction>idleStart)idleStart=now
     if(!session.trial&&now-idleStart>30000)return pause()
-    if(session.update(dt,speed,session.trial?tapRate:motion.pace*60))reward()
+    const trackingGap=!session.trial&&(!motion.frame?.body||!motion.current(now))&&now-motion.lastRun<950
+    if(session.update(dt,speed,session.trial?tapRate:motion.pace*60,trackingGap))reward()
     paceHud()
     if(prefs.music&&context?.state==='running'){
       music??=new Music(context,prefs.place)

@@ -215,3 +215,18 @@ test('only stars at or after the exact boost boundary are doubled',()=>{
     assert.equal(r.reward,expected)
   }
 })
+
+test('short camera gaps freeze charge without awarding distance, time or points',()=>{
+  const r=new Run(60,false)
+  for(let i=0;i<49;i++)r.update(.1,3.57,180)
+  const snapshot=()=>[r.charge,r.active,r.distance,r.total]
+  const previous=snapshot()
+  for(let i=0;i<3;i++)r.update(.1,0,0,true)
+  assert.deepEqual(snapshot(),previous)
+  assert.equal(r.speed,0)
+  r.update(.1,3.57,180)
+  assert(r.turbo)
+  for(let i=0;i<4;i++)r.update(.1,0,0,true)
+  assert.equal(r.charge,0)
+  assert.equal(r.turbo,false)
+})

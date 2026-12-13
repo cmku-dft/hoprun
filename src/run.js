@@ -6,10 +6,17 @@ export class Run {
     this.resetPace()
   }
   resetPace(){
-    this.speed=0;this.cadence=0;this.zone='idle';this.charge=0;this.turbo=false
+    this.speed=0;this.cadence=0;this.zone='idle';this.charge=0;this.turbo=false;this.gap=0
   }
-  update(dt,speed,spm){
+  update(dt,speed,spm,trackingGap=false){
     this.spark=Math.max(0,this.spark-2.22*dt)
+    // A dropped camera sample freezes the streak but never adds distance,
+    // active time or charge. A true stop, pause or longer loss clears it.
+    if(!speed&&trackingGap&&!this.trial&&this.cadence&&this.gap+dt<=.36){
+      this.gap+=dt;this.speed=0
+      return false
+    }
+    this.gap=0
     if(!speed||this.completed){this.resetPace();return false}
     const step=Math.min(this.goal-this.active,dt)
     const target=spm??(speed-.66)*60/.97

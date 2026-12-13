@@ -361,7 +361,8 @@ function update(now,dt){
     const speed=session.trial?(now-lastTap<Math.min(880,Math.max(510,84000/tapRate))?1:0):motion.velocity(now)
     if(speed||motion.lastAction>idleStart)idleStart=now
     if(!session.trial&&now-idleStart>30000)return pause()
-    if(session.update(dt,speed,session.trial?tapRate:motion.pace*60))reward()
+    const trackingGap=!session.trial&&(!motion.frame?.body||!motion.current(now))&&now-motion.lastRun<950
+    if(session.update(dt,speed,session.trial?tapRate:motion.pace*60,trackingGap))reward()
     paceHud()
     if(prefs.music&&context?.state==='running'){
       music??=new Music(context,prefs.place)
