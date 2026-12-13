@@ -112,17 +112,28 @@ export function createRunner(id){
   const axis=new T.Vector3(),target=new T.Quaternion(),inv=new T.Quaternion()
   const legEnd=new T.Vector3()
   const q=new T.Quaternion(),q2=new T.Quaternion()
-  let mirrored=null,previous=0,vertical=0,slide=0
+  let mirrored=null,previous=0,vertical=0,slide=0,gait=0
   function follow(rig,front,phase,speed){
     const now=performance.now()
-    const alpha=mirrored!==front?1:1-Math.exp(-Math.min(120,now-previous)/59)
+    const dt=Math.min(120,now-previous)
+    const alpha=mirrored!==front?1:1-Math.exp(-dt/59)
+    // Blend the rhythmic gait with the tracked pose. A two-arm action
+    // takes control immediately, a single reach frees only that limb.
+    gait=rig.spread?0:T.MathUtils.lerp(gait,speed>0||rig.hold?1:0,1-Math.exp(-dt/115))
+    const smooth=mirrored!==front?1:1-Math.exp(-dt/(85+gait*96))
     mirrored=front;previous=now
-    const blend=(a,b)=>a+(b-a)*alpha
+    const blend=(a,b)=>a+(b-a)*smooth
+    const mix=(a,b)=>a+(b-a)*gait
+    const swing=Math.sin(phase)
+    const drive=(value,cycle,weight)=>value?cycle.map((n,j)=>T.MathUtils.lerp(value[j],n,weight)):cycle
     const m=front?1:-1
     root.rotation.y=front?0:Math.PI
     spine.position.y=.778
-    spine.rotation.set(blend(spine.rotation.x,rig.bend),blend(spine.rotation.y,-rig.twist*m),blend(spine.rotation.z,rig.lean*m))
-    head.rotation.set(-spine.rotation.x*.59,blend(head.rotation.y,rig.turn*m*.88),blend(head.rotation.z,rig.roll*m-spine.rotation.z*.68))
+    spine.rotation.set(
+      blend(spine.rotation.x,mix(rig.bend,.115+rig.bend*.18)),
+      blend(spine.rotation.y,mix(-rig.twist*m,-rig.twist*m*.2-.116*swing)),
+      blend(spine.rotation.z,mix(rig.lean*m,rig.lean*m*.22)))
+    head.rotation.set(-spine.rotation.x*.59,blend(head.rotation.y,rig.turn*m*mix(.88,.28)),blend(head.rotation.z,rig.roll*m*mix(1,.17)-spine.rotation.z*.68))
     function orient(bone,value,parent,ref=down){
       if(value)axis.set(value[0]*m,value[1],value[2]).normalize()
       else axis.copy(ref)
@@ -133,9 +144,11 @@ export function createRunner(id){
     let clearance=.06
     for(let i=0;i<2;i++){
       const side=i?1:-1
-      const l=rig.limb[front?i:1-i],upper=paws[i],lower=elbows[i],leg=boots[i]
-      const stride=side*Math.sin(phase)
-      const a=l.arm?.slice()||[side*m*.16,-.82,speed>0?-.56*stride:0]
+      const index=front?i:1-i
+      const l=rig.limb[index],upper=paws[i],lower=elbows[i],leg=boots[i]
+      const stride=side*swing
+      const pump=rig.reach[index]||l.arm?.[1]>-.20?0:gait*.88
+      const a=drive(l.arm,[side*m*.16,-.68,-.69*stride*gait],pump)
       // Keep the raised paws beside the oversized voxel head.
       if(a[1]>-.07)a[0]=side*m*Math.max(.42,Math.abs(a[0]))
       else if(a[0]*side*m<.035)a[0]=side*m*.035
@@ -148,21 +161,22 @@ export function createRunner(id){
       hands[i].position.y=-.32-raised*.127
       orient(upper,a,spine.quaternion)
       q.multiplyQuaternions(spine.quaternion,upper.quaternion)
-      let low=l.elbow?.slice()||(speed>0?[side*m*.05,-.29,.58-.35*stride]:a)
+      const low=drive(l.elbow,gait?[side*m*.04,-.13-.43*stride,.63-.21*stride]:a.slice(),pump)
       if(a[1]>0&&low[1]>0)low[0]=side*m*Math.max(.059,side*m*low[0])
       orient(lower,low,q)
       q2.multiplyQuaternions(q,lower.quaternion)
-      const palm=l.palm?.slice()||low
+      const palm=drive(l.palm,low.slice(),pump)
       if(a[1]>0&&low[1]>0)palm[0]=side*m*Math.max(-.027,side*m*palm[0])
       orient(hands[i],palm,q2)
       leg.position.set(side*.207,.695,0)
       leg.scale.setScalar(1.15)
-      // Supply a stride for cropped or stationary legs during rhythmic bounces.
-      const stepping=speed>0&&(rig.autoStride||!l.thigh)
-      orient(leg,stepping?[0,-.82,.14+stride*.66]:l.thigh,null)
-      orient(knees[i],stepping?[0,-.83,-.38+stride*.56]:l.shin,leg.quaternion)
+      const step=rig.kneeUp[index]?0:rig.autoStride?gait:gait*.81
+      const thigh=drive(l.thigh,[0,-.76,(.18+.72*stride)*gait],step)
+      const shin=drive(l.shin,[0,-.8,(-.38+.55*stride-.23*Math.cos(phase)*side)*gait],step)
+      orient(leg,thigh,null)
+      orient(knees[i],shin,leg.quaternion)
       q.multiplyQuaternions(leg.quaternion,knees[i].quaternion)
-      orient(feet[i],l.foot,q,ahead)
+      orient(feet[i],drive(l.foot,[0,-.23*Math.max(0,-stride)*gait,1],step),q,ahead)
       legEnd.set(0,-.298,0).applyQuaternion(leg.quaternion)
       let y=legEnd.y
       legEnd.set(0,-.131,0).applyQuaternion(q)
@@ -173,15 +187,17 @@ export function createRunner(id){
       ears[i].rotation.z=-side*.21
       eyes[i].scale.y=1
     }
-    const yTarget=T.MathUtils.clamp(clearance-.695,-.145,.16)+rig.lift
-    vertical=blend(vertical,yTarget);slide=blend(slide,rig.center*.41)
-    root.position.y+=vertical;root.position.x=slide
-    tail.rotation.x=.04;tail.rotation.y=front?-.82:.93
+    const yTarget=T.MathUtils.clamp(clearance-.695,-.145,.16)+mix(rig.lift,0)
+    vertical=T.MathUtils.lerp(vertical,yTarget,alpha)
+    slide=blend(slide,rig.center*mix(.41,.23))
+    root.position.y+=Math.max(clearance-.695,vertical)+.074*swing*swing*gait
+    root.position.x=slide
+    tail.rotation.x=.04;tail.rotation.y=(front?-.82:.93)+.13*swing*gait
   }
 
   function pose(t,speed,menu,reduced,rig=null,front=false){
     if(rig&&!menu){follow(rig,front,t,speed);return}
-    mirrored=null;vertical=0;slide=0
+    mirrored=null;vertical=0;slide=0;gait=0
     root.position.x=0;spine.rotation.z=0
     const breath=Math.sin(t*3.45),idle=menu&&!reduced?breath:0
     const moving=menu?.82:Math.min(1,speed*.48)

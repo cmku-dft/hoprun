@@ -402,10 +402,8 @@ export class World{
     const {distance:d,speed,menu,reduced,phase}=state
     const aspect=c.aspect,mobile=aspect<.82,short=innerHeight<490&&aspect>1
     this.bend.value=d
-    const boost=state.zone==='turbo'?6:state.zone==='sprint'?3:0
-    this.zoom=menu||reduced?0:(this.zoom||0)*.89+boost*.11
-    c.fov=menu?43:53+this.zoom
-    
+    // Keep framing stable across changes of pace, especially in portrait.
+    c.fov=menu?43:53
     const z=menu?8.65:9.45
     c.position.set(0,menu?2.015:4.27,z)
     const top=menu?(short?.497:mobile?.471:.495):.655

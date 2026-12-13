@@ -3,11 +3,23 @@ export class Run {
     this.goal=goal;this.trial=trial
     this.active=0;this.distance=0;this.stars=0;this.phase=0;this.speed=0;this.spark=0
     this.reward=0;this.extra=0
-    this.item=null;this.nextItem=2.5;this.itemIndex=0;this.hits=0;this.itemStars=0
+    this.item=null;this.nextItem=2.5;this.itemIndex=0;this.hits=0;this.itemStars=0;this.combo=0;this.bestCombo=0
     this.resetPace()
   }
   resetPace(){
-    this.speed=0;this.cadence=0;this.zone='idle';this.charge=0;this.turbo=false;this.gap=0
+    this.speed=0;this.cadence=0;this.zone='idle';this.charge=0;this.turbo=false;this.gap=0;this.dip=0
+  }
+  updateCharge(step,sprint){
+    // Save progress across a brief dip. Only actual Sprint time charges
+    // the meter, and slower frames always use the normal reward and speed.
+    if(sprint){
+      this.dip=0
+      this.charge=Math.min(5,this.charge+step)
+    }else if(this.charge){
+      this.dip+=step
+      if(this.dip>.6+1e-6){this.dip=0;this.charge=0}
+    }
+    this.turbo=sprint&&this.charge>=5-1e-6
   }
   update(dt,speed,spm,trackingGap=false){
     this.spark=Math.max(0,this.spark-2.22*dt)
@@ -23,18 +35,17 @@ export class Run {
     const target=spm??(speed-.66)*60/.97
     // Smooth frame-to-frame cadence fluctuations. The lower exit threshold
     // avoids flickering levels as a steady runner crosses a boundary.
-    this.cadence=this.cadence?target+(this.cadence-target)*Math.exp(-step/.36):target
+    this.cadence=this.cadence?target+(this.cadence-target)*Math.exp(-step/(this.trial?.36:.54)):target
     const sprint=this.cadence>=(this.charge>0?158:165)
     const run=this.cadence>=(this.zone==='run'?115:120)
     this.zone=sprint?'sprint':run?'run':'jog'
     const before=this.charge
-    this.charge=sprint?Math.min(5,before+step):0
-    this.turbo=this.charge>=5-1e-6
+    this.updateCharge(step,sprint)
     if(this.turbo)this.zone='turbo'
     const base=spm==null?speed:Math.min(4.48,Math.max(1.85,.66+this.cadence*.97/60))
     this.speed=base*(this.turbo?1.35:1)
     this.active+=step
-    this.phase+=this.speed*step*3.18
+    this.phase+=step*(this.trial||spm==null?this.speed*3.18:this.cadence*Math.PI/60)
     // Split the crossing frame so stars passed before five seconds stay single.
     const normal=this.turbo?Math.min(step,Math.max(0,5-before)):step
     const boundary=this.distance+normal*base
@@ -54,6 +65,7 @@ export class Run {
     return this.reward>0
   }
   cancelItem(){
+    this.combo=0
     if(this.item)this.nextItem=this.active+2.4
     this.item=null
   }
@@ -63,7 +75,7 @@ export class Run {
       const index=this.itemIndex++
       const kind=['rock','gem','bird'][index%3]
       const side=[1,0,1,0,1,0,0,1][index%8]
-      this.item={kind,side,start:now,life:4400,hit:0,award:0}
+      this.item={kind,side,start:now,life:5200,hit:0,award:0}
     }
     const item=this.item
     if(!item)return 0
@@ -72,7 +84,7 @@ export class Run {
       return 0
     }
     if(now-item.start>=item.life){
-      this.item=null;this.nextItem=this.active+3
+      this.combo=0;this.item=null;this.nextItem=this.active+3
       return 0
     }
     if(!this.trial&&motion?.frame?.body&&motion.current(now)&&!motion.openAt){
@@ -87,6 +99,7 @@ export class Run {
     const amount=({rock:3,gem:4,bird:5})[item.kind]*(this.turbo?2:1)
     item.hit=now;item.award=amount
     this.hits++;this.itemStars+=amount
+    this.bestCombo=Math.max(this.bestCombo,++this.combo)
     this.nextItem=this.active+4.5
     return amount
   }

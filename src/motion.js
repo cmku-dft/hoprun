@@ -80,6 +80,11 @@ function poseData(raw,world,ratio){
     const ankleLift=feet?(p[27+i].y-p[28-i].y)/size:0
     kneeUp[i]=!!(k.seen&&((k.y-h.y)/size>-.29||((k.y-h.y)/size>-.59&&ankleLift>.62)))
   }
+  rig.hands=[0,1].map(i=>{
+    const w=p[15+i]
+    return w.seen?{x:(w.x-center)/size,y:(w.y-shoulder)/size}:null
+  })
+  rig.reach=reach;rig.kneeUp=kneeUp
   const closed=lowered.every(Boolean)&&(!knees||!legsApart)
   const open=raised.every(Boolean)
   const spreadLegs=legsApart||(knees&&Math.abs(p[25].x-p[26].x)/size>.60)
@@ -91,7 +96,7 @@ function poseData(raw,world,ratio){
 export class Motion {
   constructor(){this.reset()}
   reset(){
-    this.lastFrame=-1e5;this.lastBody=-1e5
+    this.lastFrame=-1e5;this.lastBody=-1e5;this.frame=null;this.deadband=.03
     this.base=null;this.still=[];this.ready=false;this.level=0;this.rig=null
     this.jacks=0;this.lastAction=-1e5;this.action='find';this.pace=0
     this.clearSteps()
@@ -143,6 +148,10 @@ export class Motion {
       if(duration<480||this.still.length<3)return
       const avg=k=>this.still.reduce((n,x)=>n+x[k],0)/this.still.length
       this.base={ground:f.ground,height:avg('height'),size:avg('size'),bend:avg('bend')}
+      // Estimate resting noise in torso units, with a cap for players
+      // who are already moving during the short calibration.
+      const noise=Math.sqrt(this.still.reduce((n,x)=>n+(x.height-this.base.height)**2,0)/this.still.length)
+      this.deadband=bound(3*noise/this.base.size,.021,.036)
       this.ready=true;this.still=[];this.action='ready'
     }
     f.rig.bend=bound(f.rig.bend-(this.base.bend||0),-.18,.33)
@@ -169,7 +178,9 @@ export class Motion {
       }
       this.wasReaching[i]=f.reach[i];this.wasKicking[i]=f.kneeUp[i]
     }
-    if(spread){
+    f.rig.spread=!!(spread||jack)
+    if(spread||jack){
+      this.gestures=[null,null]
       this.clearStride()
     }else{
       this.bouncing(f,time,unit)
@@ -230,7 +241,7 @@ export class Motion {
     const dy=(now.height-prev.height)/unit
     const dir=Math.sign(dy)
     if(dir===this.direction&&dir!==0){this.extreme=now;return}
-    if(Math.abs(dy)<.036)return
+    if(Math.abs(dy)<this.deadband)return
     if(dir*(now.hip-prev.hip)<.015*unit||dir*(now.shoulder-prev.shoulder)<.015*unit)return
     this.extreme=now;this.direction=dir
     const dt=time-(this.turns.at(-1)??-1e5)
@@ -240,9 +251,13 @@ export class Motion {
       return
     }
     this.turns.push(time)
-    if(this.turns.length>4)this.turns.shift()
+    while(this.turns.length>9||time-this.turns[0]>1650)this.turns.shift()
     if(this.turns.length<4)return
-    const period=2*(time-this.turns[0])/3
+    // Match peaks to peaks and troughs to troughs. Use the longest
+    // available whole cycles so one late sample has little influence.
+    const count=this.turns.length-1
+    const start=count>3?count%2:0
+    const period=2*(time-this.turns[start])/(count-start)
     if(period<228||period>850)return
     this.pace=1000/period
     this.lastRun=time
@@ -263,12 +278,13 @@ export class Motion {
         prev.foot||=foot
       }else if(!prev||time-prev.time>=145){
         this.steps.push({time,side,lift,foot})
-        if(this.steps.length>3)this.steps.shift()
+        if(this.steps.length>4)this.steps.shift()
       }
     }
     if(this.steps.length<2)return
     const last=this.steps.at(-1)
     if(last.time<=this.lastRun||time-last.time>340)return
+    if(this.turns.length>=4&&time-this.turns.at(-1)<330&&this.lastRun===this.turns.at(-1))return
     const interval=(last.time-this.steps[0].time)/(this.steps.length-1)
     if(interval<175||interval>820)return
     const recent=this.samples.filter(v=>v.time>=this.steps[0].time-115)
@@ -280,8 +296,8 @@ export class Motion {
     const feet=pair.every(x=>x.foot)
     // Two steps with a supporting cue start the run. Without supporting
     // cues, three distinct alternating knee lifts are sufficient.
-    if(feet||((swing||bounce)&&(clear||this.steps.length===3))||
-       (this.steps.length===3&&this.steps.every(x=>x.lift>.064))){
+    if(feet||((swing||bounce)&&(clear||this.steps.length>=3))||
+       (this.steps.length>=3&&this.steps.every(x=>x.lift>.064))){
       this.pace=1000/interval
       this.lastRun=last.time
     }

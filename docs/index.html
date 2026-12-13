@@ -106,7 +106,7 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
 #energy input,#energy select{width:100%;border:2px solid #91b4db;background:white;font-size:18px;border-radius:12px;min-height:50px;padding:8px;user-select:text}
 .wide{grid-column:1/-1}
 #estimate{font-size:25px;font-weight:800;text-align:center;line-height:1.25}
-#monitor{background:#17335a;position:absolute;inset:auto auto var(--bot) var(--side);border:3px solid white;box-shadow:0 4px 0 #1c315686;border-radius:17px;height:clamp(88px,22dvh,193px);width:min(24vw,190px);overflow:hidden}
+#monitor{background:#17335a;position:absolute;inset:auto auto var(--bot) var(--side);border:3px solid white;box-shadow:0 4px 0 #1c315686;border-radius:17px;height:clamp(88px,22dvh,193px);width:min(24vw,190px);--ratio:1.333}
 #feed{width:100%;height:100%;object-fit:contain;transform:scaleX(-1);display:block;background:#112745}
 #monitor .bubble{position:absolute;bottom:9px;right:4px;width:36px;height:34px;font-size:21px;--edge:2px;--lift:2px;opacity:.89}
 #monitor.mini{width:57px;height:59px;background:#193558;border:0}
@@ -247,7 +247,6 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
 }
 @media(max-aspect-ratio: 82/100){
  #prompt{bottom:auto;top:22%;max-width:86%;width:max-content;z-index:1}
- #monitor:not(.setup):not(.mini){width:29vw;height:15dvh}
  #target{max-width:100%}
 }
 @media(orientation:landscape) and (max-height:600px){
@@ -347,6 +346,36 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
 @keyframes popItem{0%{transform:scale(.4)}20%{transform:scale(1.13)}65%{opacity:1}100%{opacity:0;transform:translateY(-80%)}}
 @media(max-width:530px),(max-height:420px){#pickupLabel{padding:.24em .63em;font-size:14px}}
 @media(prefers-reduced-motion:reduce){#pickup.burst i{display:none}}
+
+#lens{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+#coverage{position:absolute;bottom:calc(100% + 7px);left:-2px;background:#162f58ef;color:white;
+ display:flex;align-items:center;gap:.45em;font-size:clamp(12px,1.8dvh,17px);line-height:1.35;
+ white-space:nowrap;padding:.22em .72em;border-radius:1em;box-shadow:0 2px 0 #172d5766}
+#coverage:before{content:'';width:.62em;height:.62em;border-radius:50%;background:#ffd875}
+.tracking #coverage:before{background:#55ffbe}
+.mini #coverage{display:none}
+@media(orientation:portrait){
+ #monitor:not(.setup):not(.mini){width:min(29vw,calc(21dvh * var(--ratio)),242px);height:auto;aspect-ratio:var(--ratio)}
+}
+@media(max-height:470px) and (orientation:landscape){#coverage{display:none}}
+#charge.held i{background:#695797}
+#handHints i{position:absolute;pointer-events:none;transform:translate(-50%,-50%);transition:left .08s linear,top .08s linear;
+ width:clamp(16px,3.6vmin,31px);aspect-ratio:1;border-radius:50%;background:#63ffdd;border:3px solid white;
+ box-shadow:0 0 0 2px #142c57,0 2px 8px #142c5788;opacity:.74}
+#handHints .match{background:#ffbf19;opacity:1;box-shadow:0 0 0 2px #142c57,0 0 0 6px #fff6,0 0 16px 6px #ffca23ad}
+#pickup.near .halo{filter:drop-shadow(0 0 7px var(--ring))}
+#pickup.burst[data-kind=rock] i:nth-of-type(odd){background:#817785;box-shadow:inset 3px 3px #c7b6a5,2px 2px #3b3550}
+#pickup.burst[data-kind=gem] i:nth-of-type(odd){background:#45dfff;box-shadow:inset 3px 3px white,2px 2px #2474bd}
+#pickup.burst #pickupScore{position:relative;z-index:1}
+#streak{display:none}
+#pickup.burst #streak:not(:empty){display:block;position:absolute;top:71%;white-space:nowrap;
+ background:#45269a;color:white;border:2px solid white;font-size:clamp(15px,2.5vmin,22px);
+ border-radius:1em;padding:.2em .66em;box-shadow:0 3px #241654;animation:popItem .8s ease-out both}
+.bonusLine.combo{color:#663ebb;margin-top:4px}
+@media(prefers-reduced-motion:reduce){
+ #handHints i{transition:none}
+ #pickup.burst #pickupScore,#pickup.burst #streak:not(:empty){animation:none}
+}
 </style>
 </head>
 <body>
@@ -427,6 +456,7 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
   <div class="corner rtop"><button class="bubble" data-act="pause" aria-label="พักเกม"><svg><use href="#pause"/></svg></button></div>
   <div class="race"><div id="time">00:00</div><div class="track"><i id="progress"></i></div><small id="target"></small></div>
   <div id="prompt" hidden></div>
+  <div id="handHints" aria-hidden="true" hidden><i></i><i></i></div>
   <button id="pickup" data-act="collect" hidden>
     <svg class="halo" viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="47" fill="none" stroke="#162d58" stroke-width="7"/>
@@ -434,7 +464,7 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
       <path d="M13 3L16 12L24 15L16 18L13 27L10 18L2 15L10 12Z M86 68L89 77L97 80L89 83L86 92L83 83L75 80L83 77Z" fill="white"/>
     </svg>
     <span id="pickupLabel"></span>
-    <span id="pickupScore"></span>
+    <span id="pickupScore"></span><span id="streak"></span>
   </button>
   <div id="moves" hidden>
     <div id="totalJacks"><span></span><b>0</b></div>
@@ -444,7 +474,7 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
   <div id="count" hidden></div>
   <div id="plus" hidden>+1<span>★</span></div>
 </section>
-<div id="monitor" hidden><video muted autoplay playsinline id="feed"></video><canvas id="skeleton" aria-hidden="true"></canvas><div id="guide"></div><div id="meter"><i></i></div><button class="bubble" data-act="preview" aria-label="ซ่อนหรือแสดงภาพกล้อง"><svg><use href="#camera"/></svg></button></div>
+<div id="monitor" hidden><span id="coverage" hidden></span><div id="lens"><video muted autoplay playsinline id="feed"></video><canvas id="skeleton" aria-hidden="true"></canvas><div id="guide"></div><div id="meter"><i></i></div><button class="bubble" data-act="preview" aria-label="ซ่อนหรือแสดงภาพกล้อง"><svg><use href="#camera"/></svg></button></div></div>
 <div id="modal" hidden><article aria-modal="true" role="dialog" aria-labelledby="title" id="panel" tabindex="-1"></article></div>
 <div id="loading">HOP RUN</div>
 </main>
@@ -78888,17 +78918,28 @@ function createRunner(id){
   const axis=new T.Vector3(),target=new T.Quaternion(),inv=new T.Quaternion()
   const legEnd=new T.Vector3()
   const q=new T.Quaternion(),q2=new T.Quaternion()
-  let mirrored=null,previous=0,vertical=0,slide=0
+  let mirrored=null,previous=0,vertical=0,slide=0,gait=0
   function follow(rig,front,phase,speed){
     const now=performance.now()
-    const alpha=mirrored!==front?1:1-Math.exp(-Math.min(120,now-previous)/59)
+    const dt=Math.min(120,now-previous)
+    const alpha=mirrored!==front?1:1-Math.exp(-dt/59)
+    // Blend the rhythmic gait with the tracked pose. A two-arm action
+    // takes control immediately, a single reach frees only that limb.
+    gait=rig.spread?0:T.MathUtils.lerp(gait,speed>0||rig.hold?1:0,1-Math.exp(-dt/115))
+    const smooth=mirrored!==front?1:1-Math.exp(-dt/(85+gait*96))
     mirrored=front;previous=now
-    const blend=(a,b)=>a+(b-a)*alpha
+    const blend=(a,b)=>a+(b-a)*smooth
+    const mix=(a,b)=>a+(b-a)*gait
+    const swing=Math.sin(phase)
+    const drive=(value,cycle,weight)=>value?cycle.map((n,j)=>T.MathUtils.lerp(value[j],n,weight)):cycle
     const m=front?1:-1
     root.rotation.y=front?0:Math.PI
     spine.position.y=.778
-    spine.rotation.set(blend(spine.rotation.x,rig.bend),blend(spine.rotation.y,-rig.twist*m),blend(spine.rotation.z,rig.lean*m))
-    head.rotation.set(-spine.rotation.x*.59,blend(head.rotation.y,rig.turn*m*.88),blend(head.rotation.z,rig.roll*m-spine.rotation.z*.68))
+    spine.rotation.set(
+      blend(spine.rotation.x,mix(rig.bend,.115+rig.bend*.18)),
+      blend(spine.rotation.y,mix(-rig.twist*m,-rig.twist*m*.2-.116*swing)),
+      blend(spine.rotation.z,mix(rig.lean*m,rig.lean*m*.22)))
+    head.rotation.set(-spine.rotation.x*.59,blend(head.rotation.y,rig.turn*m*mix(.88,.28)),blend(head.rotation.z,rig.roll*m*mix(1,.17)-spine.rotation.z*.68))
     function orient(bone,value,parent,ref=down){
       if(value)axis.set(value[0]*m,value[1],value[2]).normalize()
       else axis.copy(ref)
@@ -78909,9 +78950,11 @@ function createRunner(id){
     let clearance=.06
     for(let i=0;i<2;i++){
       const side=i?1:-1
-      const l=rig.limb[front?i:1-i],upper=paws[i],lower=elbows[i],leg=boots[i]
-      const stride=side*Math.sin(phase)
-      const a=l.arm?.slice()||[side*m*.16,-.82,speed>0?-.56*stride:0]
+      const index=front?i:1-i
+      const l=rig.limb[index],upper=paws[i],lower=elbows[i],leg=boots[i]
+      const stride=side*swing
+      const pump=rig.reach[index]||l.arm?.[1]>-.20?0:gait*.88
+      const a=drive(l.arm,[side*m*.16,-.68,-.69*stride*gait],pump)
       // Keep the raised paws beside the oversized voxel head.
       if(a[1]>-.07)a[0]=side*m*Math.max(.42,Math.abs(a[0]))
       else if(a[0]*side*m<.035)a[0]=side*m*.035
@@ -78924,21 +78967,22 @@ function createRunner(id){
       hands[i].position.y=-.32-raised*.127
       orient(upper,a,spine.quaternion)
       q.multiplyQuaternions(spine.quaternion,upper.quaternion)
-      let low=l.elbow?.slice()||(speed>0?[side*m*.05,-.29,.58-.35*stride]:a)
+      const low=drive(l.elbow,gait?[side*m*.04,-.13-.43*stride,.63-.21*stride]:a.slice(),pump)
       if(a[1]>0&&low[1]>0)low[0]=side*m*Math.max(.059,side*m*low[0])
       orient(lower,low,q)
       q2.multiplyQuaternions(q,lower.quaternion)
-      const palm=l.palm?.slice()||low
+      const palm=drive(l.palm,low.slice(),pump)
       if(a[1]>0&&low[1]>0)palm[0]=side*m*Math.max(-.027,side*m*palm[0])
       orient(hands[i],palm,q2)
       leg.position.set(side*.207,.695,0)
       leg.scale.setScalar(1.15)
-      // Supply a stride for cropped or stationary legs during rhythmic bounces.
-      const stepping=speed>0&&(rig.autoStride||!l.thigh)
-      orient(leg,stepping?[0,-.82,.14+stride*.66]:l.thigh,null)
-      orient(knees[i],stepping?[0,-.83,-.38+stride*.56]:l.shin,leg.quaternion)
+      const step=rig.kneeUp[index]?0:rig.autoStride?gait:gait*.81
+      const thigh=drive(l.thigh,[0,-.76,(.18+.72*stride)*gait],step)
+      const shin=drive(l.shin,[0,-.8,(-.38+.55*stride-.23*Math.cos(phase)*side)*gait],step)
+      orient(leg,thigh,null)
+      orient(knees[i],shin,leg.quaternion)
       q.multiplyQuaternions(leg.quaternion,knees[i].quaternion)
-      orient(feet[i],l.foot,q,ahead)
+      orient(feet[i],drive(l.foot,[0,-.23*Math.max(0,-stride)*gait,1],step),q,ahead)
       legEnd.set(0,-.298,0).applyQuaternion(leg.quaternion)
       let y=legEnd.y
       legEnd.set(0,-.131,0).applyQuaternion(q)
@@ -78949,15 +78993,17 @@ function createRunner(id){
       ears[i].rotation.z=-side*.21
       eyes[i].scale.y=1
     }
-    const yTarget=T.MathUtils.clamp(clearance-.695,-.145,.16)+rig.lift
-    vertical=blend(vertical,yTarget);slide=blend(slide,rig.center*.41)
-    root.position.y+=vertical;root.position.x=slide
-    tail.rotation.x=.04;tail.rotation.y=front?-.82:.93
+    const yTarget=T.MathUtils.clamp(clearance-.695,-.145,.16)+mix(rig.lift,0)
+    vertical=T.MathUtils.lerp(vertical,yTarget,alpha)
+    slide=blend(slide,rig.center*mix(.41,.23))
+    root.position.y+=Math.max(clearance-.695,vertical)+.074*swing*swing*gait
+    root.position.x=slide
+    tail.rotation.x=.04;tail.rotation.y=(front?-.82:.93)+.13*swing*gait
   }
 
   function pose(t,speed,menu,reduced,rig=null,front=false){
     if(rig&&!menu){follow(rig,front,t,speed);return}
-    mirrored=null;vertical=0;slide=0
+    mirrored=null;vertical=0;slide=0;gait=0
     root.position.x=0;spine.rotation.z=0
     const breath=Math.sin(t*3.45),idle=menu&&!reduced?breath:0
     const moving=menu?.82:Math.min(1,speed*.48)
@@ -79398,10 +79444,8 @@ class World{
     const {distance:d,speed,menu,reduced,phase}=state
     const aspect=c.aspect,mobile=aspect<.82,short=innerHeight<490&&aspect>1
     this.bend.value=d
-    const boost=state.zone==='turbo'?6:state.zone==='sprint'?3:0
-    this.zoom=menu||reduced?0:(this.zoom||0)*.89+boost*.11
-    c.fov=menu?43:53+this.zoom
-    
+    // Keep framing stable across changes of pace, especially in portrait.
+    c.fov=menu?43:53
     const z=menu?8.65:9.45
     c.position.set(0,menu?2.015:4.27,z)
     const top=menu?(short?.497:mobile?.471:.495):.655
@@ -79657,6 +79701,11 @@ function poseData(raw,world,ratio){
     const ankleLift=feet?(p[27+i].y-p[28-i].y)/size:0
     kneeUp[i]=!!(k.seen&&((k.y-h.y)/size>-.29||((k.y-h.y)/size>-.59&&ankleLift>.62)))
   }
+  rig.hands=[0,1].map(i=>{
+    const w=p[15+i]
+    return w.seen?{x:(w.x-center)/size,y:(w.y-shoulder)/size}:null
+  })
+  rig.reach=reach;rig.kneeUp=kneeUp
   const closed=lowered.every(Boolean)&&(!knees||!legsApart)
   const open=raised.every(Boolean)
   const spreadLegs=legsApart||(knees&&Math.abs(p[25].x-p[26].x)/size>.60)
@@ -79668,7 +79717,7 @@ function poseData(raw,world,ratio){
 class Motion {
   constructor(){this.reset()}
   reset(){
-    this.lastFrame=-1e5;this.lastBody=-1e5
+    this.lastFrame=-1e5;this.lastBody=-1e5;this.frame=null;this.deadband=.03
     this.base=null;this.still=[];this.ready=false;this.level=0;this.rig=null
     this.jacks=0;this.lastAction=-1e5;this.action='find';this.pace=0
     this.clearSteps()
@@ -79720,6 +79769,10 @@ class Motion {
       if(duration<480||this.still.length<3)return
       const avg=k=>this.still.reduce((n,x)=>n+x[k],0)/this.still.length
       this.base={ground:f.ground,height:avg('height'),size:avg('size'),bend:avg('bend')}
+      // Estimate resting noise in torso units, with a cap for players
+      // who are already moving during the short calibration.
+      const noise=Math.sqrt(this.still.reduce((n,x)=>n+(x.height-this.base.height)**2,0)/this.still.length)
+      this.deadband=bound(3*noise/this.base.size,.021,.036)
       this.ready=true;this.still=[];this.action='ready'
     }
     f.rig.bend=bound(f.rig.bend-(this.base.bend||0),-.18,.33)
@@ -79746,7 +79799,9 @@ class Motion {
       }
       this.wasReaching[i]=f.reach[i];this.wasKicking[i]=f.kneeUp[i]
     }
-    if(spread){
+    f.rig.spread=!!(spread||jack)
+    if(spread||jack){
+      this.gestures=[null,null]
       this.clearStride()
     }else{
       this.bouncing(f,time,unit)
@@ -79807,7 +79862,7 @@ class Motion {
     const dy=(now.height-prev.height)/unit
     const dir=Math.sign(dy)
     if(dir===this.direction&&dir!==0){this.extreme=now;return}
-    if(Math.abs(dy)<.036)return
+    if(Math.abs(dy)<this.deadband)return
     if(dir*(now.hip-prev.hip)<.015*unit||dir*(now.shoulder-prev.shoulder)<.015*unit)return
     this.extreme=now;this.direction=dir
     const dt=time-(this.turns.at(-1)??-1e5)
@@ -79817,9 +79872,13 @@ class Motion {
       return
     }
     this.turns.push(time)
-    if(this.turns.length>4)this.turns.shift()
+    while(this.turns.length>9||time-this.turns[0]>1650)this.turns.shift()
     if(this.turns.length<4)return
-    const period=2*(time-this.turns[0])/3
+    // Match peaks to peaks and troughs to troughs. Use the longest
+    // available whole cycles so one late sample has little influence.
+    const count=this.turns.length-1
+    const start=count>3?count%2:0
+    const period=2*(time-this.turns[start])/(count-start)
     if(period<228||period>850)return
     this.pace=1000/period
     this.lastRun=time
@@ -79840,12 +79899,13 @@ class Motion {
         prev.foot||=foot
       }else if(!prev||time-prev.time>=145){
         this.steps.push({time,side,lift,foot})
-        if(this.steps.length>3)this.steps.shift()
+        if(this.steps.length>4)this.steps.shift()
       }
     }
     if(this.steps.length<2)return
     const last=this.steps.at(-1)
     if(last.time<=this.lastRun||time-last.time>340)return
+    if(this.turns.length>=4&&time-this.turns.at(-1)<330&&this.lastRun===this.turns.at(-1))return
     const interval=(last.time-this.steps[0].time)/(this.steps.length-1)
     if(interval<175||interval>820)return
     const recent=this.samples.filter(v=>v.time>=this.steps[0].time-115)
@@ -79857,8 +79917,8 @@ class Motion {
     const feet=pair.every(x=>x.foot)
     // Two steps with a supporting cue start the run. Without supporting
     // cues, three distinct alternating knee lifts are sufficient.
-    if(feet||((swing||bounce)&&(clear||this.steps.length===3))||
-       (this.steps.length===3&&this.steps.every(x=>x.lift>.064))){
+    if(feet||((swing||bounce)&&(clear||this.steps.length>=3))||
+       (this.steps.length>=3&&this.steps.every(x=>x.lift>.064))){
       this.pace=1000/interval
       this.lastRun=last.time
     }
@@ -79949,11 +80009,23 @@ class Run {
     this.goal=goal;this.trial=trial
     this.active=0;this.distance=0;this.stars=0;this.phase=0;this.speed=0;this.spark=0
     this.reward=0;this.extra=0
-    this.item=null;this.nextItem=2.5;this.itemIndex=0;this.hits=0;this.itemStars=0
+    this.item=null;this.nextItem=2.5;this.itemIndex=0;this.hits=0;this.itemStars=0;this.combo=0;this.bestCombo=0
     this.resetPace()
   }
   resetPace(){
-    this.speed=0;this.cadence=0;this.zone='idle';this.charge=0;this.turbo=false;this.gap=0
+    this.speed=0;this.cadence=0;this.zone='idle';this.charge=0;this.turbo=false;this.gap=0;this.dip=0
+  }
+  updateCharge(step,sprint){
+    // Save progress across a brief dip. Only actual Sprint time charges
+    // the meter, and slower frames always use the normal reward and speed.
+    if(sprint){
+      this.dip=0
+      this.charge=Math.min(5,this.charge+step)
+    }else if(this.charge){
+      this.dip+=step
+      if(this.dip>.6+1e-6){this.dip=0;this.charge=0}
+    }
+    this.turbo=sprint&&this.charge>=5-1e-6
   }
   update(dt,speed,spm,trackingGap=false){
     this.spark=Math.max(0,this.spark-2.22*dt)
@@ -79969,18 +80041,17 @@ class Run {
     const target=spm??(speed-.66)*60/.97
     // Smooth frame-to-frame cadence fluctuations. The lower exit threshold
     // avoids flickering levels as a steady runner crosses a boundary.
-    this.cadence=this.cadence?target+(this.cadence-target)*Math.exp(-step/.36):target
+    this.cadence=this.cadence?target+(this.cadence-target)*Math.exp(-step/(this.trial?.36:.54)):target
     const sprint=this.cadence>=(this.charge>0?158:165)
     const run=this.cadence>=(this.zone==='run'?115:120)
     this.zone=sprint?'sprint':run?'run':'jog'
     const before=this.charge
-    this.charge=sprint?Math.min(5,before+step):0
-    this.turbo=this.charge>=5-1e-6
+    this.updateCharge(step,sprint)
     if(this.turbo)this.zone='turbo'
     const base=spm==null?speed:Math.min(4.48,Math.max(1.85,.66+this.cadence*.97/60))
     this.speed=base*(this.turbo?1.35:1)
     this.active+=step
-    this.phase+=this.speed*step*3.18
+    this.phase+=step*(this.trial||spm==null?this.speed*3.18:this.cadence*Math.PI/60)
     // Split the crossing frame so stars passed before five seconds stay single.
     const normal=this.turbo?Math.min(step,Math.max(0,5-before)):step
     const boundary=this.distance+normal*base
@@ -80000,6 +80071,7 @@ class Run {
     return this.reward>0
   }
   cancelItem(){
+    this.combo=0
     if(this.item)this.nextItem=this.active+2.4
     this.item=null
   }
@@ -80009,7 +80081,7 @@ class Run {
       const index=this.itemIndex++
       const kind=['rock','gem','bird'][index%3]
       const side=[1,0,1,0,1,0,0,1][index%8]
-      this.item={kind,side,start:now,life:4400,hit:0,award:0}
+      this.item={kind,side,start:now,life:5200,hit:0,award:0}
     }
     const item=this.item
     if(!item)return 0
@@ -80018,7 +80090,7 @@ class Run {
       return 0
     }
     if(now-item.start>=item.life){
-      this.item=null;this.nextItem=this.active+3
+      this.combo=0;this.item=null;this.nextItem=this.active+3
       return 0
     }
     if(!this.trial&&motion?.frame?.body&&motion.current(now)&&!motion.openAt){
@@ -80033,6 +80105,7 @@ class Run {
     const amount=({rock:3,gem:4,bird:5})[item.kind]*(this.turbo?2:1)
     item.hit=now;item.award=amount
     this.hits++;this.itemStars+=amount
+    this.bestCombo=Math.max(this.bestCombo,++this.combo)
     this.nextItem=this.active+4.5
     return amount
   }
@@ -80146,6 +80219,7 @@ class Music {
 
 const copyBook={
   th:{
+    upper:'ช่วงบน',knees:'เห็นเข่า',full:'เต็มตัว',align:'จัดตำแหน่ง',combo:'คอมโบ',bestCombo:'คอมโบสูงสุด',
     lower:'ลดแขนลง',items:'ไอเทม',itemBonus:'ดาวโบนัส',
     liftLeg:['ยกเข่าซ้าย','ยกเข่าขวา'],rock:['ชกซ้าย','ชกขวา'],gem:['แตะซ้าย','แตะขวา'],bird:['รับของซ้าย','รับของขวา'],tapItem:'แตะเลย!',
     musicOn:'เปิดเพลง',musicOff:'ปิดเพลง',idle:'พร้อม',jog:'วิ่งเบา',run:'วิ่ง',sprint:'สปรินต์',turbo:'เทอร์โบ',
@@ -80157,7 +80231,7 @@ const copyBook={
     preview:'ซ่อนหรือแสดงภาพกล้อง',close:'ปิด',lang:'English',chooseMap:'เลือกแผนที่',chooseTime:'เลือกเวลาวิ่ง',
     timerHint:'เวลาจะเดินเมื่อวิ่งหรือเด้งตัวเป็นจังหวะ',records:'ผลงานบนเครื่องนี้',tours:'รอบที่วิ่งจบ',
     duration:'เวลาวิ่งรวม',local:'รวมทุกคนที่ใช้เบราว์เซอร์นี้ เฉพาะโหมดกล้อง',return:'กลับไปเล่น',gotIt:'เข้าใจแล้ว',
-    steps:['เลือกตัวละคร แผนที่ และเวลา แล้วกดเริ่มวิ่ง','ตั้งเครื่องให้นิ่ง หันเข้ากล้อง ให้เห็นตั้งแต่หัวถึงสะโพก แล้วยืนนิ่งสักครู่','วิ่งอยู่กับที่หรือเด้งตัวขึ้นลงเบา ๆ เป็นจังหวะ เก็บดาวอัตโนมัติ ผ่านซุ้มได้โบนัสอีก 4 ดวง','ดูความถี่ก้าวโดยประมาณที่มุมซ้าย วิ่งสปรินต์ 5 วินาทีเพื่อเข้าเทอร์โบ วิ่งเร็วขึ้นและได้ดาวสองเท่าจนกว่าจะชะลอ','กระโดดตบ เริ่มจากแขนลง กระโดดกางขาพร้อมยกสองแขน แล้วลดแขนกลับข้างตัว ให้กล้องเห็นศอกทั้งสองข้าง เกมนับแยกจากเวลาวิ่ง','ชกหินกลางอากาศ แตะเพชร หรือรับของจากนก ยื่นมือหรือยกเข่าสูงด้านเดียวกับไอเทมก่อนวงแหวนหมด พลาดได้โดยไม่เสียดาว','กดดูกระจกเพื่อดูท่าจากด้านหน้า โหมดทดลองให้แตะไอเทมบนจอ'],
+    steps:['เลือกตัวละคร แผนที่ และเวลา แล้วกดเริ่มวิ่ง','ตั้งเครื่องให้นิ่ง หันเข้ากล้อง ให้เห็นตั้งแต่หัวถึงสะโพก แล้วยืนนิ่งสักครู่','วิ่งอยู่กับที่หรือเด้งตัวขึ้นลงเบา ๆ เป็นจังหวะ เก็บดาวอัตโนมัติ ผ่านซุ้มได้โบนัสอีก 4 ดวง','ดูความถี่ก้าวโดยประมาณที่มุมซ้าย สปรินต์ให้ครบ 5 วินาทีเพื่อเข้าเทอร์โบ ได้ดาวสองเท่า ถ้าชะลอไม่เกิน 0.6 วินาที แถบจะค้างไว้','กระโดดตบ เริ่มจากแขนลง กระโดดกางขาพร้อมยกสองแขน แล้วลดแขนกลับข้างตัว ให้กล้องเห็นศอกทั้งสองข้าง เกมนับแยกจากเวลาวิ่ง','ชกหินกลางอากาศ แตะเพชร หรือรับของจากนก ยื่นมือหรือยกเข่าสูงด้านเดียวกับไอเทมก่อนวงแหวนหมด เก็บติดกันได้คอมโบ พลาดแล้วไม่เสียดาว','กดดูกระจกเพื่อดูท่าจากด้านหน้า โหมดทดลองให้แตะไอเทมบนจอ'],
     privacy:'ภาพประมวลผลในเครื่อง ไม่บันทึกวิดีโอหรือเสียง เล่นทีละคนในพื้นที่โล่งโดยมีผู้ใหญ่ดูแล',
     getReady:'เตรียมตัววิ่ง',againReady:'พร้อมวิ่งต่อไหม',camera:'กำลังเปิดกล้องหน้า…',loading:'กำลังโหลดตัวตรวจจับท่า (ครั้งแรกประมาณ 21 MB)…',
     guide:'หันเข้ากล้อง ให้เห็นหัวถึงสะโพก แล้วยืนนิ่งสักครู่',privacyShort:'เว้นที่ว่างสำหรับกางแขน • ภาพอยู่ในเครื่องเท่านั้น',
@@ -80177,6 +80251,7 @@ const copyBook={
     jack:'กระโดดตบ',front:'ดูกระจก',rear:'ดูด้านหลัง',calibrate:'จับท่าได้แล้ว!',wait:'กำลังหาตำแหน่ง…',switch:'เปลี่ยนมุมมอง'
   },
   en:{
+    upper:'Upper body',knees:'Knees',full:'Full body',align:'Get in view',combo:'Combo',bestCombo:'Best combo',
     lower:'Arms down',items:'Items',itemBonus:'bonus stars',
     liftLeg:['Left knee','Right knee'],rock:['Punch left','Punch right'],gem:['Reach left','Reach right'],bird:['Catch left','Catch right'],tapItem:'Tap me!',
     musicOn:'Play music',musicOff:'Mute music',idle:'Ready',jog:'Jog',run:'Run',sprint:'Sprint',turbo:'Turbo',
@@ -80188,7 +80263,7 @@ const copyBook={
     preview:'Hide or show the camera preview',close:'Close',lang:'เปลี่ยนเป็นภาษาไทย',chooseMap:'Choose a map',chooseTime:'Choose your run time',
     timerHint:'Run or bounce in rhythm to advance the timer.',records:'On this device',tours:'Finished runs',
     duration:'Total run time',local:'All camera runs in this browser are combined.',return:'Back to the game',gotIt:'Got it',
-    steps:['Pick a character, map and time. Tap Start run.','Prop up the screen. Face the camera with your head and hips in view. Stand still for a moment.','Jog in place or gently bounce up and down in rhythm. Collect stars as you go. Each gate gives 4 extra stars.','SPM estimates steps per minute. Sprint for 5 seconds to get Turbo speed and double stars until you slow down.','Start with arms down. Jump with legs apart and both arms up, then lower your arms. Keep elbows visible. Jacks count separately.','Punch rocks, reach for gems or catch a delivery from a bird. Extend a hand or lift a knee high on the same side as the item before the ring runs out. No penalty for missing.','Tap Mirror for a front view. In practice mode, tap the floating item.'],
+    steps:['Pick a character, map and time. Tap Start run.','Prop up the screen. Face the camera with your head and hips in view. Stand still for a moment.','Jog in place or gently bounce up and down in rhythm. Collect stars as you go. Each gate gives 4 extra stars.','SPM estimates steps per minute. Sprint for 5 seconds for Turbo speed and double stars. A dip of up to 0.6 seconds saves your charge.','Start with arms down. Jump with legs apart and both arms up, then lower your arms. Keep elbows visible. Jacks count separately.','Punch rocks, reach for gems or catch a delivery from a bird. Extend a hand or lift a knee high on the same side as the item before the ring runs out. Chain catches for a combo. Misses cost no stars.','Tap Mirror for a front view. In practice mode, tap the floating item.'],
     privacy:'Video stays on this device. No recording or microphone. Play one at a time in a clear space with an adult nearby.',
     getReady:'Get ready',againReady:'Ready to resume?',camera:'Opening front camera…',loading:'Loading pose tracking (about 21 MB on first use)…',
     guide:'Face the camera with your head and hips in view. Stand still for a moment.',privacyShort:'Leave room to stretch. Video stays on this device.',
@@ -80305,6 +80380,7 @@ function detach(){
   show('monitor',false)
   if(preview.parentNode!==$('app'))$('app').insertBefore(preview,$('modal'))
   preview.className=''
+  show('coverage',false)
 }
 function hideDialog(){
   overlay='';show('modal',false);panel.replaceChildren()
@@ -80398,7 +80474,7 @@ function requestWake(){
 function release(){
   stopMusic()
   show('wind',false);show('pace',false)
-  session?.resetPace();session?.cancelItem();show('pickup',false)
+  session?.resetPace();session?.cancelItem();show('pickup',false);show('handHints',false)
   if(watch){watch.release().catch(()=>{});watch=null}
 }
 function pause(){
@@ -80411,8 +80487,9 @@ function pause(){
 }
 function summary(){
   const jacks=session.trial?'':'<div><small>'+tr('jack')+'</small><strong>'+session.jacks+'</strong></div>'
+  const combo=session.bestCombo>1?'<div class="bonusLine combo">'+tr('bestCombo')+' ×'+session.bestCombo+'</div>':''
   const items=session.hits?'<div class="bonusLine">'+tr('items')+' '+session.hits+' · '+tr('itemBonus')+' +'+session.itemStars+icon('star')+'</div>':''
-  return '<div class="stats"><div><small>'+tr(session.trial?'playTime':'runTime')+'</small><strong>'+clock(session.active)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'+items
+  return '<div class="stats"><div><small>'+tr(session.trial?'playTime':'runTime')+'</small><strong>'+clock(session.active)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'+items+combo
 }
 function finish(){
   release();cam.stop();detach()
@@ -80449,8 +80526,8 @@ function paceHud(){
     box.dataset.zone=zone
     txt('zone',tr(zone))
     $('wind').dataset.zone=zone
-    show('wind',!reduced&&(turbo||zone==='sprint'))
-    if(turbo)sound([587,740,880,1175],.075)
+    show('wind',!reduced&&turbo)
+    if(turbo&&!session.announced)sound([587,740,880,1175],.075)
   }
   txt('unit',tr(trial?'taps':'spm'))
   txt('cadence',(trial||!cadence?'':'≈')+Math.round(cadence))
@@ -80459,10 +80536,12 @@ function paceHud(){
     box.dataset.power=level
     $('needle').style.width=level+'%'
   }
+  session.announced=turbo||!!(session.announced&&charge>=5-1e-6)
+  $('charge').classList.toggle('held',session.dip>0)
   show('charge',charge>0)
   if(charge){
     qs('#charge i').style.width=(charge*20)+'%'
-    txt('chargeText',turbo?tr('double'):tr('boost')+' '+Math.ceil(5-charge))
+    txt('chargeText',turbo?tr('double'):tr('boost')+' '+(session.dip?'Ⅱ':Math.ceil(5-charge)))
   }
 }
 function hud(){
@@ -80476,10 +80555,34 @@ for(let i=0;i<10;i++){
   shard.style.setProperty('--ray',i*36+'deg')
   pickup.append(shard)
 }
+// Mirror the two wrists relative to the torso. These guides show which
+// side to reach toward. A fresh pose, not a pixel-perfect collision, scores.
+const hints=Array.from($('handHints').children)
+function handHints(item,motion,now){
+  const rig=motion.rig
+  const visible=!!(item&&!item.hit&&!session.trial&&motion.frame?.body&&motion.current(now)&&!rig.spread)
+  show('handHints',visible)
+  if(!visible)return
+  let close=false
+  for(let i=0;i<2;i++){
+    const hand=rig.hands[i],hint=hints[i]
+    hint.hidden=!hand
+    if(!hand)continue
+    const distance=(i?1:-1)*hand.x
+    const reach=Math.max(0,Math.min(1,(distance-.42)/.62))
+    const high=Math.max(0,Math.min(1,1+hand.y))
+    const x=.5+(i?1:-1)*(.137+reach*(Math.abs(item.x-.5)-.137))
+    const y=.64+(item.y-.64)*high
+    hint.style.left=x*100+'%';hint.style.top=y*100+'%'
+    hint.classList.toggle('match',i===item.side)
+    if(i===item.side&&high>.34&&(distance>.63||hand.y>-.27))close=true
+  }
+  pickup.classList.toggle('near',close)
+}
 function itemHud(now,motion){
   const award=session.updateItem(now,motion)
   const item=session.item
-  if(!item){show('pickup',false);return}
+  if(!item){show('pickup',false);show('handHints',false);return}
   if(award)itemSound(item.kind)
   const w=$('app').clientWidth,h=$('app').clientHeight
   const narrow=w/h<.82
@@ -80494,6 +80597,7 @@ function itemHud(now,motion){
     item.y=(narrow ? .418 : .48)-(1-approach)*.092+(reduced?0:Math.sin(now*.004)*.013)
     item.scale=size/h*(.57+.43*approach)
   }
+  handHints(item,motion,now)
   const pixels=item.scale*h
   pickup.style.width=pixels+'px';pickup.style.height=pixels+'px'
   pickup.style.left=(100*item.x)+'%';pickup.style.top=(100*item.y)+'%'
@@ -80503,6 +80607,7 @@ function itemHud(now,motion){
   pickup.disabled=!session.trial||!!item.hit
   txt('pickupLabel',session.trial?tr('tapItem'):tr(item.useKnee?'liftLeg':item.kind)[item.side])
   txt('pickupScore','+'+item.award+' ★')
+  txt('streak',session.combo>1?tr('combo')+' ×'+session.combo:'')
   show('pickup')
 }
 function itemSound(kind){
@@ -80592,15 +80697,31 @@ function action(a){
   if(a==='back')return result()
   if(a==='preview'){preview.classList.toggle('mini');$('feed').play().catch(()=>{})}
 }
+const feed=$('feed')
+function fitFeed(){
+  if(feed.videoWidth&&feed.videoHeight)preview.style.setProperty('--ratio',feed.videoWidth/feed.videoHeight)
+}
+feed.addEventListener('loadedmetadata',fitFeed)
+feed.addEventListener('resize',fitFeed)
+function cameraHud(motion,now){
+  const seen=motion.current(now)&&motion.frame?.body
+  preview.classList.toggle('tracking',!!seen)
+  const view=!seen?'align':!motion.frame.knees?'upper':motion.frame.feet?'full':'knees'
+  if(session.pendingView!==view){session.pendingView=view;session.viewSince=now}
+  if(!session.view||now-session.viewSince>320)session.view=view
+  txt('coverage',tr(session.view))
+  show('coverage',screen!=='setup')
+}
 function update(now,dt){
   const motion=cam.motion
   if(['setup','count','run'].includes(screen)&&!session.trial&&streamReady){
     cam.tick(now)
     preview.querySelector('i').style.width=(motion.level*100)+'%'
-    preview.classList.toggle('tracking',!!motion.rig&&motion.current(now))
+    cameraHud(motion,now)
     if(now-Math.max(streamReady,cam.lastSample)>5500)return cameraError(new Error('lost'))
     if(now-cam.latest>6400)return cameraError(new Error('model'))
-    session.rig=motion.current(now)?motion.rig:null
+    if(motion.current(now)&&motion.frame?.body)session.rig=motion.rig
+    else if(now-motion.lastBody>360)session.rig=null
   }
   if(screen==='setup'&&streamReady){
     if(now-streamReady>90000){if(restoring)pause();else home();return}
@@ -80622,6 +80743,7 @@ function update(now,dt){
     if(!session.trial&&now-idleStart>30000)return pause()
     const trackingGap=!session.trial&&(!motion.frame?.body||!motion.current(now))&&now-motion.lastRun<950
     if(session.update(dt,speed,session.trial?tapRate:motion.pace*60,trackingGap))reward()
+    if(session.gap&&session.rig)session.rig.hold=true
     itemHud(now,motion)
     paceHud()
     if(prefs.music&&context?.state==='running'){

@@ -282,10 +282,88 @@ test('high knee can collect a gem and Turbo doubles its value',()=>{
 test('misses and pauses have no penalty and never grant a stale reward',()=>{
   const r=new Run(60,true)
   r.active=3;r.speed=2;r.updateItem(1100)
-  r.updateItem(5500)
-  assert.equal(r.collect(5610),0)
+  r.updateItem(6300)
+  assert.equal(r.collect(6410),0)
   assert.equal(r.total,0)
-  r.active=7;r.updateItem(6000);assert(r.item)
-  r.cancelItem();assert.equal(r.collect(6080),0)
+  r.active=7;r.updateItem(6600);assert(r.item)
+  r.cancelItem();assert.equal(r.collect(6680),0)
   assert.equal(r.hits,0)
+})
+
+test('brief cadence dips save the meter without charging or doubling rewards',()=>{
+  const r=new Run(60,false)
+  r.updateCharge(3.8,true)
+  r.updateCharge(.6,false)
+  assert.equal(r.charge,3.8)
+  r.updateCharge(1.1,true)
+  assert.equal(r.turbo,false)
+  r.updateCharge(.1,true)
+  assert(r.turbo)
+  r.distance=6.99
+  r.update(.1,2.6,120)
+  assert.equal(r.turbo,false)
+  assert.equal(r.reward,1)
+  assert(Math.abs(r.speed-2.6)<1e-6)
+  r.updateCharge(.5,false)
+  assert(r.charge>4.99)
+  r.updateCharge(.01,false)
+  assert.equal(r.charge,0)
+  r.updateCharge(.1,true)
+  assert.equal(r.charge,.1)
+})
+
+test('one step is half an animation cycle even at Turbo speed',()=>{
+  const r=new Run(60,false)
+  for(let i=0;i<60;i++)r.update(.1,3.57,180)
+  assert(r.turbo)
+  assert(Math.abs(r.phase-18*Math.PI)<1e-6)
+})
+
+test('small rhythmic movements with an occasional skipped frame keep a steady stride',()=>{
+  const m=calibrated(),r=new Run(60,false)
+  for(let i=0;i<150;i++){
+    const t=1200+i*1000/15
+    if(i%21!==5)m.scan(cropped(t,{bounce:.006*Math.sin(i*Math.PI*.4)}))
+    r.update(1/15,m.velocity(t),m.pace*60)
+  }
+  assert(r.turbo)
+  assert(Math.abs(r.cadence-180)<10)
+  m.scan(cropped(11200,{missing:23}))
+  assert.equal(m.velocity(11200),0)
+})
+
+test('mirrored hand guides disappear when cropped and a jack clears pending hits',()=>{
+  const m=calibrated()
+  m.scan(cropped(1100,{hand:1}))
+  assert(m.rig.hands[0].x<0&&m.rig.hands[1].x>0)
+  assert(m.rig.reach[0]&&m.gestures[0])
+  m.scan(cropped(1190,{jack:1,missing:15}))
+  assert.equal(m.rig.hands[0],null)
+  assert(m.rig.spread)
+  assert.deepEqual(m.gestures,[null,null])
+})
+
+test('combos track consecutive items, retain the best and never multiply points',()=>{
+  const r=new Run(60,true)
+  r.speed=3
+  for(let i=0;i<3;i++){
+    r.active=r.nextItem
+    const t=3000+i*6000
+    r.updateItem(t)
+    if(i===2)r.updateItem(t+5200)
+    else{
+      assert.equal(r.collect(t+400),3+i)
+      assert.equal(r.combo,i+1)
+      r.updateItem(t+1600)
+    }
+  }
+  assert.equal(r.combo,0)
+  assert.equal(r.total,7)
+  assert.equal(r.bestCombo,2)
+  r.active=r.nextItem
+  r.updateItem(23000);r.collect(23200)
+  assert.equal(r.combo,1)
+  r.cancelItem()
+  assert.equal(r.combo,0)
+  assert.equal(r.bestCombo,2)
 })

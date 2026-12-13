@@ -94,6 +94,7 @@ function detach(){
   show('monitor',false)
   if(preview.parentNode!==$('app'))$('app').insertBefore(preview,$('modal'))
   preview.className=''
+  show('coverage',false)
 }
 function hideDialog(){
   overlay='';show('modal',false);panel.replaceChildren()
@@ -187,7 +188,7 @@ function requestWake(){
 function release(){
   stopMusic()
   show('wind',false);show('pace',false)
-  session?.resetPace();session?.cancelItem();show('pickup',false)
+  session?.resetPace();session?.cancelItem();show('pickup',false);show('handHints',false)
   if(watch){watch.release().catch(()=>{});watch=null}
 }
 function pause(){
@@ -200,8 +201,9 @@ function pause(){
 }
 function summary(){
   const jacks=session.trial?'':'<div><small>'+tr('jack')+'</small><strong>'+session.jacks+'</strong></div>'
+  const combo=session.bestCombo>1?'<div class="bonusLine combo">'+tr('bestCombo')+' ×'+session.bestCombo+'</div>':''
   const items=session.hits?'<div class="bonusLine">'+tr('items')+' '+session.hits+' · '+tr('itemBonus')+' +'+session.itemStars+icon('star')+'</div>':''
-  return '<div class="stats"><div><small>'+tr(session.trial?'playTime':'runTime')+'</small><strong>'+clock(session.active)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'+items
+  return '<div class="stats"><div><small>'+tr(session.trial?'playTime':'runTime')+'</small><strong>'+clock(session.active)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'+items+combo
 }
 function finish(){
   release();cam.stop();detach()
@@ -238,8 +240,8 @@ function paceHud(){
     box.dataset.zone=zone
     txt('zone',tr(zone))
     $('wind').dataset.zone=zone
-    show('wind',!reduced&&(turbo||zone==='sprint'))
-    if(turbo)sound([587,740,880,1175],.075)
+    show('wind',!reduced&&turbo)
+    if(turbo&&!session.announced)sound([587,740,880,1175],.075)
   }
   txt('unit',tr(trial?'taps':'spm'))
   txt('cadence',(trial||!cadence?'':'≈')+Math.round(cadence))
@@ -248,10 +250,12 @@ function paceHud(){
     box.dataset.power=level
     $('needle').style.width=level+'%'
   }
+  session.announced=turbo||!!(session.announced&&charge>=5-1e-6)
+  $('charge').classList.toggle('held',session.dip>0)
   show('charge',charge>0)
   if(charge){
     qs('#charge i').style.width=(charge*20)+'%'
-    txt('chargeText',turbo?tr('double'):tr('boost')+' '+Math.ceil(5-charge))
+    txt('chargeText',turbo?tr('double'):tr('boost')+' '+(session.dip?'Ⅱ':Math.ceil(5-charge)))
   }
 }
 function hud(){
@@ -265,10 +269,34 @@ for(let i=0;i<10;i++){
   shard.style.setProperty('--ray',i*36+'deg')
   pickup.append(shard)
 }
+// Mirror the two wrists relative to the torso. These guides show which
+// side to reach toward. A fresh pose, not a pixel-perfect collision, scores.
+const hints=Array.from($('handHints').children)
+function handHints(item,motion,now){
+  const rig=motion.rig
+  const visible=!!(item&&!item.hit&&!session.trial&&motion.frame?.body&&motion.current(now)&&!rig.spread)
+  show('handHints',visible)
+  if(!visible)return
+  let close=false
+  for(let i=0;i<2;i++){
+    const hand=rig.hands[i],hint=hints[i]
+    hint.hidden=!hand
+    if(!hand)continue
+    const distance=(i?1:-1)*hand.x
+    const reach=Math.max(0,Math.min(1,(distance-.42)/.62))
+    const high=Math.max(0,Math.min(1,1+hand.y))
+    const x=.5+(i?1:-1)*(.137+reach*(Math.abs(item.x-.5)-.137))
+    const y=.64+(item.y-.64)*high
+    hint.style.left=x*100+'%';hint.style.top=y*100+'%'
+    hint.classList.toggle('match',i===item.side)
+    if(i===item.side&&high>.34&&(distance>.63||hand.y>-.27))close=true
+  }
+  pickup.classList.toggle('near',close)
+}
 function itemHud(now,motion){
   const award=session.updateItem(now,motion)
   const item=session.item
-  if(!item){show('pickup',false);return}
+  if(!item){show('pickup',false);show('handHints',false);return}
   if(award)itemSound(item.kind)
   const w=$('app').clientWidth,h=$('app').clientHeight
   const narrow=w/h<.82
@@ -283,6 +311,7 @@ function itemHud(now,motion){
     item.y=(narrow ? .418 : .48)-(1-approach)*.092+(reduced?0:Math.sin(now*.004)*.013)
     item.scale=size/h*(.57+.43*approach)
   }
+  handHints(item,motion,now)
   const pixels=item.scale*h
   pickup.style.width=pixels+'px';pickup.style.height=pixels+'px'
   pickup.style.left=(100*item.x)+'%';pickup.style.top=(100*item.y)+'%'
@@ -292,6 +321,7 @@ function itemHud(now,motion){
   pickup.disabled=!session.trial||!!item.hit
   txt('pickupLabel',session.trial?tr('tapItem'):tr(item.useKnee?'liftLeg':item.kind)[item.side])
   txt('pickupScore','+'+item.award+' ★')
+  txt('streak',session.combo>1?tr('combo')+' ×'+session.combo:'')
   show('pickup')
 }
 function itemSound(kind){
@@ -381,15 +411,31 @@ function action(a){
   if(a==='back')return result()
   if(a==='preview'){preview.classList.toggle('mini');$('feed').play().catch(()=>{})}
 }
+const feed=$('feed')
+function fitFeed(){
+  if(feed.videoWidth&&feed.videoHeight)preview.style.setProperty('--ratio',feed.videoWidth/feed.videoHeight)
+}
+feed.addEventListener('loadedmetadata',fitFeed)
+feed.addEventListener('resize',fitFeed)
+function cameraHud(motion,now){
+  const seen=motion.current(now)&&motion.frame?.body
+  preview.classList.toggle('tracking',!!seen)
+  const view=!seen?'align':!motion.frame.knees?'upper':motion.frame.feet?'full':'knees'
+  if(session.pendingView!==view){session.pendingView=view;session.viewSince=now}
+  if(!session.view||now-session.viewSince>320)session.view=view
+  txt('coverage',tr(session.view))
+  show('coverage',screen!=='setup')
+}
 function update(now,dt){
   const motion=cam.motion
   if(['setup','count','run'].includes(screen)&&!session.trial&&streamReady){
     cam.tick(now)
     preview.querySelector('i').style.width=(motion.level*100)+'%'
-    preview.classList.toggle('tracking',!!motion.rig&&motion.current(now))
+    cameraHud(motion,now)
     if(now-Math.max(streamReady,cam.lastSample)>5500)return cameraError(new Error('lost'))
     if(now-cam.latest>6400)return cameraError(new Error('model'))
-    session.rig=motion.current(now)?motion.rig:null
+    if(motion.current(now)&&motion.frame?.body)session.rig=motion.rig
+    else if(now-motion.lastBody>360)session.rig=null
   }
   if(screen==='setup'&&streamReady){
     if(now-streamReady>90000){if(restoring)pause();else home();return}
@@ -411,6 +457,7 @@ function update(now,dt){
     if(!session.trial&&now-idleStart>30000)return pause()
     const trackingGap=!session.trial&&(!motion.frame?.body||!motion.current(now))&&now-motion.lastRun<950
     if(session.update(dt,speed,session.trial?tapRate:motion.pace*60,trackingGap))reward()
+    if(session.gap&&session.rig)session.rig.hold=true
     itemHud(now,motion)
     paceHud()
     if(prefs.music&&context?.state==='running'){

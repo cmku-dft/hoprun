@@ -91,6 +91,7 @@
   <div class="corner rtop"><button class="bubble" data-act="pause" aria-label="พักเกม"><svg><use href="#pause"/></svg></button></div>
   <div class="race"><div id="time">00:00</div><div class="track"><i id="progress"></i></div><small id="target"></small></div>
   <div id="prompt" hidden></div>
+  <div id="handHints" aria-hidden="true" hidden><i></i><i></i></div>
   <button id="pickup" data-act="collect" hidden>
     <svg class="halo" viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="47" fill="none" stroke="#162d58" stroke-width="7"/>
@@ -98,7 +99,7 @@
       <path d="M13 3L16 12L24 15L16 18L13 27L10 18L2 15L10 12Z M86 68L89 77L97 80L89 83L86 92L83 83L75 80L83 77Z" fill="white"/>
     </svg>
     <span id="pickupLabel"></span>
-    <span id="pickupScore"></span>
+    <span id="pickupScore"></span><span id="streak"></span>
   </button>
   <div id="moves" hidden>
     <div id="totalJacks"><span></span><b>0</b></div>
@@ -108,7 +109,7 @@
   <div id="count" hidden></div>
   <div id="plus" hidden>+1<span>★</span></div>
 </section>
-<div id="monitor" hidden><video muted autoplay playsinline id="feed"></video><canvas id="skeleton" aria-hidden="true"></canvas><div id="guide"></div><div id="meter"><i></i></div><button class="bubble" data-act="preview" aria-label="ซ่อนหรือแสดงภาพกล้อง"><svg><use href="#camera"/></svg></button></div>
+<div id="monitor" hidden><span id="coverage" hidden></span><div id="lens"><video muted autoplay playsinline id="feed"></video><canvas id="skeleton" aria-hidden="true"></canvas><div id="guide"></div><div id="meter"><i></i></div><button class="bubble" data-act="preview" aria-label="ซ่อนหรือแสดงภาพกล้อง"><svg><use href="#camera"/></svg></button></div></div>
 <div id="modal" hidden><article aria-modal="true" role="dialog" aria-labelledby="title" id="panel" tabindex="-1"></article></div>
 <div id="loading">HOP RUN</div>
 </main>
