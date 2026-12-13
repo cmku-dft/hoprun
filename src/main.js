@@ -42,10 +42,12 @@ if(![0,1,2].includes(prefs.place))prefs.place=0
 if(![0,1,2].includes(prefs.animal))prefs.animal=0
 let stats=readLocal('history',{stars:0,seconds:0,tours:0})
 if(!Number.isFinite(stats.stars)||!Number.isFinite(stats.seconds)||!Number.isFinite(stats.tours))stats={stars:0,seconds:0,tours:0}
+// Previously the displayed round clock and detected running time were identical.
+if(!Number.isFinite(stats.playSeconds))stats.playSeconds=stats.seconds
 const panel=$('panel'),preview=$('monitor'),cam=new CameraInput($('feed'))
 let world,session=null,screen='home',overlay='',context,restoring=false
 let last=0,lastTap=-1e4,lastDraw=-1e3,startAt=0,drawTime=0,lastCount=0,watch
-let idleStart=0,streamReady=0,glLost=false,showJackUntil=0
+let streamReady=0,glLost=false,showJackUntil=0
 let music,tapRate=110
 function musicLabel(){
   const label=tr(prefs.music?'musicOff':'musicOn')
@@ -122,7 +124,7 @@ function options(which){
   }else if(which==='map'){
     dialog(which,tr('chooseMap'),tr('place').map((name,i)=>button('place'+i,'<img alt="" src="'+thumbs[i]+'">'+name+(i===prefs.place?icon('star'):''),'option mapRow'+(i===prefs.place?' active':''))).join(''))
   }else if(which==='history'){
-    dialog(which,tr('records'),'<div class="stats"><div><small>'+tr('stars')+'</small><strong>'+icon('star')+stats.stars+'</strong></div><div><small>'+tr('tours')+'</small><strong>'+stats.tours+'</strong></div></div><p>'+tr('duration')+' '+Math.floor(stats.seconds/60)+' '+tr('min')+' '+Math.floor(stats.seconds%60)+' '+tr('sec')+'</p><p class="sub">'+tr('local')+'</p>'+button('close',tr('return')))
+    dialog(which,tr('records'),'<div class="stats"><div><small>'+tr('stars')+'</small><strong>'+icon('star')+stats.stars+'</strong></div><div><small>'+tr('tours')+'</small><strong>'+stats.tours+'</strong></div></div><p>'+tr('duration')+' '+Math.floor(stats.playSeconds/60)+' '+tr('min')+' '+Math.floor(stats.playSeconds%60)+' '+tr('sec')+'</p><p class="sub">'+tr('local')+'</p>'+button('close',tr('return')))
   }else{
     dialog('help',tr('help'),tr('steps').map((t,i)=>'<div class="step"><em>'+(i+1)+'</em>'+t+'</div>').join('')+'<p class="sub">'+tr('privacy')+'</p>'+button('close',tr('gotIt')))
   }
@@ -200,17 +202,18 @@ function pause(){
   dialog('paused',tr('break'),summary()+button('music',icon('note')+tr(prefs.music?'musicOff':'musicOn'),'link musicLink')+button('resume',icon('play')+tr('resume'))+button('end',tr('end'),'link'),false)
 }
 function summary(){
+  const detected=session.trial?'':'<div class="bonusLine">'+tr('runTime')+' '+clock(session.active)+'</div>'
   const jacks=session.trial?'':'<div><small>'+tr('jack')+'</small><strong>'+session.jacks+'</strong></div>'
   const combo=session.bestCombo>1?'<div class="bonusLine combo">'+tr('bestCombo')+' ×'+session.bestCombo+'</div>':''
   const items=session.hits?'<div class="bonusLine">'+tr('items')+' '+session.hits+' · '+tr('itemBonus')+' +'+session.itemStars+icon('star')+'</div>':''
-  return '<div class="stats"><div><small>'+tr(session.trial?'playTime':'runTime')+'</small><strong>'+clock(session.active)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'+items+combo
+  return '<div class="stats"><div><small>'+tr('playTime')+'</small><strong>'+clock(session.elapsed)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'+detected+items+combo
 }
 function finish(){
   release();cam.stop();detach()
   if(!session||screen==='result')return
   session.speed=0;session.rig=null;screen='result';show('home',false);show('game',false)
   if(!session.trial){
-    stats.stars+=session.total;stats.seconds+=session.active
+    stats.stars+=session.total;stats.seconds+=session.active;stats.playSeconds+=session.elapsed
     if(session.completed)stats.tours++
     saveLocal('history',stats)
   }
@@ -259,9 +262,9 @@ function paceHud(){
   }
 }
 function hud(){
-  txt('time',clock(session.active))
+  txt('time',clock(session.elapsed))
   txt('points',session.total)
-  $('progress').style.width=(session.active/session.goal*100)+'%'
+  $('progress').style.width=(session.elapsed/session.goal*100)+'%'
 }
 const pickup=$('pickup'),ring=qs('.countRing')
 for(let i=0;i<10;i++){
@@ -448,15 +451,13 @@ function update(now,dt){
     let n=Math.max(0,Math.ceil((startAt-now)/1000))
     if(n!==lastCount){txt('count',n);sound([n===0?1000:610],.129);lastCount=n}
     if(!n){
-      show('count',false);screen='run';idleStart=now;show('tap',session.trial)
+      show('count',false);screen='run';show('tap',session.trial)
       show('moves',!session.trial);show('pace');paceHud()
       session.jackMark=motion.jacks
       motion.beginRun()
     }
   }else if(screen==='run'){
     const speed=session.trial?(now-lastTap<Math.min(880,Math.max(510,84000/tapRate))?1:0):motion.velocity(now)
-    if(speed||motion.lastAction>idleStart)idleStart=now
-    if(!session.trial&&now-idleStart>30000)return pause()
     const trackingGap=!session.trial&&(!motion.frame?.body||!motion.current(now))&&now-motion.lastRun<950
     if(session.update(dt,speed,session.trial?tapRate:motion.pace*60,trackingGap))reward()
     itemHud(now,motion)
@@ -483,14 +484,13 @@ function update(now,dt){
 }
 function frame(now){
   if(!document.hidden&&!glLost){
-    const dt=Math.min(.25,Math.max(0,(now-last)*.001))
+    const dt=Math.max(0,(now-last)*.001)
     if(screen==='run'&&session.speed&&dt>.05&&dt<.22&&world.maxPixels>580000){
       world.slowFrames=(world.slowFrames||0)+1
       if(world.slowFrames>=36){
         world.maxPixels=560000;world.frameLimit=24;resize()
       }
     }else if(world.slowFrames)world.slowFrames=Math.max(0,world.slowFrames-.5)
-    if(screen==='run'&&now-last>1500)pause()
     update(now,dt)
     let menu=screen==='home'||screen==='setup'||(screen==='error'&&!restoring)
     const fps=overlay||reduced&&menu?3:menu?24:screen==='run'&&session.speed?world.frameLimit:24

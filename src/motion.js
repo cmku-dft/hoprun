@@ -98,7 +98,7 @@ export class Motion {
   reset(){
     this.lastFrame=-1e5;this.lastBody=-1e5;this.frame=null;this.deadband=.03
     this.base=null;this.still=[];this.ready=false;this.level=0;this.rig=null
-    this.jacks=0;this.lastAction=-1e5;this.action='find';this.pace=0
+    this.jacks=0;this.action='find';this.pace=0
     this.clearSteps()
   }
   clearStride(){
@@ -194,8 +194,6 @@ export class Motion {
     const raised=f.up.some(Boolean)
     const reach=f.rig.limb.every(l=>l.arm&&Math.abs(l.arm[0])>.32&&Math.abs(l.arm[1])<.32)
     this.action=jack?'jack':this.openAt?'lower':f.open?'star':active?'running':both?'hands':raised?'hand':kneeLift?'knee':inFlight?'jump':reach?'stretch':Math.abs(f.rig.lean)>.18?'lean':(this.steps.length||this.turns.length)?'swing':'ready'
-    if((!['ready','swing'].includes(this.action)&&this.action!==this.lastLabel)||active)this.lastAction=time
-    this.lastLabel=this.action
     this.level=active?Math.min(1,this.pace/3.7):Math.min(1,Math.max(Math.abs(f.knee),Math.abs(f.arm??0),Math.abs(rise)*3))
   }
   jumpingJack(f,time,unit){
@@ -226,7 +224,7 @@ export class Motion {
     }
     const wide=frames.some(x=>x.wide)
     if(range('hip')<(wide ? .019 : .044)||range('height')<(wide ? .026 : .061))return false
-    this.jacks++;this.lastJack=time;this.lastAction=time
+    this.jacks++;this.lastJack=time
     return true
   }
   bouncing(f,time,unit){

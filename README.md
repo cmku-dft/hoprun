@@ -8,7 +8,7 @@
 
 1. Open the link in Safari or Chrome and tap **EN**. Pick a character, map and time, then tap **Start run** and allow front camera access. The first camera session loads about 21 MB of pose tracking files.
 2. Place the device on a stable surface and play one at a time in a clear space with an adult nearby. Face the camera. Fit your head and hips in the preview. Stand comfortably for about half a second. Your feet can be outside the frame. Wait for the countdown. The preview shows Upper body, Knees or Full body. All three work for running.
-3. Jog in place or bounce gently in rhythm. The game tracks your shoulders and hips moving up and down together. When knees are in view, alternating small steps also work. Running advances the timer and collects stars. Tap **Mirror** to watch the character copy your movements, even while standing still.
+3. Jog in place or bounce gently in rhythm. The game tracks your shoulders and hips moving up and down together. When knees are in view, alternating small steps also work. The round timer runs continuously after the countdown, including during jumps and tracking gaps. Pause or leave the page to stop the clock. Detected running still drives distance and star collection. Tap **Mirror** to watch the character copy your movements, even while standing still.
 4. Start with arms down, jump with feet apart and both arms raised, then lower your arms to complete a jumping jack. Keep elbows and hips visible. When wrists or legs leave the frame, the game estimates jacks from the elbow cycle and torso bounce. The count is separate from run time.
 5. Pause to end early. Video and pose data stay in the browser. The game does not record video, request microphone access or identify people. Lighting, occlusion and device speed can affect results. **Try without a camera** lets you tap to run.
 
@@ -18,7 +18,7 @@ Match the side of the screen shown in the mirrored preview. Extend a hand, punch
 
 ### Pace and music
 
-The gauge shows estimated steps per minute (SPM) from bounce or step rhythm. Practice mode shows taps per minute instead. Jog below 120, Run from 120, and Sprint from 165. Small fluctuations are smoothed. Accumulate 5 seconds of Sprint to enter Turbo. A dip of up to 0.6 seconds freezes your charge without adding time to it. Stopping, pausing or slowing down longer resets it. The avatar runs 35% faster and earns double stars, including gate bonuses, until you slow down, stop or pause. The timer still measures active seconds. Use the music note at home or in the pause menu to toggle the soundtrack independently of sound effects.
+The gauge shows estimated steps per minute (SPM) from bounce or step rhythm. Practice mode shows taps per minute instead. Jog below 120, Run from 120, and Sprint from 165. Small fluctuations are smoothed. Accumulate 5 seconds of Sprint to enter Turbo. A dip of up to 0.6 seconds freezes your charge without adding time to it. Stopping, pausing or slowing down longer resets it. The avatar runs 35% faster and earns double stars, including gate bonuses, until you slow down, stop or pause. The summary shows play time and detected running time separately. Only detected running time counts toward the energy estimate. Use the music note at home or in the pause menu to toggle the soundtrack independently of sound effects.
 
 ## วิธีเล่น
 
@@ -27,7 +27,7 @@ The gauge shows estimated steps per minute (SPM) from bounce or step rhythm. Pra
 3. หันหน้าเข้าหากล้อง ให้เห็นศีรษะถึงสะโพก ขาอยู่นอกภาพได้ ยืนสบาย ๆ นิ่งประมาณครึ่งวินาที จนเกมเริ่มนับถอยหลัง ป้ายเหนือภาพกล้องแนวตั้งจะแสดงช่วงบน เห็นเข่า หรือเต็มตัว วิ่งได้ทั้งสามแบบ
 4. วิ่งอยู่กับที่หรือเด้งตัวเบา ๆ เป็นจังหวะ เกมจับการขึ้นลงของไหล่กับสะโพกเป็นหลัก ถ้าเห็นเข่าด้วย จะใช้การก้าวสลับเป็นตัวช่วย ตัวละครจะก้าวขาและแกว่งแขนตามจังหวะวิ่ง พร้อมขยับตามเมื่อยื่นมือหรือยกเข่าสูง
 5. แตะ **ดูกระจก** เพื่อให้ตัวละครหันมาหา กระโดดตบโดยเริ่มจากแขนลง กระโดดกางขาและชูสองแขน แล้วลดแขนกลับข้างตัวให้นับครบหนึ่งครั้ง หากมือหรือขาหลุดกรอบ เกมจะใช้การยกศอกสองข้างร่วมกับการเด้งตัวเพื่อประมาณจำนวนครั้งแยกจากเวลาวิ่ง
-6. แตะรูปกล้องเล็กเพื่อซ่อนภาพตัวอย่าง โดยระบบยังตรวจการเคลื่อนไหวอยู่ เมื่อกดพัก สลับออกจากเว็บ หรือจบรอบ เกมจะปิดกล้อง เมื่อหยุดขยับนาน 30 วินาที เกมจะพักให้อัตโนมัติ
+6. แตะรูปกล้องเล็กเพื่อซ่อนภาพตัวอย่าง โดยระบบยังตรวจการเคลื่อนไหวอยู่ เมื่อกดพัก สลับออกจากเว็บ หรือจบรอบ เกมจะปิดกล้อง เวลาเดินต่อเนื่องหลังนับถอยหลัง แม้หยุดวิ่ง กระโดดตบ หรือกล้องจับท่าหลุด กดพักหรือสลับออกจากเว็บเพื่อหยุดเวลา
 7. โหมดทดลองไม่เปิดกล้อง ใช้นิ้วแตะหน้าจอซ้ำ ๆ หรือกด Space เป็นจังหวะ ไม่มีการบันทึกดาวหรือคำนวณพลังงานในโหมดนี้
 
 บน iPad ใช้ [แชร์ → เพิ่มไปยังหน้าจอโฮม](https://support.apple.com/th-th/guide/ipad/ipadc602b75b/27/ipados/27) เพื่อเข้าเกมครั้งต่อไปจากไอคอน
@@ -41,7 +41,7 @@ The gauge shows estimated steps per minute (SPM) from bounce or step rhythm. Pra
 มาตรวัดใต้ดาวแสดงจำนวนก้าวต่อนาทีโดยประมาณจากจังหวะเด้งตัวหรือก้าวขา โหมดทดลองแสดงจำนวนครั้งที่แตะต่อนาที เกมจะเฉลี่ยจังหวะเพื่อลดการสลับระดับถี่ ๆ
 
 - วิ่งเบา (Jog) ต่ำกว่า 120 ก้าวต่อนาที วิ่ง (Run) เริ่มที่ 120 และสปรินต์ (Sprint) เริ่มที่ 165
-- สปรินต์ให้ครบ 5 วินาทีเพื่อเข้าเทอร์โบ (Turbo) ชะลอไม่เกิน 0.6 วินาทีจะค้างแถบไว้โดยไม่เพิ่มเวลา ชะลอนานกว่านั้น หยุด หรือกดพักจะเริ่มสะสมใหม่ ตัวละครจะเร็วขึ้น 35% ได้ดาวสองเท่ารวมโบนัสซุ้มจนกว่าจะชะลอ หยุด หรือพักเกม เวลาวิ่งยังนับตามเวลาที่ขยับจริง
+- สปรินต์ให้ครบ 5 วินาทีเพื่อเข้าเทอร์โบ (Turbo) ชะลอไม่เกิน 0.6 วินาทีจะค้างแถบไว้โดยไม่เพิ่มเวลา ชะลอนานกว่านั้น หยุด หรือกดพักจะเริ่มสะสมใหม่ ตัวละครจะเร็วขึ้น 35% ได้ดาวสองเท่ารวมโบนัสซุ้มจนกว่าจะชะลอ หยุด หรือพักเกม หน้าสรุปแยกเวลาเล่นออกจากเวลาที่จับการวิ่งได้ การประเมินพลังงานใช้เฉพาะเวลาที่จับการวิ่งได้
 - แต่ละแผนที่มีเพลงประจำฉาก ปุ่มรูปโน้ตบนหน้าแรกและในเมนูพักเกมใช้เปิดปิดเพลงแยกจากเสียงเอฟเฟกต์
 
 ## ความเป็นส่วนตัวและข้อจำกัด

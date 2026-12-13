@@ -2,15 +2,16 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Motion} from './src/motion.js'
 import {Run,kcal} from './src/run.js'
-test('only count active time, cap at goal, award gate bonus',()=>{
+test('the round ends on elapsed time while only movement earns stars',()=>{
   const run=new Run(60,false)
   for(let i=0;i<120;i++){run.update(.25,3);run.update(.25,0)}
   assert.equal(run.active,30)
   assert.equal(run.total,16)
   for(let i=0;i<125;i++)run.update(.25,3)
-  assert.equal(run.active,60)
+  assert.equal(run.elapsed,60)
+  assert.equal(run.active,30)
   assert.equal(run.completed,true)
-  assert.equal(run.total,33)
+  assert.equal(run.total,16)
 })
 test('energy uses the selected age band and rejects incomplete input',()=>{
   assert.equal(kcal(180,0,'m',25),'10.7')
@@ -216,13 +217,14 @@ test('only stars at or after the exact boost boundary are doubled',()=>{
   }
 })
 
-test('short camera gaps freeze charge without awarding distance, time or points',()=>{
+test('short camera gaps advance the clock while freezing charge, distance and points',()=>{
   const r=new Run(60,false)
   for(let i=0;i<49;i++)r.update(.1,3.57,180)
   const snapshot=()=>[r.charge,r.active,r.distance,r.total]
   const previous=snapshot()
   for(let i=0;i<3;i++)r.update(.1,0,0,true)
   assert.deepEqual(snapshot(),previous)
+  assert(Math.abs(r.elapsed-5.2)<1e-6)
   assert.equal(r.speed,0)
   r.update(.1,3.57,180)
   assert(r.turbo)
@@ -366,4 +368,36 @@ test('combos track consecutive items, retain the best and never multiply points'
   r.cancelItem()
   assert.equal(r.combo,0)
   assert.equal(r.bestCombo,2)
+})
+
+test('a full idle minute finishes in camera and practice modes without free movement',()=>{
+  for(const trial of [false,true]){
+    const r=new Run(60,trial)
+    for(let i=0;i<3600;i++)r.update(1/60,0,0,!trial)
+    assert.equal(r.completed,true)
+    assert.deepEqual([r.elapsed,r.active,r.distance,r.total,r.charge],[60,0,0,0,0])
+  }
+})
+
+test('a slow frame advances the round clock fully but limits movement credit',()=>{
+  const r=new Run(5,false)
+  r.update(2,3)
+  assert.equal(r.elapsed,2)
+  assert.equal(r.active,.25)
+  r.resetPace()
+  r.update(2.9,0)
+  r.update(.2,3)
+  assert(r.completed)
+  assert.equal(r.elapsed,5)
+  assert(Math.abs(r.active-.35)<1e-6)
+  assert(Math.abs(r.distance-1.05)<1e-6)
+})
+
+test('the last fraction of a round can finish during a brief tracking gap',()=>{
+  const r=new Run(1,false)
+  for(let i=0;i<9;i++)r.update(.1,3,175)
+  r.update(.2,0,0,true)
+  assert(r.completed)
+  assert.equal(r.elapsed,1)
+  assert(Math.abs(r.active-.9)<1e-6)
 })

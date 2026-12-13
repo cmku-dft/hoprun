@@ -438,7 +438,7 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
   <div class="tray">
     <div class="bar">
       <button class="tile map" data-act="map"><img id="thumb" alt=""><span><small>แผนที่</small><b id="mapName"></b></span><svg><use href="#arrow"/></svg></button>
-      <button class="tile goal" data-act="goal"><svg class="chrono"><use href="#timer"/></svg><span><small>เวลาวิ่ง</small><b id="goalText"></b></span><svg><use href="#arrow"/></svg></button>
+      <button class="tile goal" data-act="goal"><svg class="chrono"><use href="#timer"/></svg><span><small>เวลาเล่น</small><b id="goalText"></b></span><svg><use href="#arrow"/></svg></button>
       <button class="start" data-act="start"><svg><use href="#camera"/></svg>เริ่มวิ่ง</button>
     </div>
     <button class="demo" data-act="demo"><svg><use href="#gamepad"/></svg>ลองเล่นโดยไม่ใช้กล้อง</button>
@@ -79719,7 +79719,7 @@ class Motion {
   reset(){
     this.lastFrame=-1e5;this.lastBody=-1e5;this.frame=null;this.deadband=.03
     this.base=null;this.still=[];this.ready=false;this.level=0;this.rig=null
-    this.jacks=0;this.lastAction=-1e5;this.action='find';this.pace=0
+    this.jacks=0;this.action='find';this.pace=0
     this.clearSteps()
   }
   clearStride(){
@@ -79815,8 +79815,6 @@ class Motion {
     const raised=f.up.some(Boolean)
     const reach=f.rig.limb.every(l=>l.arm&&Math.abs(l.arm[0])>.32&&Math.abs(l.arm[1])<.32)
     this.action=jack?'jack':this.openAt?'lower':f.open?'star':active?'running':both?'hands':raised?'hand':kneeLift?'knee':inFlight?'jump':reach?'stretch':Math.abs(f.rig.lean)>.18?'lean':(this.steps.length||this.turns.length)?'swing':'ready'
-    if((!['ready','swing'].includes(this.action)&&this.action!==this.lastLabel)||active)this.lastAction=time
-    this.lastLabel=this.action
     this.level=active?Math.min(1,this.pace/3.7):Math.min(1,Math.max(Math.abs(f.knee),Math.abs(f.arm??0),Math.abs(rise)*3))
   }
   jumpingJack(f,time,unit){
@@ -79847,7 +79845,7 @@ class Motion {
     }
     const wide=frames.some(x=>x.wide)
     if(range('hip')<(wide ? .019 : .044)||range('height')<(wide ? .026 : .061))return false
-    this.jacks++;this.lastJack=time;this.lastAction=time
+    this.jacks++;this.lastJack=time
     return true
   }
   bouncing(f,time,unit){
@@ -80007,7 +80005,7 @@ class CameraInput{
 class Run {
   constructor(goal,trial){
     this.goal=goal;this.trial=trial
-    this.active=0;this.distance=0;this.stars=0;this.phase=0;this.speed=0;this.spark=0
+    this.elapsed=0;this.active=0;this.completed=false;this.distance=0;this.stars=0;this.phase=0;this.speed=0;this.spark=0
     this.reward=0;this.extra=0
     this.item=null;this.nextItem=2.5;this.itemIndex=0;this.hits=0;this.itemStars=0;this.combo=0;this.bestCombo=0
     this.resetPace()
@@ -80028,6 +80026,14 @@ class Run {
     this.turbo=sprint&&this.charge>=5-1e-6
   }
   update(dt,speed,spm,trackingGap=false){
+    if(this.completed)return false
+    // Round time follows the full foreground frame interval, including
+    // idle poses and camera gaps. Only movement uses a capped time step.
+    const remaining=this.goal-this.elapsed
+    this.elapsed+=Math.min(dt,remaining)
+    this.completed=this.elapsed>=this.goal-1e-6
+    if(this.completed)this.elapsed=this.goal
+    const step=Math.min(dt,remaining,.25)
     this.spark=Math.max(0,this.spark-2.22*dt)
     // A dropped camera sample freezes the streak but never adds distance,
     // active time or charge. A true stop, pause or longer loss clears it.
@@ -80036,8 +80042,7 @@ class Run {
       return false
     }
     this.gap=0
-    if(!speed||this.completed){this.resetPace();return false}
-    const step=Math.min(this.goal-this.active,dt)
+    if(!speed){this.resetPace();return false}
     const target=spm??(speed-.66)*60/.97
     // Smooth frame-to-frame cadence fluctuations. The lower exit threshold
     // avoids flickering levels as a steady runner crosses a boundary.
@@ -80056,8 +80061,6 @@ class Run {
     const normal=this.turbo?Math.min(step,Math.max(0,5-before)):step
     const boundary=this.distance+normal*base
     this.distance=boundary+(step-normal)*this.speed
-    this.completed=this.active>=this.goal-1e-6
-    if(this.completed)this.active=this.goal
     const n=Math.floor(this.distance/7)
     this.reward=0
     while(this.stars<n){
@@ -80226,12 +80229,12 @@ const copyBook={
     spm:'ก้าว/นาที',taps:'แตะ/นาที',boost:'เทอร์โบ',double:'ดาว ×2',
     title:'Hop Run • วิ่งผจญภัย',place:['สวนริมบึง','เมืองลูกกวาด','หุบเขาหิมะ'],friends:['ฟ็อกซี่','โมจิ','เปาเปา'],
     route:'เส้นทางวิ่งสามมิติ',stars:'ดาวสะสม',history:'ดาวสะสมและผลงาน',soundOn:'เปิดเสียงเอฟเฟกต์',soundOff:'ปิดเสียงเอฟเฟกต์',
-    help:'วิธีเล่น',prev:'ตัวละครก่อนหน้า',next:'ตัวละครถัดไป',map:'แผนที่',goal:'เวลาวิ่ง',min:'นาที',sec:'วินาที',
+    help:'วิธีเล่น',prev:'ตัวละครก่อนหน้า',next:'ตัวละครถัดไป',map:'แผนที่',goal:'เวลาเล่น',min:'นาที',sec:'วินาที',
     start:'เริ่มวิ่ง',demo:'ลองเล่นโดยไม่ใช้กล้อง',pause:'พักเกม',tap:'แตะรัว ๆ เพื่อวิ่ง',more:'แตะต่อไป!',
-    preview:'ซ่อนหรือแสดงภาพกล้อง',close:'ปิด',lang:'English',chooseMap:'เลือกแผนที่',chooseTime:'เลือกเวลาวิ่ง',
-    timerHint:'เวลาจะเดินเมื่อวิ่งหรือเด้งตัวเป็นจังหวะ',records:'ผลงานบนเครื่องนี้',tours:'รอบที่วิ่งจบ',
-    duration:'เวลาวิ่งรวม',local:'รวมทุกคนที่ใช้เบราว์เซอร์นี้ เฉพาะโหมดกล้อง',return:'กลับไปเล่น',gotIt:'เข้าใจแล้ว',
-    steps:['เลือกตัวละคร แผนที่ และเวลา แล้วกดเริ่มวิ่ง','ตั้งเครื่องให้นิ่ง หันเข้ากล้อง ให้เห็นตั้งแต่หัวถึงสะโพก แล้วยืนนิ่งสักครู่','วิ่งอยู่กับที่หรือเด้งตัวขึ้นลงเบา ๆ เป็นจังหวะ เก็บดาวอัตโนมัติ ผ่านซุ้มได้โบนัสอีก 4 ดวง','ดูความถี่ก้าวโดยประมาณที่มุมซ้าย สปรินต์ให้ครบ 5 วินาทีเพื่อเข้าเทอร์โบ ได้ดาวสองเท่า ถ้าชะลอไม่เกิน 0.6 วินาที แถบจะค้างไว้','กระโดดตบ เริ่มจากแขนลง กระโดดกางขาพร้อมยกสองแขน แล้วลดแขนกลับข้างตัว ให้กล้องเห็นศอกทั้งสองข้าง เกมนับแยกจากเวลาวิ่ง','ชกหินกลางอากาศ แตะเพชร หรือรับของจากนก ยื่นมือหรือยกเข่าสูงด้านเดียวกับไอเทมก่อนวงแหวนหมด เก็บติดกันได้คอมโบ พลาดแล้วไม่เสียดาว','กดดูกระจกเพื่อดูท่าจากด้านหน้า โหมดทดลองให้แตะไอเทมบนจอ'],
+    preview:'ซ่อนหรือแสดงภาพกล้อง',close:'ปิด',lang:'English',chooseMap:'เลือกแผนที่',chooseTime:'เลือกระยะเวลาเล่น',
+    timerHint:'เวลาเดินต่อหลังนับถอยหลัง แม้กล้องจับท่าหลุด กดพักเพื่อหยุดเวลา',records:'ผลงานบนเครื่องนี้',tours:'รอบที่วิ่งจบ',
+    duration:'เวลาเล่นรวม',local:'รวมทุกคนที่ใช้เบราว์เซอร์นี้ เฉพาะโหมดกล้อง',return:'กลับไปเล่น',gotIt:'เข้าใจแล้ว',
+    steps:['เลือกตัวละคร แผนที่ และเวลา แล้วกดเริ่มวิ่ง เวลาเดินต่อเนื่องหลังนับถอยหลัง','ตั้งเครื่องให้นิ่ง หันเข้ากล้อง ให้เห็นตั้งแต่หัวถึงสะโพก แล้วยืนนิ่งสักครู่','วิ่งอยู่กับที่หรือเด้งตัวขึ้นลงเบา ๆ เป็นจังหวะ เก็บดาวอัตโนมัติ ผ่านซุ้มได้โบนัสอีก 4 ดวง','ดูความถี่ก้าวโดยประมาณที่มุมซ้าย สปรินต์ให้ครบ 5 วินาทีเพื่อเข้าเทอร์โบ ได้ดาวสองเท่า ถ้าชะลอไม่เกิน 0.6 วินาที แถบจะค้างไว้','กระโดดตบ เริ่มจากแขนลง กระโดดกางขาพร้อมยกสองแขน แล้วลดแขนกลับข้างตัว ให้กล้องเห็นศอกทั้งสองข้าง เวลาเดินต่อระหว่างกระโดดตบ','ชกหินกลางอากาศ แตะเพชร หรือรับของจากนก ยื่นมือหรือยกเข่าสูงด้านเดียวกับไอเทมก่อนวงแหวนหมด เก็บติดกันได้คอมโบ พลาดแล้วไม่เสียดาว','กดดูกระจกเพื่อดูท่าจากด้านหน้า โหมดทดลองให้แตะไอเทมบนจอ'],
     privacy:'ภาพประมวลผลในเครื่อง ไม่บันทึกวิดีโอหรือเสียง เล่นทีละคนในพื้นที่โล่งโดยมีผู้ใหญ่ดูแล',
     getReady:'เตรียมตัววิ่ง',againReady:'พร้อมวิ่งต่อไหม',camera:'กำลังเปิดกล้องหน้า…',loading:'กำลังโหลดตัวตรวจจับท่า (ครั้งแรกประมาณ 21 MB)…',
     guide:'หันเข้ากล้อง ให้เห็นหัวถึงสะโพก แล้วยืนนิ่งสักครู่',privacyShort:'เว้นที่ว่างสำหรับกางแขน • ภาพอยู่ในเครื่องเท่านั้น',
@@ -80239,11 +80242,11 @@ const copyBook={
     missing:'ไม่พบกล้อง ลองเปิดเกมบน iPad หรือมือถือ',lost:'สัญญาณกล้องขาดหาย ลองเปิดกล้องอีกครั้ง',
     unknown:'ปิดแอปอื่นที่ใช้กล้อง แล้วลองเปิดใหม่อีกครั้ง',error:'เปิดกล้องไม่ได้',retry:'ลองอีกครั้ง',
     model:'ตรวจท่าทางไม่ได้',modelHelp:'เช็กอินเทอร์เน็ตแล้วลองอีกครั้ง หรือเปิดลิงก์เกมใน Safari หรือ Chrome รุ่นล่าสุด',
-    end:'จบรอบนี้',target:'เป้าหมาย',break:'พักสักหน่อย',resume:'วิ่งต่อ',playTime:'เวลาที่เล่น',runTime:'เวลาวิ่ง',score:'ดาวที่เก็บได้',
-    demoNote:'โหมดทดลอง ไม่นับดาวสะสมหรือพลังงาน',parent:'ผู้ปกครอง • ประเมินพลังงาน',complete:'เก่งมาก วิ่งครบแล้ว!',summary:'สรุปรอบนี้',
+    end:'จบรอบนี้',target:'เป้าหมาย',break:'พักสักหน่อย',resume:'วิ่งต่อ',playTime:'เวลาที่เล่น',runTime:'เวลาที่จับการวิ่งได้',score:'ดาวที่เก็บได้',
+    demoNote:'โหมดทดลอง ไม่นับดาวสะสมหรือพลังงาน',parent:'ผู้ปกครอง • ประเมินพลังงาน',complete:'เก่งมาก ครบเวลาแล้ว!',summary:'สรุปรอบนี้',
     replay:'เล่นอีกครั้ง',home:'กลับหน้าหลัก',energy:'พลังงานโดยประมาณ',parents:'สำหรับผู้ปกครอง • อายุ 6–18 ปี',
     ephemeral:'ใช้ข้อมูลเฉพาะรอบนี้ ไม่บันทึกอายุ เพศ หรือน้ำหนัก',age:'อายุ (ปี)',sex:'เพศตามสูตร',choose:'เลือก',male:'ชาย',female:'หญิง',
-    weight:'น้ำหนัก (กก.)',input:'กรอกน้ำหนัก',kcal:'พลังงานรวมช่วงที่วิ่ง',note:'คำนวณจากค่าเฉลี่ยเกมวิ่งของ NCCOR และสูตร Schofield อาจต่างจากค่าจริงของแต่ละคน',
+    weight:'น้ำหนัก (กก.)',input:'กรอกน้ำหนัก',kcal:'พลังงานรวมจากช่วงที่จับการวิ่งได้',note:'คำนวณจากค่าเฉลี่ยเกมวิ่งของ NCCOR และสูตร Schofield อาจต่างจากค่าจริงของแต่ละคน',
     back:'กลับไปดูผล',reload:'กำลังโหลดภาพเกมอีกครั้ง…',unsupported:'แสดงภาพ 3 มิติไม่ได้ ลองเปิดใน Safari หรือ Chrome ที่รองรับ WebGL 2',
     face:'หันหน้าเข้าหากล้อง',find:'ยืนกลางภาพ ให้เห็นหัวถึงสะโพก',head:'ถอยให้เห็นศีรษะด้วย',
     steady:'ยืนนิ่งอีกนิด…',neutral:'ยืนสบาย ๆ สักครู่',ready:'ลองเด้งตัวขึ้นลงเบา ๆ',swing:'ขยับต่อเป็นจังหวะ!',
@@ -80258,12 +80261,12 @@ const copyBook={
     spm:'SPM',taps:'taps/min',boost:'Turbo',double:'Stars ×2',
     title:'Hop Run • Run in place',place:['Lake Park','Candy City','Snow Valley'],friends:['Foxy','Mochi','Bao Bao'],
     route:'3D running trail',stars:'Stars',history:'Stars and records',soundOn:'Enable sound effects',soundOff:'Mute sound effects',
-    help:'How to play',prev:'Previous character',next:'Next character',map:'Map',goal:'Run time',min:'min',sec:'sec',
+    help:'How to play',prev:'Previous character',next:'Next character',map:'Map',goal:'Play time',min:'min',sec:'sec',
     start:'Start run',demo:'Try without a camera',pause:'Pause',tap:'Keep tapping to run',more:'Keep tapping!',
-    preview:'Hide or show the camera preview',close:'Close',lang:'เปลี่ยนเป็นภาษาไทย',chooseMap:'Choose a map',chooseTime:'Choose your run time',
-    timerHint:'Run or bounce in rhythm to advance the timer.',records:'On this device',tours:'Finished runs',
-    duration:'Total run time',local:'All camera runs in this browser are combined.',return:'Back to the game',gotIt:'Got it',
-    steps:['Pick a character, map and time. Tap Start run.','Prop up the screen. Face the camera with your head and hips in view. Stand still for a moment.','Jog in place or gently bounce up and down in rhythm. Collect stars as you go. Each gate gives 4 extra stars.','SPM estimates steps per minute. Sprint for 5 seconds for Turbo speed and double stars. A dip of up to 0.6 seconds saves your charge.','Start with arms down. Jump with legs apart and both arms up, then lower your arms. Keep elbows visible. Jacks count separately.','Punch rocks, reach for gems or catch a delivery from a bird. Extend a hand or lift a knee high on the same side as the item before the ring runs out. Chain catches for a combo. Misses cost no stars.','Tap Mirror for a front view. In practice mode, tap the floating item.'],
+    preview:'Hide or show the camera preview',close:'Close',lang:'เปลี่ยนเป็นภาษาไทย',chooseMap:'Choose a map',chooseTime:'Choose your play time',
+    timerHint:'The timer runs after the countdown, even if tracking drops. Tap Pause to stop the clock.',records:'On this device',tours:'Finished runs',
+    duration:'Total play time',local:'All camera runs in this browser are combined.',return:'Back to the game',gotIt:'Got it',
+    steps:['Pick a character, map and time. Tap Start run.','Prop up the screen. Face the camera with your head and hips in view. Stand still for a moment.','Jog in place or gently bounce up and down in rhythm. Collect stars as you go. Each gate gives 4 extra stars.','SPM estimates steps per minute. Sprint for 5 seconds for Turbo speed and double stars. A dip of up to 0.6 seconds saves your charge.','Start with arms down. Jump with legs apart and both arms up, then lower your arms. Keep elbows visible. The clock keeps running during jacks.','Punch rocks, reach for gems or catch a delivery from a bird. Extend a hand or lift a knee high on the same side as the item before the ring runs out. Chain catches for a combo. Misses cost no stars.','Tap Mirror for a front view. In practice mode, tap the floating item.'],
     privacy:'Video stays on this device. No recording or microphone. Play one at a time in a clear space with an adult nearby.',
     getReady:'Get ready',againReady:'Ready to resume?',camera:'Opening front camera…',loading:'Loading pose tracking (about 21 MB on first use)…',
     guide:'Face the camera with your head and hips in view. Stand still for a moment.',privacyShort:'Leave room to stretch. Video stays on this device.',
@@ -80271,11 +80274,11 @@ const copyBook={
     missing:'No camera found. Try an iPad or phone.',lost:'Camera disconnected. Try opening it again.',
     unknown:'Close other apps using your camera and try again.',error:'Camera unavailable',retry:'Try again',
     model:'Tracking unavailable',modelHelp:'Check your connection and retry, or open the game link in an up-to-date Safari or Chrome browser.',
-    end:'End this run',target:'Goal',break:'Take a break',resume:'Resume',playTime:'Play time',runTime:'Run time',score:'Stars',
+    end:'End this run',target:'Goal',break:'Take a break',resume:'Resume',playTime:'Play time',runTime:'Detected running time',score:'Stars',
     demoNote:'Practice mode. Stars and energy are not recorded.',parent:'Parents • Estimate energy',complete:'You did it!',summary:'Run summary',
     replay:'Play again',home:'Home',energy:'Estimated energy',parents:'For parents • Ages 6–18',
     ephemeral:'Age, sex and weight are used only for this calculation and are never saved.',age:'Age (years)',sex:'Sex for formula',choose:'Choose',male:'Male',female:'Female',
-    weight:'Weight (kg)',input:'Enter weight',kcal:'Estimated total energy for a run of',note:'Based on NCCOR averages for active running games and the Schofield equations. Individual results vary.',
+    weight:'Weight (kg)',input:'Enter weight',kcal:'Estimated energy for detected running time of',note:'Based on NCCOR averages for active running games and the Schofield equations. Individual results vary.',
     back:'Back to results',reload:'Restoring graphics…',unsupported:'3D graphics unavailable. Try Safari or Chrome with WebGL 2.',
     face:'Face the camera',find:'Show your head and hips',head:'Move back so your head is visible',
     steady:'Hold still a moment…',neutral:'Stand comfortably for a moment',ready:'Try a gentle bounce',swing:'Keep the rhythm!',
@@ -80328,10 +80331,12 @@ if(![0,1,2].includes(prefs.place))prefs.place=0
 if(![0,1,2].includes(prefs.animal))prefs.animal=0
 let stats=readLocal('history',{stars:0,seconds:0,tours:0})
 if(!Number.isFinite(stats.stars)||!Number.isFinite(stats.seconds)||!Number.isFinite(stats.tours))stats={stars:0,seconds:0,tours:0}
+// Previously the displayed round clock and detected running time were identical.
+if(!Number.isFinite(stats.playSeconds))stats.playSeconds=stats.seconds
 const panel=$('panel'),preview=$('monitor'),cam=new CameraInput($('feed'))
 let world,session=null,screen='home',overlay='',context,restoring=false
 let last=0,lastTap=-1e4,lastDraw=-1e3,startAt=0,drawTime=0,lastCount=0,watch
-let idleStart=0,streamReady=0,glLost=false,showJackUntil=0
+let streamReady=0,glLost=false,showJackUntil=0
 let music,tapRate=110
 function musicLabel(){
   const label=tr(prefs.music?'musicOff':'musicOn')
@@ -80408,7 +80413,7 @@ function options(which){
   }else if(which==='map'){
     dialog(which,tr('chooseMap'),tr('place').map((name,i)=>button('place'+i,'<img alt="" src="'+thumbs[i]+'">'+name+(i===prefs.place?icon('star'):''),'option mapRow'+(i===prefs.place?' active':''))).join(''))
   }else if(which==='history'){
-    dialog(which,tr('records'),'<div class="stats"><div><small>'+tr('stars')+'</small><strong>'+icon('star')+stats.stars+'</strong></div><div><small>'+tr('tours')+'</small><strong>'+stats.tours+'</strong></div></div><p>'+tr('duration')+' '+Math.floor(stats.seconds/60)+' '+tr('min')+' '+Math.floor(stats.seconds%60)+' '+tr('sec')+'</p><p class="sub">'+tr('local')+'</p>'+button('close',tr('return')))
+    dialog(which,tr('records'),'<div class="stats"><div><small>'+tr('stars')+'</small><strong>'+icon('star')+stats.stars+'</strong></div><div><small>'+tr('tours')+'</small><strong>'+stats.tours+'</strong></div></div><p>'+tr('duration')+' '+Math.floor(stats.playSeconds/60)+' '+tr('min')+' '+Math.floor(stats.playSeconds%60)+' '+tr('sec')+'</p><p class="sub">'+tr('local')+'</p>'+button('close',tr('return')))
   }else{
     dialog('help',tr('help'),tr('steps').map((t,i)=>'<div class="step"><em>'+(i+1)+'</em>'+t+'</div>').join('')+'<p class="sub">'+tr('privacy')+'</p>'+button('close',tr('gotIt')))
   }
@@ -80486,17 +80491,18 @@ function pause(){
   dialog('paused',tr('break'),summary()+button('music',icon('note')+tr(prefs.music?'musicOff':'musicOn'),'link musicLink')+button('resume',icon('play')+tr('resume'))+button('end',tr('end'),'link'),false)
 }
 function summary(){
+  const detected=session.trial?'':'<div class="bonusLine">'+tr('runTime')+' '+clock(session.active)+'</div>'
   const jacks=session.trial?'':'<div><small>'+tr('jack')+'</small><strong>'+session.jacks+'</strong></div>'
   const combo=session.bestCombo>1?'<div class="bonusLine combo">'+tr('bestCombo')+' ×'+session.bestCombo+'</div>':''
   const items=session.hits?'<div class="bonusLine">'+tr('items')+' '+session.hits+' · '+tr('itemBonus')+' +'+session.itemStars+icon('star')+'</div>':''
-  return '<div class="stats"><div><small>'+tr(session.trial?'playTime':'runTime')+'</small><strong>'+clock(session.active)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'+items+combo
+  return '<div class="stats"><div><small>'+tr('playTime')+'</small><strong>'+clock(session.elapsed)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'+detected+items+combo
 }
 function finish(){
   release();cam.stop();detach()
   if(!session||screen==='result')return
   session.speed=0;session.rig=null;screen='result';show('home',false);show('game',false)
   if(!session.trial){
-    stats.stars+=session.total;stats.seconds+=session.active
+    stats.stars+=session.total;stats.seconds+=session.active;stats.playSeconds+=session.elapsed
     if(session.completed)stats.tours++
     saveLocal('history',stats)
   }
@@ -80545,9 +80551,9 @@ function paceHud(){
   }
 }
 function hud(){
-  txt('time',clock(session.active))
+  txt('time',clock(session.elapsed))
   txt('points',session.total)
-  $('progress').style.width=(session.active/session.goal*100)+'%'
+  $('progress').style.width=(session.elapsed/session.goal*100)+'%'
 }
 const pickup=$('pickup'),ring=qs('.countRing')
 for(let i=0;i<10;i++){
@@ -80734,15 +80740,13 @@ function update(now,dt){
     let n=Math.max(0,Math.ceil((startAt-now)/1000))
     if(n!==lastCount){txt('count',n);sound([n===0?1000:610],.129);lastCount=n}
     if(!n){
-      show('count',false);screen='run';idleStart=now;show('tap',session.trial)
+      show('count',false);screen='run';show('tap',session.trial)
       show('moves',!session.trial);show('pace');paceHud()
       session.jackMark=motion.jacks
       motion.beginRun()
     }
   }else if(screen==='run'){
     const speed=session.trial?(now-lastTap<Math.min(880,Math.max(510,84000/tapRate))?1:0):motion.velocity(now)
-    if(speed||motion.lastAction>idleStart)idleStart=now
-    if(!session.trial&&now-idleStart>30000)return pause()
     const trackingGap=!session.trial&&(!motion.frame?.body||!motion.current(now))&&now-motion.lastRun<950
     if(session.update(dt,speed,session.trial?tapRate:motion.pace*60,trackingGap))reward()
     itemHud(now,motion)
@@ -80769,14 +80773,13 @@ function update(now,dt){
 }
 function frame(now){
   if(!document.hidden&&!glLost){
-    const dt=Math.min(.25,Math.max(0,(now-last)*.001))
+    const dt=Math.max(0,(now-last)*.001)
     if(screen==='run'&&session.speed&&dt>.05&&dt<.22&&world.maxPixels>580000){
       world.slowFrames=(world.slowFrames||0)+1
       if(world.slowFrames>=36){
         world.maxPixels=560000;world.frameLimit=24;resize()
       }
     }else if(world.slowFrames)world.slowFrames=Math.max(0,world.slowFrames-.5)
-    if(screen==='run'&&now-last>1500)pause()
     update(now,dt)
     let menu=screen==='home'||screen==='setup'||(screen==='error'&&!restoring)
     const fps=overlay||reduced&&menu?3:menu?24:screen==='run'&&session.speed?world.frameLimit:24

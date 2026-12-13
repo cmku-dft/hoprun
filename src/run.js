@@ -1,7 +1,7 @@
 export class Run {
   constructor(goal,trial){
     this.goal=goal;this.trial=trial
-    this.active=0;this.distance=0;this.stars=0;this.phase=0;this.speed=0;this.spark=0
+    this.elapsed=0;this.active=0;this.completed=false;this.distance=0;this.stars=0;this.phase=0;this.speed=0;this.spark=0
     this.reward=0;this.extra=0
     this.item=null;this.nextItem=2.5;this.itemIndex=0;this.hits=0;this.itemStars=0;this.combo=0;this.bestCombo=0
     this.resetPace()
@@ -22,6 +22,14 @@ export class Run {
     this.turbo=sprint&&this.charge>=5-1e-6
   }
   update(dt,speed,spm,trackingGap=false){
+    if(this.completed)return false
+    // Round time follows the full foreground frame interval, including
+    // idle poses and camera gaps. Only movement uses a capped time step.
+    const remaining=this.goal-this.elapsed
+    this.elapsed+=Math.min(dt,remaining)
+    this.completed=this.elapsed>=this.goal-1e-6
+    if(this.completed)this.elapsed=this.goal
+    const step=Math.min(dt,remaining,.25)
     this.spark=Math.max(0,this.spark-2.22*dt)
     // A dropped camera sample freezes the streak but never adds distance,
     // active time or charge. A true stop, pause or longer loss clears it.
@@ -30,8 +38,7 @@ export class Run {
       return false
     }
     this.gap=0
-    if(!speed||this.completed){this.resetPace();return false}
-    const step=Math.min(this.goal-this.active,dt)
+    if(!speed){this.resetPace();return false}
     const target=spm??(speed-.66)*60/.97
     // Smooth frame-to-frame cadence fluctuations. The lower exit threshold
     // avoids flickering levels as a steady runner crosses a boundary.
@@ -50,8 +57,6 @@ export class Run {
     const normal=this.turbo?Math.min(step,Math.max(0,5-before)):step
     const boundary=this.distance+normal*base
     this.distance=boundary+(step-normal)*this.speed
-    this.completed=this.active>=this.goal-1e-6
-    if(this.completed)this.active=this.goal
     const n=Math.floor(this.distance/7)
     this.reward=0
     while(this.stars<n){
