@@ -119,7 +119,7 @@ export function createRunner(id){
     const alpha=mirrored!==front?1:1-Math.exp(-dt/59)
     // Blend the rhythmic gait with the tracked pose. A two-arm action
     // takes control immediately, a single reach frees only that limb.
-    gait=rig.spread?0:T.MathUtils.lerp(gait,speed>0||rig.hold?1:0,1-Math.exp(-dt/115))
+    gait=rig.spread?0:T.MathUtils.lerp(gait,speed>0?1:0,1-Math.exp(-dt/115))
     const smooth=mirrored!==front?1:1-Math.exp(-dt/(85+gait*96))
     mirrored=front;previous=now
     const blend=(a,b)=>a+(b-a)*smooth
@@ -161,7 +161,7 @@ export function createRunner(id){
       hands[i].position.y=-.32-raised*.127
       orient(upper,a,spine.quaternion)
       q.multiplyQuaternions(spine.quaternion,upper.quaternion)
-      const low=drive(l.elbow,gait?[side*m*.04,-.13-.43*stride,.63-.21*stride]:a.slice(),pump)
+      const low=drive(l.elbow,gait>.1?[side*m*.04,-.13-.43*stride,.63-.21*stride]:a.slice(),pump)
       if(a[1]>0&&low[1]>0)low[0]=side*m*Math.max(.059,side*m*low[0])
       orient(lower,low,q)
       q2.multiplyQuaternions(q,lower.quaternion)

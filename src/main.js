@@ -274,7 +274,8 @@ for(let i=0;i<10;i++){
 const hints=Array.from($('handHints').children)
 function handHints(item,motion,now){
   const rig=motion.rig
-  const visible=!!(item&&!item.hit&&!session.trial&&motion.frame?.body&&motion.current(now)&&!rig.spread)
+  const visible=!!(!item.hit&&!session.trial&&motion.frame?.body&&motion.current(now)&&!rig.spread)
+  if(!visible)pickup.classList.remove('near')
   show('handHints',visible)
   if(!visible)return
   let close=false
@@ -305,7 +306,8 @@ function itemHud(now,motion){
   const size=Math.min(147,w*.237,h*.218)
   const offset=narrow ? .327 : Math.min(.295,Math.max(.215,.34*h/w))
   if(!item.hit||!item.scale){
-    if(!item.scale)item.useKnee=item.kind==='gem'&&motion.frame?.knees
+    if(!item.scale)item.useKnee=item.kind==='gem'&&session.view!=='upper'&&motion.frame?.knees
+    if(session.view==='upper')item.useKnee=false
     item.approach=approach
     item.x=.5+(item.side?1:-1)*offset*(.69+.31*approach)
     item.y=(narrow ? .418 : .48)-(1-approach)*.092+(reduced?0:Math.sin(now*.004)*.013)
@@ -457,7 +459,6 @@ function update(now,dt){
     if(!session.trial&&now-idleStart>30000)return pause()
     const trackingGap=!session.trial&&(!motion.frame?.body||!motion.current(now))&&now-motion.lastRun<950
     if(session.update(dt,speed,session.trial?tapRate:motion.pace*60,trackingGap))reward()
-    if(session.gap&&session.rig)session.rig.hold=true
     itemHud(now,motion)
     paceHud()
     if(prefs.music&&context?.state==='running'){

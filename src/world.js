@@ -414,7 +414,7 @@ export class World{
     hero.root.visible=!picture
     hero.root.scale.setScalar(menu?(mobile?Math.min(.842,aspect*1.813):short?.865:.964):1)
     hero.root.position.y=menu?(mobile?.199:short?.191:0):0
-    hero.pose(menu?t:phase,speed,menu,reduced,state.rig,state.front)
+    hero.pose(menu?t:phase,state.gap&&state.rig?1:speed,menu,reduced,state.rig,state.front)
     if(!menu&&!state.rig&&!state.front)hero.root.rotation.y-=Math.atan((path(d+2)-path(d))*.4)
     this.chunks.forEach((m,i)=>{
       m.position.z=d-i*12-Math.floor((d-i*12+70)/84)*84

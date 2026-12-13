@@ -78925,7 +78925,7 @@ function createRunner(id){
     const alpha=mirrored!==front?1:1-Math.exp(-dt/59)
     // Blend the rhythmic gait with the tracked pose. A two-arm action
     // takes control immediately, a single reach frees only that limb.
-    gait=rig.spread?0:T.MathUtils.lerp(gait,speed>0||rig.hold?1:0,1-Math.exp(-dt/115))
+    gait=rig.spread?0:T.MathUtils.lerp(gait,speed>0?1:0,1-Math.exp(-dt/115))
     const smooth=mirrored!==front?1:1-Math.exp(-dt/(85+gait*96))
     mirrored=front;previous=now
     const blend=(a,b)=>a+(b-a)*smooth
@@ -78967,7 +78967,7 @@ function createRunner(id){
       hands[i].position.y=-.32-raised*.127
       orient(upper,a,spine.quaternion)
       q.multiplyQuaternions(spine.quaternion,upper.quaternion)
-      const low=drive(l.elbow,gait?[side*m*.04,-.13-.43*stride,.63-.21*stride]:a.slice(),pump)
+      const low=drive(l.elbow,gait>.1?[side*m*.04,-.13-.43*stride,.63-.21*stride]:a.slice(),pump)
       if(a[1]>0&&low[1]>0)low[0]=side*m*Math.max(.059,side*m*low[0])
       orient(lower,low,q)
       q2.multiplyQuaternions(q,lower.quaternion)
@@ -79456,7 +79456,7 @@ class World{
     hero.root.visible=!picture
     hero.root.scale.setScalar(menu?(mobile?Math.min(.842,aspect*1.813):short?.865:.964):1)
     hero.root.position.y=menu?(mobile?.199:short?.191:0):0
-    hero.pose(menu?t:phase,speed,menu,reduced,state.rig,state.front)
+    hero.pose(menu?t:phase,state.gap&&state.rig?1:speed,menu,reduced,state.rig,state.front)
     if(!menu&&!state.rig&&!state.front)hero.root.rotation.y-=Math.atan((path(d+2)-path(d))*.4)
     this.chunks.forEach((m,i)=>{
       m.position.z=d-i*12-Math.floor((d-i*12+70)/84)*84
@@ -80560,7 +80560,8 @@ for(let i=0;i<10;i++){
 const hints=Array.from($('handHints').children)
 function handHints(item,motion,now){
   const rig=motion.rig
-  const visible=!!(item&&!item.hit&&!session.trial&&motion.frame?.body&&motion.current(now)&&!rig.spread)
+  const visible=!!(!item.hit&&!session.trial&&motion.frame?.body&&motion.current(now)&&!rig.spread)
+  if(!visible)pickup.classList.remove('near')
   show('handHints',visible)
   if(!visible)return
   let close=false
@@ -80591,7 +80592,8 @@ function itemHud(now,motion){
   const size=Math.min(147,w*.237,h*.218)
   const offset=narrow ? .327 : Math.min(.295,Math.max(.215,.34*h/w))
   if(!item.hit||!item.scale){
-    if(!item.scale)item.useKnee=item.kind==='gem'&&motion.frame?.knees
+    if(!item.scale)item.useKnee=item.kind==='gem'&&session.view!=='upper'&&motion.frame?.knees
+    if(session.view==='upper')item.useKnee=false
     item.approach=approach
     item.x=.5+(item.side?1:-1)*offset*(.69+.31*approach)
     item.y=(narrow ? .418 : .48)-(1-approach)*.092+(reduced?0:Math.sin(now*.004)*.013)
@@ -80743,7 +80745,6 @@ function update(now,dt){
     if(!session.trial&&now-idleStart>30000)return pause()
     const trackingGap=!session.trial&&(!motion.frame?.body||!motion.current(now))&&now-motion.lastRun<950
     if(session.update(dt,speed,session.trial?tapRate:motion.pace*60,trackingGap))reward()
-    if(session.gap&&session.rig)session.rig.hold=true
     itemHud(now,motion)
     paceHud()
     if(prefs.music&&context?.state==='running'){
