@@ -12,7 +12,7 @@
 
 Follow the panda. Alternate sides for two-sided moves. Return to standing for squats and lower both arms to finish an arm raise. Each completed exercise rep gives two stars. Running and walking show estimated steps. Twist detection estimates shoulder rotation relative to the hips and can miss small movements. Voice cues use a matching local Thai or English browser voice when available. Camera-free practice uses taps and saves no scores.
 
-For squats, high knees and side steps, include both knees. If only the upper body is visible the game substitutes arm raises, punches and side bends respectively. The original exercise comes back once the knees are consistently visible. The timer continues through changes. The energy estimate covers detected running only.
+For squats, high knees and side steps, include both knees. Quick Exercise keeps your selection and prompts you to show both knees. In Adventure, if only the upper body is visible the game substitutes arm raises, punches and side bends respectively. The original exercise comes back once the knees are consistently visible. The timer continues through changes. The energy estimate covers detected running only.
 
 ## How to play
 
@@ -38,7 +38,7 @@ The gauge shows estimated steps per minute (SPM) from bounce or step rhythm. Pra
 
 ทำตามแพนด้า ท่าซ้ายขวาให้ออกสลับข้าง สควอตให้นับเมื่อยืนกลับขึ้นมา ชูแขนให้นับเมื่อลดแขนลง แต่ละครั้งได้ 2 ดาว ช่วงวิ่งและเดินจะแสดงจำนวนก้าวโดยประมาณ ท่าบิดเอวประเมินจากการหมุนของไหล่เทียบกับสะโพก จึงอาจจับท่าบิดเล็ก ๆ ไม่ได้ เสียงบอกท่าใช้เสียงอ่านไทยหรืออังกฤษในเครื่องเมื่อเบราว์เซอร์รองรับ
 
-ถ้าไม่เห็นเข่าทั้งสองข้าง เกมจะเปลี่ยนสควอตเป็นชูแขน ยกเข่าเป็นชกสลับ และก้าวข้างเป็นเอียงตัว เมื่อเห็นเข่าต่อเนื่องจะกลับไปท่าเดิมโดยเวลาเดินต่อ ในโหมดทดลองให้แตะเพื่อจำลองท่า
+โหมดเลือกท่าคงท่าที่เลือกไว้และแจ้งให้ถอยเมื่อกล้องเห็นเข่าไม่ครบ ส่วนโหมดผจญภัย ถ้าไม่เห็นเข่าทั้งสองข้าง เกมจะเปลี่ยนสควอตเป็นชูแขน ยกเข่าเป็นชกสลับ และก้าวข้างเป็นเอียงตัว เมื่อเห็นเข่าต่อเนื่องจะกลับไปท่าเดิมโดยเวลาเดินต่อ ในโหมดทดลองให้แตะเพื่อจำลองท่า
 
 ## วิธีเล่น
 

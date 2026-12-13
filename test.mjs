@@ -422,21 +422,53 @@ test('each adventure fits the selected continuous clock and ends with a cool dow
   assert.equal(route('quick','dance',60).length,6)
 })
 
-test('adaptive exercise selection ignores short gaps and can restore the original move',()=>{
-  for(const [key,alt] of [['squat','reach'],['knees','punch'],['step','lean']]){
+test('Quick Exercise preserves the selected drill at start, after camera loss and on resume',()=>{
+  for(const key of drills.filter(k=>k!=='dance')){
     const m=calibrated(),w=new Workout('quick',key,60)
-    w.select(0,m,false,1050,true)
+    for(let t=1100;t<=6100;t+=100){
+      m.scan(t>=3000&&t<4000?person(t):cropped(t))
+      w.select((t-1100)/1000,m,false,t,t===1100||t===5500)
+      assert.equal(w.key,key)
+      assert.equal(w.needsKnees,['squat','knees','step'].includes(key))
+      assert.equal(w.fallback,false)
+    }
+  }
+})
+
+test('cropped arm raises never score as Quick Squats, then visible squats work',()=>{
+  const m=calibrated(),w=new Workout('quick','squat',60),run=new Run(60,false)
+  for(let i=0;i<40;i++){
+    const t=1100+i*100
+    const frame=i<20?cropped(t,{jack:i>=5&&i<14?1:0}):person(t)
+    if(i>=25&&i<32)for(const k of [0,11,12,13,14,15,16,23,24])frame.points[k].y+=.098
+    m.scan(frame)
+    w.select(i/10,m,false,t,i===0)
+    run.update(.1,0)
+    w.score(run,m,t,-1)
+    if(i<32)assert.equal(run.total,0)
+  }
+  assert.deepEqual(w.counts,{squat:1})
+  assert.equal(run.total,2)
+  assert(Math.abs(run.elapsed-4)<1e-6)
+})
+
+test('Adventure ignores short gaps and restores its original move',()=>{
+  for(const [key,alt] of [['squat','reach'],['knees','punch'],['step','lean']]){
+    const m=calibrated(),w=new Workout('adventure',null,600)
+    const index=w.plan.findIndex(stage=>stage.key===key)
+    const start=w.plan[index].start
+    w.select(start,m,false,1050,true)
     assert.equal(w.key,key)
     for(let t=1100;t<2500;t+=100){
-      m.scan(cropped(t));w.select((t-1000)/1000,m,false,t)
+      m.scan(cropped(t));w.select(start+(t-1000)/1000,m,false,t)
       if(t<2300)assert.equal(w.key,key)
     }
     assert.equal(w.key,alt)
     for(let t=2500;t<3900;t+=100){
-      m.scan(person(t));w.select((t-1000)/1000,m,false,t)
+      m.scan(person(t));w.select(start+(t-1000)/1000,m,false,t)
     }
     assert.equal(w.key,key)
-    assert.equal(w.index,0)
+    assert.equal(w.index,index)
   }
 })
 function repeatDrill(key,poses){

@@ -103,6 +103,9 @@ export class Reps{
 
 export class Workout{
   constructor(mode,choice,goal){
+    // Quick Exercise follows the chosen drill (or the planned Dance sequence).
+    // Only Adventure can substitute an exercise when the knees leave view.
+    this.adaptive=mode==='adventure'
     this.plan=route(mode,choice,goal)
     this.index=-1;this.counts={};this.total=0;this.key='';this.detector=new Reps()
     this.steps=0;this.totalSteps=0;this.flash=0;this.lastTap=-1e5
@@ -111,7 +114,8 @@ export class Workout{
   get running(){return this.key==='run'||this.key==='walk'}
   get fallback(){return this.stage.key!==this.key}
   get next(){return this.plan[this.index+1]}
-  resolve(key){return this.upper&&substitute[key]||key}
+  get needsKnees(){return !!substitute[this.key]}
+  resolve(key){return this.adaptive&&this.upper&&substitute[key]||key}
   resetMotion(m){
     this.detector=new Reps()
     this.detector.jacks=m.jacks
@@ -121,7 +125,7 @@ export class Workout{
   select(elapsed,m,trial,now,force=false){
     let index=Math.max(0,this.index)
     while(index<this.plan.length-1&&elapsed>=this.plan[index].end-1e-6)index++
-    const seen=!trial&&m.current(now)&&m.frame?.body
+    const seen=this.adaptive&&!trial&&m.current(now)&&m.frame?.body
     if(seen){
       const upper=!m.frame.knees
       if(this.upper==null||force)this.upper=upper

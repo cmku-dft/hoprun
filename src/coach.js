@@ -70,7 +70,7 @@ function voiceButton(){
 }
 function pickMode(mode){
   if(mode==='free'){prefs.mode=mode;return sync()}
-  const note='<p class="autoNote">'+tr('autoMove')+'</p>'
+  const note='<p class="autoNote">'+tr(mode==='quick'?'fixedMove':'autoMove')+'</p>'
   if(mode==='quick'){
     const menu=drills.map(key=>button('drill-'+key,poseIcon(key)+'<span>'+tr('moves')[key]+'<small>'+tr(substitute[key]?'needKnees':'upperOK')+'</small></span>','option'+(prefs.drill===key&&prefs.mode==='quick'?' active':''))).join('')
     dialog(mode,tr('chooseDrill'),'<div class="drillGrid">'+menu+'</div>'+note+voiceButton())
@@ -105,8 +105,9 @@ function workoutHud(now){
   txt('stageName',label+' · '+clock(Math.max(0,seconds)))
   txt('exerciseName',tr('moves')[key])
   let hint=tr('cues')[key]
-  if(w.detector.phase==='return')hint=tr(key==='squat'?'stand':'down')
-  else if(!session.trial&&session.view==='align')hint=tr('find')
+  if(!session.trial&&session.view==='align')hint=tr('find')
+  else if(!session.trial&&w.needsKnees&&session.view==='upper')hint=tr('showKnees')
+  else if(w.detector.phase==='return')hint=tr(key==='squat'?'stand':'down')
   else if(w.fallback)hint=tr('altMove')+' · '+hint
   txt('coachHint',hint)
   txt('repCount',w.stageCount)
