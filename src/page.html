@@ -71,6 +71,11 @@
   </div>
   <div id="heroName" aria-live="polite"></div>
   <div class="tray">
+    <nav id="modes">
+      <button data-act="free"><svg><use href="#bolt"/></svg><span></span></button>
+      <button data-act="adventure"><svg viewBox="0 0 32 32"><path fill="#67c951" stroke="#13305d" stroke-width="2.5" stroke-linejoin="round" d="M3 28L15 8L22 20L25 16L31 28Z"/><path d="M15 12V2H29L25 6L29 10H15" fill="#ff6449" stroke="#13305d" stroke-width="2.5" stroke-linejoin="round"/></svg><span></span></button>
+      <button data-act="quick"><svg viewBox="0 0 32 32"><g fill="none" stroke="#13305d" stroke-width="8" stroke-linecap="round"><path d="M8 9L8 23M24 9V23M5 16H27"/></g><path stroke="#78d7ff" stroke-width="4" stroke-linecap="round" d="M8 9V23M24 9V23M5 16H27"/></svg><span></span></button>
+    </nav>
     <div class="bar">
       <button class="tile map" data-act="map"><img id="thumb" alt=""><span><small>แผนที่</small><b id="mapName"></b></span><svg><use href="#arrow"/></svg></button>
       <button class="tile goal" data-act="goal"><svg class="chrono"><use href="#timer"/></svg><span><small>เวลาเล่น</small><b id="goalText"></b></span><svg><use href="#arrow"/></svg></button>
@@ -80,6 +85,11 @@
   </div>
 </section>
 <section id="game" hidden>
+  <div id="training" hidden>
+    <div id="lesson"><small id="stageName"></small><strong id="exerciseName"></strong><span id="coachHint"></span></div>
+    <div id="repBadge"><b id="repCount"></b><span id="repLabel"></span></div>
+    <div id="prepareMove" hidden></div>
+  </div>
   <div id="wind" aria-hidden="true" hidden></div>
   <div id="pace" hidden>
     <div id="mode"><svg><use href="#bolt"/></svg><b id="zone"></b></div>

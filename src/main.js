@@ -3,6 +3,7 @@ import {animals} from './hero'
 import {CameraInput} from './motion'
 import {Music} from './music'
 import {Run,kcal} from './run'
+import {Workout,route,drills} from './workout'
 const $=id=>document.getElementById(id),icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
 const thumbs=/*THUMBNAILS*/[]
 const txt=(id,t)=>{if($(id).textContent!==String(t))$(id).textContent=t}
@@ -11,9 +12,11 @@ const pad=n=>String(n).padStart(2,'0'),clock=sec=>pad(Math.floor(sec/60))+':'+pa
 const readLocal=(key,d)=>{try{return JSON.parse(localStorage.getItem('hoprun.v1.'+key))??d}catch{return d}}
 const saveLocal=(key,data)=>{try{localStorage.setItem('hoprun.v1.'+key,JSON.stringify(data))}catch{}}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-let prefs={place:0,animal:0,minutes:3,sound:true,music:true,language:"th",front:false,...readLocal('settings',{})}
+let prefs={mode:'free',drill:'squat',voice:true,place:0,animal:0,minutes:3,sound:true,music:true,language:"th",front:false,...readLocal('settings',{})}
 const choices=[1,3,5,10,15,20]
 if(prefs.language!=='en')prefs.language='th'
+if(!['free','adventure','quick'].includes(prefs.mode))prefs.mode='free'
+if(!drills.includes(prefs.drill))prefs.drill='squat'
 let words=copyBook[prefs.language]
 const tr=key=>words[key]
 const mapTitle=()=>tr('place')[prefs.place]
@@ -32,7 +35,7 @@ function localize(){
   setLabel('#view',tr('route'))
   qs('.map small').textContent=tr('map')
   qs('.goal small').textContent=tr('goal')
-  qs('.start').innerHTML=icon('camera')+tr('start')
+  modeBar()
   qs('.demo').innerHTML=icon('gamepad')+tr('demo')
   qs('#totalJacks span').textContent=tr('jack')
   txt('tap',tr('tap'))
@@ -131,7 +134,11 @@ function options(which){
 }
 function start(trial){
   session=new Run(prefs.minutes*60,trial);session.reduced=reduced
-  session.jacks=0;session.front=!trial&&prefs.front===true
+  session.workout=prefs.mode==='free'?null:new Workout(prefs.mode,prefs.drill,session.goal)
+  session.jacks=0;session.front=session.workout?true:!trial&&prefs.front===true
+  if(session.workout){
+    try{window.speechSynthesis?.getVoices()}catch{}
+  }
   if(trial)countdown()
   else setup(false)
 }
@@ -176,6 +183,9 @@ function countdown(){
   qs('#totalJacks b').textContent=session.jacks
   session.rig=cam.motion.rig
   show('count');screen='count';lastCount=0;lastTap=-1e4
+  show('training',!!session.workout);show('totalJacks',!session.workout)
+  $('game').classList.toggle('guided',!!session.workout)
+  setStage(performance.now(),true);workoutHud(performance.now())
   startAt=performance.now()+3000
   session.speed=0;session.spark=0;hud()
   requestWake()
@@ -189,6 +199,8 @@ function requestWake(){
 }
 function release(){
   stopMusic()
+  if(session?.workout){stopVoice();session.coach=null;session.cue=null}
+  show('training',false)
   show('wind',false);show('pace',false)
   session?.resetPace();session?.cancelItem();show('pickup',false);show('handHints',false)
   if(watch){watch.release().catch(()=>{});watch=null}
@@ -199,14 +211,17 @@ function pause(){
   screen='paused';show('game');show('home',false)
   show('count',false);show('tap',false);show('prompt',false)
   session.rig=null
-  dialog('paused',tr('break'),summary()+button('music',icon('note')+tr(prefs.music?'musicOff':'musicOn'),'link musicLink')+button('resume',icon('play')+tr('resume'))+button('end',tr('end'),'link'),false)
+  dialog('paused',tr('break'),summary()+(session.workout?voiceButton():'')+button('music',icon('note')+tr(prefs.music?'musicOff':'musicOn'),'link musicLink')+button('resume',icon('play')+tr('resume'))+button('end',tr('end'),'link'),false)
 }
 function summary(){
-  const detected=session.trial?'':'<div class="bonusLine">'+tr('runTime')+' '+clock(session.active)+'</div>'
-  const jacks=session.trial?'':'<div><small>'+tr('jack')+'</small><strong>'+session.jacks+'</strong></div>'
+  const detected=session.trial||session.workout&&!session.active?'':'<div class="bonusLine">'+tr('runTime')+' '+clock(session.active)+'</div>'
+  const w=session.workout
+  const breakdown=w?.total?'<div class="repList">'+Object.entries(w.counts).map(([key,n])=>'<span>'+tr('moves')[key]+' ×'+n+'</span>').join('')+'</div>':''
+  const onlyRun=w?.plan.length===1&&w.plan[0].key==='run'
+  const jacks=w?'<div><small>'+tr(onlyRun?'stepsUnit':'reps')+'</small><strong>'+(onlyRun?w.totalSteps:w.total)+'</strong></div>':session.trial?'':'<div><small>'+tr('jack')+'</small><strong>'+session.jacks+'</strong></div>'
   const combo=session.bestCombo>1?'<div class="bonusLine combo">'+tr('bestCombo')+' ×'+session.bestCombo+'</div>':''
   const items=session.hits?'<div class="bonusLine">'+tr('items')+' '+session.hits+' · '+tr('itemBonus')+' +'+session.itemStars+icon('star')+'</div>':''
-  return '<div class="stats"><div><small>'+tr('playTime')+'</small><strong>'+clock(session.elapsed)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'+detected+items+combo
+  return '<div class="stats"><div><small>'+tr('playTime')+'</small><strong>'+clock(session.elapsed)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'+detected+breakdown+items+combo
 }
 function finish(){
   release();cam.stop();detach()
@@ -376,6 +391,19 @@ document.addEventListener('click',e=>{
   else if(e.target===$('modal'))closeDialog()
 })
 function action(a){
+  if(['free','adventure','quick'].includes(a)){audioOn();return pickMode(a)}
+  if(a==='voice'){
+    prefs.voice=!prefs.voice
+    if(!prefs.voice)stopVoice()
+    else sayMove(session?.workout?.key||(prefs.drill==='dance'?'reach':prefs.drill))
+    qs('.voiceToggle b').textContent=tr(prefs.voice?'voiceOn':'voiceOff')
+    saveLocal('settings',prefs);return
+  }
+  if(a==='selectTour'||a.startsWith('drill-')){
+    prefs.mode=a==='selectTour'?'adventure':'quick'
+    if(prefs.mode==='quick')prefs.drill=a.slice(6)
+    hideDialog();return sync()
+  }
   if(a==='collect'){
     if(screen==='run'&&session?.trial&&session.collect(performance.now()))itemSound(session.item.kind)
     return
@@ -386,7 +414,8 @@ function action(a){
     return sync()
   }
   if(a==='mirror'&&session&&!session.trial){
-    session.front=prefs.front=!session.front
+    session.front=!session.front
+    if(!session.workout)prefs.front=session.front
     saveLocal('settings',prefs);viewLabel()
     return
   }
@@ -448,26 +477,37 @@ function update(now,dt){
     $('status').classList.toggle('ready',!!motion.frame?.aligned)
     if(motion.ready&&motion.current(now))countdown()
   }else if(screen==='count'){
+    setStage(now);workoutHud(now)
     let n=Math.max(0,Math.ceil((startAt-now)/1000))
     if(n!==lastCount){txt('count',n);sound([n===0?1000:610],.129);lastCount=n}
     if(!n){
       show('count',false);screen='run';show('tap',session.trial)
-      show('moves',!session.trial);show('pace');paceHud()
+      show('moves',!session.trial);show('pace',!session.workout);paceHud()
       session.jackMark=motion.jacks
       motion.beginRun()
     }
   }else if(screen==='run'){
-    const speed=session.trial?(now-lastTap<Math.min(880,Math.max(510,84000/tapRate))?1:0):motion.velocity(now)
+    const w=session.workout
+    setStage(now)
+    if(w){
+      w.oldPhase=session.phase
+      if(session.rig)session.rig.sitting=w.key==='squat'
+    }
+    const speed=w&&!w.running?0:session.trial?(now-lastTap<Math.min(880,Math.max(510,84000/tapRate))?1:0):motion.velocity(now)
     const trackingGap=!session.trial&&(!motion.frame?.body||!motion.current(now))&&now-motion.lastRun<950
-    if(session.update(dt,speed,session.trial?tapRate:motion.pace*60,trackingGap))reward()
-    itemHud(now,motion)
+    const walk=w?.key==='walk'
+    const spm=session.trial?tapRate:motion.pace*60
+    if(session.update(dt,speed,walk?Math.min(110,spm):spm,trackingGap,walk))reward()
+    if(!w||w.running&&w.key!=='walk')itemHud(now,motion)
+    if(w&&w.score(session,motion,now,lastTap))reward()
     paceHud()
     if(prefs.music&&context?.state==='running'){
       music??=new Music(context,prefs.place)
       music.tick(session.zone)
     }
     hud()
-    if(session.trial)txt('tap',tr(speed?'more':'tap'))
+    if(w)workoutHud(now)
+    else if(session.trial)txt('tap',tr(speed?'more':'tap'))
     else{
       if(motion.jacks>session.jackMark){
         session.jacks+=motion.jacks-session.jackMark;session.jackMark=motion.jacks

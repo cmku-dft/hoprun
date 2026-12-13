@@ -4,6 +4,16 @@
 
 เกมวิ่งอยู่กับที่ผ่านกล้องหน้าสำหรับ iPad และสมาร์ตโฟน มีตัวละครบล็อกต้นฉบับ 3 ตัวและ 3 เส้นทาง เลือกภาษาได้ที่หน้าแรกด้วยปุ่ม **EN / ไทย** เกมจะจำภาษาที่เลือกไว้ในเบราว์เซอร์
 
+## Game modes
+
+- **Free Run** keeps the running game, music, items and Turbo.
+- **Adventure** follows the duration you choose. For a 5-minute round, run for 60 seconds, do squats for 30, punch balloons for 30, run for 60, then do side bends, high knees, jumping jacks and an easy walk for 30 seconds each. The last 3 seconds of a stage preview the next move. Other durations include twists.
+- **Quick Exercise** offers running, squats, alternating punches, side bends, high knees, jumping jacks, twists, arm raises, side steps and a dance sequence that changes every 10 seconds.
+
+Follow the panda. Alternate sides for two-sided moves. Return to standing for squats and lower both arms to finish an arm raise. Each completed exercise rep gives two stars. Running and walking show estimated steps. Twist detection estimates shoulder rotation relative to the hips and can miss small movements. Voice cues use a matching local Thai or English browser voice when available. Camera-free practice uses taps and saves no scores.
+
+For squats, high knees and side steps, include both knees. If only the upper body is visible the game substitutes arm raises, punches and side bends respectively. The original exercise comes back once the knees are consistently visible. The timer continues through changes. The energy estimate covers detected running only.
+
 ## How to play
 
 1. Open the link in Safari or Chrome and tap **EN**. Pick a character, map and time, then tap **Start run** and allow front camera access. The first camera session loads about 21 MB of pose tracking files.
@@ -19,6 +29,16 @@ Match the side of the screen shown in the mirrored preview. Extend a hand, punch
 ### Pace and music
 
 The gauge shows estimated steps per minute (SPM) from bounce or step rhythm. Practice mode shows taps per minute instead. Jog below 120, Run from 120, and Sprint from 165. Small fluctuations are smoothed. Accumulate 5 seconds of Sprint to enter Turbo. A dip of up to 0.6 seconds freezes your charge without adding time to it. Stopping, pausing or slowing down longer resets it. The avatar runs 35% faster and earns double stars, including gate bonuses, until you slow down, stop or pause. The summary shows play time and detected running time separately. Only detected running time counts toward the energy estimate. Use the music note at home or in the pause menu to toggle the soundtrack independently of sound effects.
+
+## เลือกโหมด
+
+- **วิ่งอิสระ** เล่นแบบเดิม เก็บดาวและไอเทม เร่งเทอร์โบตามจังหวะวิ่ง
+- **ผจญภัย** เลือกเวลาแล้วดูเส้นทางก่อนเริ่ม รอบ 5 นาทีประกอบด้วยวิ่ง 60 วินาที สควอต 30 วินาที ชกสลับ 30 วินาที วิ่งอีก 60 วินาที แล้วเอียงตัว ยกเข่า กระโดดตบ และเดินผ่อนคลายท่าละ 30 วินาที ช่วง 3 วินาทีสุดท้ายของแต่ละด่านจะแสดงท่าถัดไป ระยะเวลาอื่นมีด่านบิดเอวด้วย
+- **เลือกท่า** ฝึกวิ่ง สควอต ชกสลับ เอียงตัว ยกเข่า กระโดดตบ บิดเอว ชูแขน ก้าวข้าง หรือเต้นตามโดยสลับท่าทุก 10 วินาที
+
+ทำตามแพนด้า ท่าซ้ายขวาให้ออกสลับข้าง สควอตให้นับเมื่อยืนกลับขึ้นมา ชูแขนให้นับเมื่อลดแขนลง แต่ละครั้งได้ 2 ดาว ช่วงวิ่งและเดินจะแสดงจำนวนก้าวโดยประมาณ ท่าบิดเอวประเมินจากการหมุนของไหล่เทียบกับสะโพก จึงอาจจับท่าบิดเล็ก ๆ ไม่ได้ เสียงบอกท่าใช้เสียงอ่านไทยหรืออังกฤษในเครื่องเมื่อเบราว์เซอร์รองรับ
+
+ถ้าไม่เห็นเข่าทั้งสองข้าง เกมจะเปลี่ยนสควอตเป็นชูแขน ยกเข่าเป็นชกสลับ และก้าวข้างเป็นเอียงตัว เมื่อเห็นเข่าต่อเนื่องจะกลับไปท่าเดิมโดยเวลาเดินต่อ ในโหมดทดลองให้แตะเพื่อจำลองท่า
 
 ## วิธีเล่น
 
@@ -70,6 +90,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 - `src/main.js` จัดการหน้าจอ เสียง และการเล่น ข้อความทั้งสองภาษาอยู่ใน `src/language.js`
 - `src/tracker.js` เรียกโมเดลผ่าน Web Worker หรือประมวลผลในหน้าหลักเมื่อใช้ Worker ไม่ได้
 - `src/motion.js` จัดการกล้องและตรวจจับจังหวะ
+- `src/workout.js` จัดช่วงเวลา ตรวจท่า และนับจำนวนครั้ง
+- `src/coach.js` ท่าสาธิต เมนูฝึก และเสียงบอกท่า
 - `src/run.js` จับเวลา คำนวณความเร็ว เทอร์โบ นับดาว และประเมินพลังงาน
 - `src/music.js` สร้างเพลงต้นฉบับประจำแต่ละแผนที่ผ่าน Web Audio ในเครื่อง
 - `src/world.js` และ `src/hero.js` สร้างฉากและตัวละครสามมิติ

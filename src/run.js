@@ -3,7 +3,7 @@ export class Run {
     this.goal=goal;this.trial=trial
     this.elapsed=0;this.active=0;this.completed=false;this.distance=0;this.stars=0;this.phase=0;this.speed=0;this.spark=0
     this.reward=0;this.extra=0
-    this.item=null;this.nextItem=2.5;this.itemIndex=0;this.hits=0;this.itemStars=0;this.combo=0;this.bestCombo=0
+    this.item=null;this.nextItem=2.5;this.itemIndex=0;this.hits=0;this.exerciseStars=0;this.itemStars=0;this.combo=0;this.bestCombo=0
     this.resetPace()
   }
   resetPace(){
@@ -21,7 +21,7 @@ export class Run {
     }
     this.turbo=sprint&&this.charge>=5-1e-6
   }
-  update(dt,speed,spm,trackingGap=false){
+  update(dt,speed,spm,trackingGap=false,walk=false){
     if(this.completed)return false
     // Round time follows the full foreground frame interval, including
     // idle poses and camera gaps. Only movement uses a capped time step.
@@ -51,7 +51,7 @@ export class Run {
     if(this.turbo)this.zone='turbo'
     const base=spm==null?speed:Math.min(4.48,Math.max(1.85,.66+this.cadence*.97/60))
     this.speed=base*(this.turbo?1.35:1)
-    this.active+=step
+    if(!walk)this.active+=step
     this.phase+=step*(this.trial||spm==null?this.speed*3.18:this.cadence*Math.PI/60)
     // Split the crossing frame so stars passed before five seconds stay single.
     const normal=this.turbo?Math.min(step,Math.max(0,5-before)):step
@@ -108,7 +108,7 @@ export class Run {
     this.nextItem=this.active+4.5
     return amount
   }
-  get total(){return this.stars+4*Math.floor(this.stars/10)+this.extra+this.itemStars}
+  get total(){return this.stars+4*Math.floor(this.stars/10)+this.extra+this.itemStars+this.exerciseStars}
 }
 // NCCOR Youth Compendium 15100X, smoothed METy. Gross energy, not active calories.
 // The formula and reference population are documented in README.md.

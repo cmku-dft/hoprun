@@ -63,7 +63,8 @@ function poseData(raw,world,ratio){
   const height=mean(hip,shoulder)
   const ground=feet?Math.min(p[27].y,p[28].y):null
   const legsApart=legGap>(feet?Math.max(.91,1.36*s/size):Math.max(.64,.93*s/size))
-  const raised=[],lowered=[],reach=[],kneeUp=[]
+  const rotation=Math.atan2(p[11].z-p[12].z,s)-Math.atan2(p[23].z-p[24].z,Math.max(.04,p[24].x-p[23].x))
+  const raised=[],lowered=[],reach=[],kneeUp=[],punch=[]
   for(let i=0;i<2;i++){
     const w=p[15+i],e=p[13+i],sh=p[11+i],k=p[25+i],h=p[23+i]
     const wristY=(w.y-sh.y)/size,elbowY=(e.y-sh.y)/size
@@ -75,6 +76,8 @@ function poseData(raw,world,ratio){
     lowered[i]=!raised[i]&&((w.seen&&wristY<-.47)||(e.seen&&elbowY<-.365))
     // Screen sides match the mirrored preview. Ignore ordinary low arm swings.
     const push=w.seen&&e.seen&&wristY>-.31&&elbowY>-.30&&(w.z-sh.z)/size>.56
+    punch[i]=!!(push||(w.seen&&outside>.44&&wristY>-.48&&wristY<.44)||
+      (!w.seen&&e.seen&&elbowOut>.33&&Math.abs(elbowY)<.24))
     reach[i]=!!(push||raised[i]||(w.seen&&outside>.48&&wristY>-.56)||
       (e.seen&&elbowOut>.34&&elbowY>-.24))
     const ankleLift=feet?(p[27+i].y-p[28-i].y)/size:0
@@ -90,7 +93,7 @@ function poseData(raw,world,ratio){
   const spreadLegs=legsApart||(knees&&Math.abs(p[25].x-p[26].x)/size>.60)
   // Relaxed stance, with no requirement on foot spacing or wrist position.
   const aligned=body&&!high.every(Boolean)
-  return {body,frontFacing,knees,feet,size,rig,up,high,center,shoulder,hip,height,ground,ankle,knee,kneeHeight,arm,open,closed,legsApart,aligned,spreadLegs,raised,lowered,reach,kneeUp}
+  return {body,frontFacing,knees,feet,size,rig,up,high,center,shoulder,hip,height,ground,ankle,knee,kneeHeight,arm,open,closed,legsApart,aligned,spreadLegs,raised,lowered,reach,kneeUp,punch,rotation}
 }
 
 export class Motion {
@@ -141,13 +144,14 @@ export class Motion {
     if(!this.ready){
       const first=this.still[0]
       if(!f.aligned||(first&&Math.abs(first.height-f.height)>.19*f.size))this.still=[]
-      if(f.aligned)this.still.push({time,height:f.height,size:f.size,bend:f.rig.bend})
+      if(f.aligned)this.still.push({time,height:f.height,size:f.size,bend:f.rig.bend,hip:f.hip,center:f.center,lean:f.rig.lean,rotation:f.rotation})
       const duration=this.still.length?time-this.still[0].time:0
       this.level=Math.min(1,duration/480)
       this.action=f.aligned?'steady':'neutral'
       if(duration<480||this.still.length<3)return
       const avg=k=>this.still.reduce((n,x)=>n+x[k],0)/this.still.length
       this.base={ground:f.ground,height:avg('height'),size:avg('size'),bend:avg('bend')}
+      for(const k of ['hip','center','lean','rotation'])this.base[k]=avg(k)
       // Estimate resting noise in torso units, with a cap for players
       // who are already moving during the short calibration.
       const noise=Math.sqrt(this.still.reduce((n,x)=>n+(x.height-this.base.height)**2,0)/this.still.length)

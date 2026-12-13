@@ -376,6 +376,89 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
  #handHints i{transition:none}
  #pickup.burst #pickupScore,#pickup.burst #streak:not(:empty){animation:none}
 }
+
+/* Mode bar and exercise picker */
+#modes{display:flex;pointer-events:auto;gap:4px;padding:4px;border-radius:21px;background:#142e56;box-shadow:0 3px 0 #16294f44;min-width:min(78vw,470px)}
+#modes button{flex:1;gap:.32em;padding:.22em .78em;white-space:nowrap;min-height:clamp(37px,5.1dvh,53px);font-size:clamp(15px,2.24dvh,22px);color:white;border-radius:17px;font-weight:900}
+#modes button[aria-pressed=true]{color:#142e56;background:linear-gradient(#fff783,#ffc41a);box-shadow:inset 0 -3px #f29918}
+#modes svg{width:1.24em;height:1.24em}
+.tray{gap:min(1.65dvh,17px)}
+#heroName{top:67.2%;font-size:clamp(16px,2.8dvh,26px)}
+#panel[data-screen=quick],#panel[data-screen=adventure]{width:min(100%,530px)}
+.drillGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drillGrid button,.tourRow{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:8px}
+.drillGrid button{min-width:0;font-size:clamp(14px,2.2dvh,18px);padding:7px 5px;min-height:54px;border-radius:15px;line-height:1.12}
+.drillGrid small{display:block;font-size:.7em;color:#45648b;font-weight:700;margin-top:.22em}
+.poseIcon{width:2.1em;height:2.1em;flex:none}
+.tourRow{padding:4px 8px;background:#e5f4ff;border-radius:13px;margin:4px 0;font-weight:700;line-height:1.14;font-size:16px}
+.tourRow b{margin-left:auto;font-variant-numeric:tabular-nums}
+.tourRow small{display:block;font-size:.81em;font-weight:600;color:#416187;margin-top:.2em}
+.voiceToggle{margin:12px auto 0;min-height:40px;display:flex;gap:6px;font-size:15px;background:#d6ecff;border-radius:18px;padding:6px 15px}
+.voiceToggle b{color:#005ea5}
+#panel .voiceNote{margin:4px 0 8px;font-size:12px}
+#panel .autoNote{margin:9px 0;font-size:14px}
+#panel .repList{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:14px}
+.repList span{background:#d8eeff;padding:3px 9px;border-radius:10px}
+@media(max-aspect-ratio:82/100),(max-width:640px) and (orientation:portrait){
+ #modes{width:min(92vw,550px);gap:1px;padding:3px;border-radius:18px}
+ #modes button{font-size:clamp(12px,3.78vw,20px);padding:.3em .48em;min-height:clamp(36px,5.3dvh,56px)}
+ :lang(en) #modes button{font-size:clamp(11px,3.34vw,18px)}
+ #modes button:last-child{flex:1.18}
+ .tray{gap:1.47dvh}
+ #heroName{top:62.6%;font-size:min(5.2vw,2.6dvh)}
+ .selectHero{top:45%}
+}
+@media(max-width:400px){
+ #modes button{padding:.2em .3em;gap:.16em}
+ .drillGrid{gap:9px 7px}
+ .drillGrid button{font-size:13px;padding:6px 4px;gap:4px}
+ #panel[data-screen=quick]{padding:18px 10px 20px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #modes{position:fixed;bottom:calc(var(--board) + 13.2dvh);left:0;flex-direction:column;min-width:0;padding:3px;gap:1px;border-radius:15px}
+ #modes button{min-height:clamp(34px,10.5dvh,46px);font-size:clamp(12px,2.05vw,16px);justify-content:flex-start;padding:0 .6em;border-radius:12px}
+ #heroName{display:none}
+ .tray{gap:2.5dvh}
+}
+@media(min-aspect-ratio:83/100) and (min-height:601px) and (max-height:765px){#heroName{top:66%}}
+@media(max-height:650px) and (orientation:portrait){#heroName{display:none}}
+/* Workout cues */
+#training{position:absolute;inset:0;pointer-events:none;z-index:1}
+#lesson,#repBadge,#prepareMove{position:absolute;text-align:center;color:white;background:#112d56f5;border:2px solid white;box-shadow:0 4px 0 #16355a59;border-radius:18px}
+#lesson{top:calc(var(--top) + clamp(87px,12dvh,128px));left:50%;transform:translateX(-50%);padding:.42em .82em;line-height:1.18;font-size:clamp(15px,2.15dvh,22px);width:max-content;max-width:53vw}
+#lesson small,#lesson strong,#lesson span,#repBadge span{display:block}
+#lesson small{font-size:.76em;color:#89faff;font-weight:800}
+#lesson strong{font-size:1.28em;color:#ffe457;margin:.1em 0}
+#lesson span{font-size:.92em}
+#repBadge{top:calc(var(--top) + var(--btn) + 14px);left:var(--side);min-width:clamp(58px,10vw,108px);padding:.25em .5em .48em;line-height:1.08;font-size:clamp(13px,2dvh,19px)}
+#repBadge b{font-size:1.93em;color:#6bffbc;font-weight:1000}
+#repBadge.hit{background:#077659}
+#prepareMove{top:37%;left:50%;transform:translateX(-50%);background:#553095;padding:.33em .86em;font-size:clamp(15px,2.6dvh,24px);font-weight:800;white-space:nowrap}
+.guided #count{top:39%;font-size:min(16dvh,23vw)}
+.guided #plus{top:37%}
+.guided #prompt{top:auto;bottom:var(--bot)}
+@media(orientation:portrait){
+ #lesson{top:calc(var(--top) + clamp(88px,12.5dvh,135px));max-width:53vw;padding:.42em .55em;font-size:clamp(13px,3.55vw,21px)}
+ #repBadge{left:2vw;min-width:17vw;max-width:21vw}
+ .guided #prompt{top:auto;bottom:14%;max-width:61%;font-size:14px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #lesson{top:calc(var(--top) + var(--btn) + 6px);left:var(--side);transform:none;max-width:28vw;font-size:clamp(12px,3.5dvh,16px);padding:.36em .5em}
+ #repBadge{top:var(--top);left:calc(var(--side) + 2.45 * var(--btn));font-size:12px;display:flex;align-items:center;gap:5px;padding:4px 9px}
+ #prepareMove{top:28%;max-width:46%;font-size:14px}
+ .guided #count{top:38%;font-size:16dvh}
+}
+.routeList{max-height:45dvh;overflow:auto;scrollbar-width:thin}
+.start.workoutStart{font-size:clamp(19px,min(3.55dvh,3.29vw),36px)}
+@media(orientation:portrait){.start.workoutStart{font-size:clamp(20px,3.35dvh,34px)}}
+@media(orientation:landscape) and (max-height:600px){.start.workoutStart{font-size:min(3.1vw,21px)}}
+#panel[data-screen=adventure] h2,#panel[data-screen=quick] h2{margin:0 33px 12px;line-height:1.22;font-size:clamp(19px,5.2vw,27px)}
+@media(max-width:420px){
+ #panel[data-screen=adventure] .routeList{max-height:40dvh}
+ .tourRow{font-size:14px}
+ #panel .autoNote{font-size:13px}
+ .guided #prepareMove{top:34%;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -436,6 +519,11 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
   </div>
   <div id="heroName" aria-live="polite"></div>
   <div class="tray">
+    <nav id="modes">
+      <button data-act="free"><svg><use href="#bolt"/></svg><span></span></button>
+      <button data-act="adventure"><svg viewBox="0 0 32 32"><path fill="#67c951" stroke="#13305d" stroke-width="2.5" stroke-linejoin="round" d="M3 28L15 8L22 20L25 16L31 28Z"/><path d="M15 12V2H29L25 6L29 10H15" fill="#ff6449" stroke="#13305d" stroke-width="2.5" stroke-linejoin="round"/></svg><span></span></button>
+      <button data-act="quick"><svg viewBox="0 0 32 32"><g fill="none" stroke="#13305d" stroke-width="8" stroke-linecap="round"><path d="M8 9L8 23M24 9V23M5 16H27"/></g><path stroke="#78d7ff" stroke-width="4" stroke-linecap="round" d="M8 9V23M24 9V23M5 16H27"/></svg><span></span></button>
+    </nav>
     <div class="bar">
       <button class="tile map" data-act="map"><img id="thumb" alt=""><span><small>แผนที่</small><b id="mapName"></b></span><svg><use href="#arrow"/></svg></button>
       <button class="tile goal" data-act="goal"><svg class="chrono"><use href="#timer"/></svg><span><small>เวลาเล่น</small><b id="goalText"></b></span><svg><use href="#arrow"/></svg></button>
@@ -445,6 +533,11 @@ button:not(:disabled):active{transform:translateY(4px) scale(.97);filter:brightn
   </div>
 </section>
 <section id="game" hidden>
+  <div id="training" hidden>
+    <div id="lesson"><small id="stageName"></small><strong id="exerciseName"></strong><span id="coachHint"></span></div>
+    <div id="repBadge"><b id="repCount"></b><span id="repLabel"></span></div>
+    <div id="prepareMove" hidden></div>
+  </div>
   <div id="wind" aria-hidden="true" hidden></div>
   <div id="pace" hidden>
     <div id="mode"><svg><use href="#bolt"/></svg><b id="zone"></b></div>
@@ -78993,7 +79086,7 @@ function createRunner(id){
       ears[i].rotation.z=-side*.21
       eyes[i].scale.y=1
     }
-    const yTarget=T.MathUtils.clamp(clearance-.695,-.145,.16)+mix(rig.lift,0)
+    const yTarget=T.MathUtils.clamp(clearance-.695,rig.sitting?-.39:-.145,.16)+mix(rig.lift,0)
     vertical=T.MathUtils.lerp(vertical,yTarget,alpha)
     slide=blend(slide,rig.center*mix(.41,.23))
     root.position.y+=Math.max(clearance-.695,vertical)+.074*swing*swing*gait
@@ -79120,6 +79213,28 @@ function trailItems(){
   bird.b('#ffdf22',0,-.51,.45,.113,.437,.073)
   const group=new T.Group()
   const models={rock:rock.pack(material,false),gem:crystal.pack(material,false),bird:bird.pack(material,false)}
+  const log=pile(),pop=pile(),fruit=pile(),stone=pile()
+  for(let i=-4;i<=4;i++){
+    log.b(i%2?'#995326':'#c57930',i*.38,0,0,.41,.41,.41)
+    log.b('#ffc15e',i*.38,.15,.18,.39,.065,.087)
+    if(Math.abs(i)>=3)log.b(i%2?'#21924a':'#8ce23b',i*.43,.25,0,.53,.56,.65)
+  }
+  for(let i=-1;i<=1;i++){
+    log.b('#fff7ca',.14*i,-.34+Math.abs(i)*.13,.29,.16,.16,.14)
+    pop.b(i===0?'#ff244b':'#ff5059',0,i*.33,0,i===0?1.14:.88,.4,i===0?1:.78)
+    fruit.b('#ed2b41',0,.24*i,0,i===0?1.2:.98,.44,1)
+    stone.b('#298df0',0,-.21,i*.32,1.68,.15,.33)
+    stone.b('#505578',0,.02,i*.31,i===0?1.3:1.06,.38,.31)
+    stone.b('#a8bde8',0,.24,i*.31,i===0?1.15:.87,.15,.31)
+  }
+  pop.b('#fff7db',-.26,.2,.51,.18,.27,.04)
+  pop.b('#ff994d',0,-.56,0,.21,.22,.17)
+  pop.b('#fffbe4',0,-.83,0,.04,.44,.04)
+  fruit.b('#fff9db',-.27,.15,.52,.15,.26,.04)
+  fruit.b('#995326',0,.51,0,.12,.34,.13)
+  fruit.b('#7be135',.21,.61,0,.5,.21,.28,.4)
+  Object.assign(models,{log:log.pack(material,false),pop:pop.pack(material,false),fruit:fruit.pack(material,false),
+    stone:stone.pack(material,false),medal:star()})
   group.add(...Object.values(models))
   group.visible=false
   return {group,models}
@@ -79356,6 +79471,69 @@ function star(){
   return new T.Mesh(g,[new T.MeshBasicMaterial({color:'#ffef44'}),new T.MeshLambertMaterial({color:'#ffa713'})])
 }
 
+// Stationary exercise scenes use one batched voxel set each. Keep the
+// centre clear for the player, with the landmark behind the interactive cue.
+function stageSets(){
+  const mat=new T.MeshLambertMaterial()
+  const sets={}
+  for(const key of ['squat','lean','knees','punch','turn','jack']){
+    const prop=pile(),b=prop.b
+    for(const side of [-1,1]){
+      const x=side*2.74
+      if(key==='squat'){
+        b('#854222',x,1.89,0,.72,4.2,.67)
+        b('#c47832',x-side*.19,1.91,.32,.18,4,.09)
+        b('#ac561e',x*.77,3.44,0,1.88,.39,.53,-side*.58)
+        for(let i=0;i<4;i++){
+          b(i%2?'#238350':'#51bc30',side*(3.71-i),4.36+Math.sin(i)*.27,.12*(i%2),1.53,1.08,1.5)
+          b('#91e445',side*(3.7-i),4.95+Math.sin(i)*.27,.06+.12*(i%2),1.27,.28,1.31)
+        }
+      }else if(key==='lean'){
+        for(let i=0;i<4;i++){
+          const h=[1.57,3.3,2.17,3.75][i]
+          const xx=side*(2.24+.56*i)
+          b('#352d83',xx,h/2,-i*.32,.81,h,1.18)
+          b(i%2?'#624cdd':'#1294d4',xx,h/2,.62-i*.32,.68,h,.16)
+          b(i%2?'#a6a4ff':'#70fff7',xx-side*.16,h/2,.72-i*.32,.16,h,.13)
+          b('#98edff',xx,h,.62-i*.32,.48,.48,.17,.785)
+          b('#6956bf',xx,.21,.95-i*.32,.92,.54,.64)
+        }
+      }else if(key==='punch'){
+        for(let i=0;i<3;i++){
+          const xx=x+side*(i*.8),y=2.3+(i%2)*1.03+.18*side
+          b('#fafcff',xx,y*.5,0,.04,y,.04)
+          for(let j=-1;j<=1;j++)b(['#ffaf19','#ab57e4','#27dfdc'][i],xx,y+j*.26,0,j===0?.84:.62,.28,.64)
+          b('#fffcdc',xx-.13,y+.18,.33,.12,.19,.06)
+        }
+      }else if(key==='turn'){
+        for(let j=0;j<5;j++){
+          const xx=side*(3.15-.7*j)
+          for(let i=0;i<5;i++)b(['#ee4365','#ffc630','#78d737','#24bfff','#9946e1'][i],xx,4.19-.34*(4-j)**1.35-i*.15,-1,.70,.155,.42)
+        }
+        b('#6dd434',x,.45,.1,1.55,1.3,1.4)
+        for(let i=0;i<4;i++)b(i%2?'#ff9536':'#ff264e',x+side*(.47-i*.3),.6+i%2*.39,.86,.21,.24,.2)
+      }else if(key==='jack'){
+        for(let i=0;i<5;i++){
+          b(i>2?'#e5fbff':'#3182b4',x+side*1.3,.42+i*.81,-1,4.62-.78*i,.85,3)
+          b('#fff9ad',x+side*.19*i,1.26+i*.65,.82,.25,.25,.16,.78)
+        }
+      }
+    }
+    if(key==='knees'){
+      b('#1eade0',0,.05,0,13,.22,5.2)
+      for(let i=0;i<5;i++){
+        const x=(i%2?1:-1)*.53,z=2-i
+        b('#455473',x,.21,z,1.27,.35,.87)
+        b('#aac3de',x,.4,z,1.11,.11,.76)
+        b('#96faff',-2*x,.184,z,.73,.034,.14)
+      }
+    }
+    sets[key]=prop.pack(mat,false)
+    sets[key].visible=false
+  }
+  return sets
+}
+
 class World{
   constructor(canvas){
     const tabletDisplay=devicePixelRatio>=1.5 && (
@@ -79380,6 +79558,18 @@ class World{
     this.camera=new T.PerspectiveCamera(43,1,.15,116)
     this.items=trailItems();this.camera.add(this.items.group);scene.add(this.camera)
     this.runners=[0,1,2].map(createRunner)
+    this.sets=stageSets()
+    scene.add(...Object.values(this.sets))
+    this.guide=createRunner(2)
+    this.guide.root.traverse(node=>{node.castShadow=false;node.receiveShadow=false})
+    this.guideGroup=new T.Group()
+    this.guideGroup.add(this.guide.root)
+    for(const [r,z,color] of [[1.99,-1.48,0xffffff],[1.89,-1.47,0x154783]]){
+      const disk=new T.Mesh(new T.CircleGeometry(r,36),new T.MeshBasicMaterial({color,fog:false}))
+      disk.position.set(0,1.48,z)
+      this.guideGroup.add(disk)
+    }
+    this.camera.add(this.guideGroup)
     this.bend={value:0}
     this.terrain=new T.MeshLambertMaterial()
     this.terrain.customProgramCacheKey=()=>'groundBend'
@@ -79439,6 +79629,24 @@ class World{
     this.renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(this.maxPixels/(w*h))))
     this.renderer.setSize(w,h,false)
   }
+  instruct(t,key,aspect){
+    const group=this.guideGroup,c=this.camera,guide=this.guide
+    group.visible=!!key
+    if(!key)return
+    const depth=.66,h=2*depth*Math.tan(c.fov*Math.PI/360)
+    const diameter=Math.min(.192,aspect*.208)
+    const size=h*diameter/4.23
+    const x=aspect<.9?.87:.88,y=aspect<.9?.217:.36
+    group.position.set((x-.5)*h*aspect,(.5-y)*h-1.48*size,-depth)
+    group.scale.setScalar(size)
+    // Correct for perspective at the edge of the screen.
+    guide.root.position.set(0,0,0)
+    const run=key==='run'||key==='walk'
+    guide.pose(t*(key==='walk'?4.5:8),run?2:0,false,false,run?null:guidePose(key,t),true)
+    guide.root.position.x-=.56*aspect
+    guide.root.position.y-=.16
+    guide.root.rotation.y=-.21
+  }
   draw(t,state,picture=false){
     const {camera:c,hero,sky,renderer}=this
     const {distance:d,speed,menu,reduced,phase}=state
@@ -79453,10 +79661,12 @@ class World{
     if(!menu)c.rotation.y=-Math.atan((path(d+9)-path(d))*.035)
     c.position.x=menu?0:Math.tan(c.rotation.y)*z
     c.updateProjectionMatrix()
+    this.instruct(t,menu||picture?null:state.coach,aspect)
     hero.root.visible=!picture
-    hero.root.scale.setScalar(menu?(mobile?Math.min(.842,aspect*1.813):short?.865:.964):1)
-    hero.root.position.y=menu?(mobile?.199:short?.191:0):0
-    hero.pose(menu?t:phase,state.gap&&state.rig?1:speed,menu,reduced,state.rig,state.front)
+    hero.root.scale.setScalar(menu?(mobile?Math.min(.735,aspect*1.59):short?.835:.84):1)
+    hero.root.position.y=menu?(mobile?.57:short?.22:.36):0
+    const practice=state.trial&&state.workout&&!state.workout.running
+    hero.pose(menu?t:phase,state.gap&&state.rig?1:speed,menu,reduced,practice?guidePose(state.workout.key,t):state.rig,state.front)
     if(!menu&&!state.rig&&!state.front)hero.root.rotation.y-=Math.atan((path(d+2)-path(d))*.4)
     this.chunks.forEach((m,i)=>{
       m.position.z=d-i*12-Math.floor((d-i*12+70)/84)*84
@@ -79465,14 +79675,20 @@ class World{
     })
     sky.balloon.scale.setScalar(mobile?.47:.76);sky.balloon.position.set(-Math.min(15.8,aspect*(mobile?8.63:7.76)),(mobile?3.21:5.33)+Math.sin(t*.73)*.281,-21)
     sky.clouds.position.x=Math.sin(t*.034)*4
+    const stage=menu||picture?null:state.workout?.key
+    const stationary=stage&&stage!=='run'&&stage!=='walk'
+    for(const [key,mesh] of Object.entries(this.sets)){
+      mesh.visible=stationary&&(stage==='step'?'knees':stage==='reach'?'jack':stage)===key
+      if(mesh.visible)mesh.position.set(-c.position.x*.38,0,-3.6)
+    }
     this.stars.forEach((s,i)=>{
       let dist=7+7*i-d%7
-      s.visible=!menu&&!picture
+      s.visible=!menu&&!picture&&!stationary
       s.position.set(path(d+dist)-path(d),1.185+.161*Math.sin(t*4+i),-dist)
       s.rotation.y=.968*Math.sin(t*2.727-i*.17);s.rotation.z=Math.sin(t*3.01)*.142
     })
     const toGate=70-d%70
-    this.gate.visible=!menu&&toGate<62
+    this.gate.visible=!menu&&!stationary&&toGate<62
     this.gate.position.set(path(d+toGate)-path(d),0,-toGate)
     const q=state.spark||0
     this.burst.visible=q>0&&!menu
@@ -79486,14 +79702,18 @@ class World{
       }
       this.burst.instanceMatrix.needsUpdate=true
     }
-    const item=state.item,items=this.items
+    const item=state.cue||state.item,items=this.items
     items.group.visible=!!item&&!item.hit&&!menu&&!picture
     if(items.group.visible){
       for(const key in items.models)items.models[key].visible=key===item.kind
-      const depth=3.6+3.8*(1-item.approach)
+      const depth=.96+.79*(1-item.approach)
       const height=depth*2*Math.tan(c.fov*Math.PI/360)
       items.group.position.set((item.x-.5)*height*aspect,(.5-item.y)*height,-depth)
-      items.group.scale.setScalar(height*item.scale*(item.kind==='gem' ? .49 : .43))
+      items.group.scale.setScalar(height*item.scale*(item.kind==='medal'?.89:item.kind==='gem'?.49:.43))
+      if(state.cue&&!reduced){
+        items.group.position.y+=Math.sin(t*3.9)*height*.012
+        if(item.kind==='log'&&state.workout.detector.phase==='return')items.group.position.y+=height*.044
+      }
       items.group.rotation.set(.11,-Math.atan2(items.group.position.x,depth)+Math.sin(t*3)*.21,Math.sin(t*4)*.09)
     }
     renderer.render(this.scene,c)
@@ -79684,7 +79904,8 @@ function poseData(raw,world,ratio){
   const height=mean(hip,shoulder)
   const ground=feet?Math.min(p[27].y,p[28].y):null
   const legsApart=legGap>(feet?Math.max(.91,1.36*s/size):Math.max(.64,.93*s/size))
-  const raised=[],lowered=[],reach=[],kneeUp=[]
+  const rotation=Math.atan2(p[11].z-p[12].z,s)-Math.atan2(p[23].z-p[24].z,Math.max(.04,p[24].x-p[23].x))
+  const raised=[],lowered=[],reach=[],kneeUp=[],punch=[]
   for(let i=0;i<2;i++){
     const w=p[15+i],e=p[13+i],sh=p[11+i],k=p[25+i],h=p[23+i]
     const wristY=(w.y-sh.y)/size,elbowY=(e.y-sh.y)/size
@@ -79696,6 +79917,8 @@ function poseData(raw,world,ratio){
     lowered[i]=!raised[i]&&((w.seen&&wristY<-.47)||(e.seen&&elbowY<-.365))
     // Screen sides match the mirrored preview. Ignore ordinary low arm swings.
     const push=w.seen&&e.seen&&wristY>-.31&&elbowY>-.30&&(w.z-sh.z)/size>.56
+    punch[i]=!!(push||(w.seen&&outside>.44&&wristY>-.48&&wristY<.44)||
+      (!w.seen&&e.seen&&elbowOut>.33&&Math.abs(elbowY)<.24))
     reach[i]=!!(push||raised[i]||(w.seen&&outside>.48&&wristY>-.56)||
       (e.seen&&elbowOut>.34&&elbowY>-.24))
     const ankleLift=feet?(p[27+i].y-p[28-i].y)/size:0
@@ -79711,7 +79934,7 @@ function poseData(raw,world,ratio){
   const spreadLegs=legsApart||(knees&&Math.abs(p[25].x-p[26].x)/size>.60)
   // Relaxed stance, with no requirement on foot spacing or wrist position.
   const aligned=body&&!high.every(Boolean)
-  return {body,frontFacing,knees,feet,size,rig,up,high,center,shoulder,hip,height,ground,ankle,knee,kneeHeight,arm,open,closed,legsApart,aligned,spreadLegs,raised,lowered,reach,kneeUp}
+  return {body,frontFacing,knees,feet,size,rig,up,high,center,shoulder,hip,height,ground,ankle,knee,kneeHeight,arm,open,closed,legsApart,aligned,spreadLegs,raised,lowered,reach,kneeUp,punch,rotation}
 }
 
 class Motion {
@@ -79762,13 +79985,14 @@ class Motion {
     if(!this.ready){
       const first=this.still[0]
       if(!f.aligned||(first&&Math.abs(first.height-f.height)>.19*f.size))this.still=[]
-      if(f.aligned)this.still.push({time,height:f.height,size:f.size,bend:f.rig.bend})
+      if(f.aligned)this.still.push({time,height:f.height,size:f.size,bend:f.rig.bend,hip:f.hip,center:f.center,lean:f.rig.lean,rotation:f.rotation})
       const duration=this.still.length?time-this.still[0].time:0
       this.level=Math.min(1,duration/480)
       this.action=f.aligned?'steady':'neutral'
       if(duration<480||this.still.length<3)return
       const avg=k=>this.still.reduce((n,x)=>n+x[k],0)/this.still.length
       this.base={ground:f.ground,height:avg('height'),size:avg('size'),bend:avg('bend')}
+      for(const k of ['hip','center','lean','rotation'])this.base[k]=avg(k)
       // Estimate resting noise in torso units, with a cap for players
       // who are already moving during the short calibration.
       const noise=Math.sqrt(this.still.reduce((n,x)=>n+(x.height-this.base.height)**2,0)/this.still.length)
@@ -80002,12 +80226,172 @@ class CameraInput{
   }
 }
 
+// Exercises are keyed independently of language and camera mode.
+const drills=['run','squat','punch','lean','knees','jack','turn','reach','step','dance']
+const substitute={squat:'reach',knees:'punch',step:'lean'}
+function route(mode,choice,seconds){
+  if(mode==='free')return []
+  const plan=[]
+  function add(key,length){
+    const start=plan.at(-1)?.end||0
+    plan.push({key,start,end:start+length})
+  }
+  if(mode==='quick'){
+    if(choice!=='dance')add(choice,seconds)
+    else{
+      const beats=['reach','lean','punch','step','turn','jack']
+      for(let i=0;i<seconds/10;i++)add(beats[i%beats.length],10)
+    }
+  }else{
+    // A five-minute lap follows the 60/30/30/60/30/30/30/30 routine.
+    const laps=Math.max(1,Math.round(seconds/300)),unit=seconds/(10*laps)
+    for(let i=0;i<laps;i++){
+      add('run',2*unit)
+      add('squat',unit)
+      add('punch',unit)
+      if(seconds===300)add('run',2*unit)
+      else{add(i%2?'step':'run',unit);add('turn',unit)}
+      for(const key of ['lean','knees','jack',i===laps-1?'walk':'reach'])add(key,unit)
+    }
+  }
+  plan.at(-1).end=seconds
+  return plan
+}
+
+// A rep requires a new edge or a complete out-and-back cycle. The
+// detector receives each pose only once, regardless of render rate.
+class Reps{
+  constructor(){this.clear()}
+  clear(){
+    this.phase='ready';this.last=-1e5;this.previous=-1e5
+    this.side=0;this.candidate=0;this.armed=false
+  }
+  sample(key,m,time){
+    const f=m.frame,b=m.base,t=m.lastFrame
+    if(!f?.body||!b||!m.current(time)){this.clear();return false}
+    if(t===this.previous)return false
+    if(t-this.previous>450)this.clear()
+    this.previous=t
+    const unit=b.size
+    const drop=(b.hip-f.hip)/unit
+    const lean=f.rig.lean-b.lean
+    if(key==='jack'){
+      if(this.jacks==null)this.jacks=m.jacks
+      const hit=m.jacks>this.jacks
+      this.jacks=m.jacks
+      return hit
+    }
+    if(key==='squat'||key==='reach'){
+      const squat=key==='squat'
+      if(squat&&(!f.knees||f.open)){this.phase='ready';this.armed=false;this.candidate=0;return false}
+      const bent=squat&&f.rig.limb.every(l=>l.thigh&&l.thigh[1]>-.68)
+      const out=squat?drop>.20&&bent:f.open
+      const back=squat?drop<.115&&f.rig.limb.every(l=>l.thigh&&l.thigh[1]<-.58):f.lowered.every(Boolean)
+      if(back){
+        const hit=this.phase==='return'&&t-this.downAt>=115
+        this.phase='ready';this.armed=true;this.candidate=0
+        if(hit&&t-this.last>420){this.last=t;return true}
+      }else if(out&&this.armed){
+        if(!this.candidate)this.candidate=t
+        if(t-this.candidate>=55){
+          this.phase='return';this.armed=false;this.downAt=this.candidate
+        }
+      }else this.candidate=0
+      return false
+    }
+    let value=0,limit=1
+    if(key==='punch'){
+      const arms=f.punch
+      if(arms[0]&&arms[1])return false
+      value=arms[0]?-1:arms[1]?1:0
+    }else if(key==='knees'){
+      if(!f.knees)return false
+      value=f.high[0]!==f.high[1]&&Math.abs(f.knee)>.18?(f.high[0]?-1:1):0
+    }else if(key==='lean'){value=-lean;limit=.165}
+    else if(key==='step'){
+      if(!f.knees)return false
+      value=(f.center-b.center)/unit;limit=.32
+    }else if(key==='turn'){
+      // Compare shoulder rotation with pelvis rotation to reject side steps.
+      value=f.rotation-b.rotation;limit=.245
+      if(Math.abs(lean)>.25)return false
+    }else return false
+    const direction=Math.sign(value)
+    if(Math.abs(value)<limit*.5)this.armed=true
+    if(Math.abs(value)<limit||direction===this.side||(!this.armed&&!this.side)){
+      this.candidate=0
+      return false
+    }
+    if(this.candidate!==direction){this.candidate=direction;this.since=t}
+    if(t-this.since<(key==='punch'?0:48)||t-this.last<(key==='punch'?225:315))return false
+    this.last=t;this.side=direction;this.candidate=0;this.armed=false
+    return true
+  }
+}
+
+class Workout{
+  constructor(mode,choice,goal){
+    this.plan=route(mode,choice,goal)
+    this.index=-1;this.counts={};this.total=0;this.key='';this.detector=new Reps()
+    this.steps=0;this.totalSteps=0;this.flash=0;this.lastTap=-1e5
+  }
+  get stage(){return this.plan[this.index]}
+  get running(){return this.key==='run'||this.key==='walk'}
+  get fallback(){return this.stage.key!==this.key}
+  get next(){return this.plan[this.index+1]}
+  resolve(key){return this.upper&&substitute[key]||key}
+  resetMotion(m){
+    this.detector=new Reps()
+    this.detector.jacks=m.jacks
+    this.lastTap=-1e5
+    this.steps=0
+  }
+  select(elapsed,m,trial,now,force=false){
+    let index=Math.max(0,this.index)
+    while(index<this.plan.length-1&&elapsed>=this.plan[index].end-1e-6)index++
+    const seen=!trial&&m.current(now)&&m.frame?.body
+    if(seen){
+      const upper=!m.frame.knees
+      if(this.upper==null||force)this.upper=upper
+      if(this.wantUpper!==upper){this.wantUpper=upper;this.since=now}
+      if(now-this.since>1200)this.upper=upper
+    }else this.since=now
+    const key=this.resolve(this.plan[index].key)
+    if(!force&&index===this.index&&key===this.key)return false
+    if(index!==this.index)this.stageCount=0
+    this.index=index;this.key=key
+    this.resetMotion(m)
+    this.flash=0;this.tick=0
+    return true
+  }
+  score(run,m,now,tap){
+    let hit=false
+    if(this.running){
+      if(run.speed){
+        this.steps+=run.phase-this.oldPhase
+        const steps=Math.floor(this.steps/Math.PI)
+        if(steps){this.steps-=steps*Math.PI;this.stageCount+=steps;this.totalSteps+=steps}
+      }
+      return false
+    }
+    if(run.trial){
+      if(tap>this.lastTap&&tap>=0&&tap-this.lastTap>=320){this.lastTap=tap;hit=true}
+    }else hit=this.detector.sample(this.key,m,now)
+    if(!hit)return false
+    this.stageCount++;this.total++
+    this.counts[this.key]=(this.counts[this.key]||0)+1
+    this.flash=now+460
+    run.exerciseStars+=2;run.reward=2;run.spark=1
+    return true
+  }
+}
+
 class Run {
   constructor(goal,trial){
     this.goal=goal;this.trial=trial
     this.elapsed=0;this.active=0;this.completed=false;this.distance=0;this.stars=0;this.phase=0;this.speed=0;this.spark=0
     this.reward=0;this.extra=0
-    this.item=null;this.nextItem=2.5;this.itemIndex=0;this.hits=0;this.itemStars=0;this.combo=0;this.bestCombo=0
+    this.item=null;this.nextItem=2.5;this.itemIndex=0;this.hits=0;this.exerciseStars=0;this.itemStars=0;this.combo=0;this.bestCombo=0
     this.resetPace()
   }
   resetPace(){
@@ -80025,7 +80409,7 @@ class Run {
     }
     this.turbo=sprint&&this.charge>=5-1e-6
   }
-  update(dt,speed,spm,trackingGap=false){
+  update(dt,speed,spm,trackingGap=false,walk=false){
     if(this.completed)return false
     // Round time follows the full foreground frame interval, including
     // idle poses and camera gaps. Only movement uses a capped time step.
@@ -80055,7 +80439,7 @@ class Run {
     if(this.turbo)this.zone='turbo'
     const base=spm==null?speed:Math.min(4.48,Math.max(1.85,.66+this.cadence*.97/60))
     this.speed=base*(this.turbo?1.35:1)
-    this.active+=step
+    if(!walk)this.active+=step
     this.phase+=step*(this.trial||spm==null?this.speed*3.18:this.cadence*Math.PI/60)
     // Split the crossing frame so stars passed before five seconds stay single.
     const normal=this.turbo?Math.min(step,Math.max(0,5-before)):step
@@ -80112,7 +80496,7 @@ class Run {
     this.nextItem=this.active+4.5
     return amount
   }
-  get total(){return this.stars+4*Math.floor(this.stars/10)+this.extra+this.itemStars}
+  get total(){return this.stars+4*Math.floor(this.stars/10)+this.extra+this.itemStars+this.exerciseStars}
 }
 // NCCOR Youth Compendium 15100X, smoothed METy. Gross energy, not active calories.
 // The formula and reference population are documented in README.md.
@@ -80222,6 +80606,11 @@ class Music {
 
 const copyBook={
   th:{
+    modes:['วิ่งอิสระ','ผจญภัย','เลือกท่า'],modeLabel:'โหมดเล่น',chooseDrill:'เลือกท่าฝึก',adventure:'ผจญภัย',quick:'ฝึกเฉพาะท่า',go:'เริ่มเล่น',
+    moves:{run:'วิ่งอยู่กับที่',squat:'สควอต',punch:'ชกสลับ',lean:'เอียงตัว',knees:'ยกเข่า',jack:'กระโดดตบ',turn:'บิดเอว',reach:'ชูแขน',step:'ก้าวข้าง',dance:'เต้นตาม',walk:'เดินผ่อนคลาย'},
+    scenes:{run:'ทางวิ่งในป่า',squat:'อุโมงค์กิ่งไม้',punch:'ปาร์ตี้ลูกโป่ง',lean:'ถ้ำคริสตัล',knees:'ข้ามลำธาร',jack:'ภูเขาดาว',turn:'สวนสายรุ้ง',reach:'เก็บดาว',step:'ทางข้ามหิน',walk:'ทางกลับบ้าน'},
+    cues:{run:'วิ่งเบา ๆ ตามจังหวะ',squat:'ย่อตัวแล้วลุกขึ้น',punch:'ชกลูกโป่งซ้ายขวา',lean:'เอียงซ้ายขวาเก็บเพชร',knees:'ยกเข่าซ้ายขวาสลับกัน',jack:'กระโดดกางขา ชูแขนแล้วหุบ',turn:'บิดลำตัวซ้ายขวาเบา ๆ',reach:'ชูสองแขนแล้วลดลง',step:'ก้าวซ้ายขวาสลับกัน',dance:'เปลี่ยนท่าตามเพื่อน',walk:'เดินอยู่กับที่ช้า ๆ'},
+    autoMove:'ถ้าไม่เห็นเข่า เกมจะเปลี่ยนเป็นท่าช่วงบนให้เอง',needKnees:'ให้เห็นเข่า',upperOK:'ช่วงบนได้',nextMove:'ต่อไป',stage:'ด่าน',reps:'ครั้ง',stepsUnit:'ก้าว',stand:'ลุกขึ้น',down:'ลดแขน',switchSide:'สลับข้าง',altMove:'ปรับเป็นท่าช่วงบน',tapRep:'แตะทำท่า',coachVoice:'เสียงบอกท่า',voiceHint:'ใช้เสียงอ่านในเครื่องถ้ามี',routeTitle:'เส้นทางผจญภัย',chooseRoute:'เลือกเส้นทางนี้',rounds:'รอบ',voiceOn:'เปิด',voiceOff:'ปิด',doneMoves:'ท่าที่ทำได้',watchMe:'ทำตามเพื่อน',
     upper:'ช่วงบน',knees:'เห็นเข่า',full:'เต็มตัว',align:'จัดตำแหน่ง',combo:'คอมโบ',bestCombo:'คอมโบสูงสุด',
     lower:'ลดแขนลง',items:'ไอเทม',itemBonus:'ดาวโบนัส',
     liftLeg:['ยกเข่าซ้าย','ยกเข่าขวา'],rock:['ชกซ้าย','ชกขวา'],gem:['แตะซ้าย','แตะขวา'],bird:['รับของซ้าย','รับของขวา'],tapItem:'แตะเลย!',
@@ -80234,7 +80623,7 @@ const copyBook={
     preview:'ซ่อนหรือแสดงภาพกล้อง',close:'ปิด',lang:'English',chooseMap:'เลือกแผนที่',chooseTime:'เลือกระยะเวลาเล่น',
     timerHint:'เวลาเดินต่อหลังนับถอยหลัง แม้กล้องจับท่าหลุด กดพักเพื่อหยุดเวลา',records:'ผลงานบนเครื่องนี้',tours:'รอบที่วิ่งจบ',
     duration:'เวลาเล่นรวม',local:'รวมทุกคนที่ใช้เบราว์เซอร์นี้ เฉพาะโหมดกล้อง',return:'กลับไปเล่น',gotIt:'เข้าใจแล้ว',
-    steps:['เลือกตัวละคร แผนที่ และเวลา แล้วกดเริ่มวิ่ง เวลาเดินต่อเนื่องหลังนับถอยหลัง','ตั้งเครื่องให้นิ่ง หันเข้ากล้อง ให้เห็นตั้งแต่หัวถึงสะโพก แล้วยืนนิ่งสักครู่','วิ่งอยู่กับที่หรือเด้งตัวขึ้นลงเบา ๆ เป็นจังหวะ เก็บดาวอัตโนมัติ ผ่านซุ้มได้โบนัสอีก 4 ดวง','ดูความถี่ก้าวโดยประมาณที่มุมซ้าย สปรินต์ให้ครบ 5 วินาทีเพื่อเข้าเทอร์โบ ได้ดาวสองเท่า ถ้าชะลอไม่เกิน 0.6 วินาที แถบจะค้างไว้','กระโดดตบ เริ่มจากแขนลง กระโดดกางขาพร้อมยกสองแขน แล้วลดแขนกลับข้างตัว ให้กล้องเห็นศอกทั้งสองข้าง เวลาเดินต่อระหว่างกระโดดตบ','ชกหินกลางอากาศ แตะเพชร หรือรับของจากนก ยื่นมือหรือยกเข่าสูงด้านเดียวกับไอเทมก่อนวงแหวนหมด เก็บติดกันได้คอมโบ พลาดแล้วไม่เสียดาว','กดดูกระจกเพื่อดูท่าจากด้านหน้า โหมดทดลองให้แตะไอเทมบนจอ'],
+    steps:['วิ่งอิสระเพื่อเล่นแบบเดิม ผจญภัยเพื่อสลับท่าตามด่าน หรือเลือกท่าเพื่อฝึกท่าเดียว แต่ละครั้งที่ทำท่าครบได้ 2 ดาว ถ้าไม่เห็นเข่า เกมจะปรับท่าให้เอง','เลือกตัวละคร แผนที่ และเวลา แล้วกดเริ่มวิ่ง เวลาเดินต่อเนื่องหลังนับถอยหลัง','ตั้งเครื่องให้นิ่ง หันเข้ากล้อง ให้เห็นตั้งแต่หัวถึงสะโพก แล้วยืนนิ่งสักครู่','วิ่งอยู่กับที่หรือเด้งตัวขึ้นลงเบา ๆ เป็นจังหวะ เก็บดาวอัตโนมัติ ผ่านซุ้มได้โบนัสอีก 4 ดวง','ดูความถี่ก้าวโดยประมาณที่มุมซ้าย สปรินต์ให้ครบ 5 วินาทีเพื่อเข้าเทอร์โบ ได้ดาวสองเท่า ถ้าชะลอไม่เกิน 0.6 วินาที แถบจะค้างไว้','กระโดดตบ เริ่มจากแขนลง กระโดดกางขาพร้อมยกสองแขน แล้วลดแขนกลับข้างตัว ให้กล้องเห็นศอกทั้งสองข้าง เวลาเดินต่อระหว่างกระโดดตบ','ชกหินกลางอากาศ แตะเพชร หรือรับของจากนก ยื่นมือหรือยกเข่าสูงด้านเดียวกับไอเทมก่อนวงแหวนหมด เก็บติดกันได้คอมโบ พลาดแล้วไม่เสียดาว','กดดูกระจกเพื่อดูท่าจากด้านหน้า โหมดทดลองให้แตะไอเทมบนจอ'],
     privacy:'ภาพประมวลผลในเครื่อง ไม่บันทึกวิดีโอหรือเสียง เล่นทีละคนในพื้นที่โล่งโดยมีผู้ใหญ่ดูแล',
     getReady:'เตรียมตัววิ่ง',againReady:'พร้อมวิ่งต่อไหม',camera:'กำลังเปิดกล้องหน้า…',loading:'กำลังโหลดตัวตรวจจับท่า (ครั้งแรกประมาณ 21 MB)…',
     guide:'หันเข้ากล้อง ให้เห็นหัวถึงสะโพก แล้วยืนนิ่งสักครู่',privacyShort:'เว้นที่ว่างสำหรับกางแขน • ภาพอยู่ในเครื่องเท่านั้น',
@@ -80254,6 +80643,11 @@ const copyBook={
     jack:'กระโดดตบ',front:'ดูกระจก',rear:'ดูด้านหลัง',calibrate:'จับท่าได้แล้ว!',wait:'กำลังหาตำแหน่ง…',switch:'เปลี่ยนมุมมอง'
   },
   en:{
+    modes:['Free Run','Adventure','Quick Exercise'],modeLabel:'Game mode',chooseDrill:'Pick an exercise',adventure:'Adventure',quick:'Quick Exercise',go:'Start',
+    moves:{run:'Run in place',squat:'Squats',punch:'Punches',lean:'Side bends',knees:'High knees',jack:'Jumping jacks',turn:'Twists',reach:'Arm raises',step:'Side steps',dance:'Dance',walk:'Cool down'},
+    scenes:{run:'Forest run',squat:'Branch tunnel',punch:'Balloon party',lean:'Crystal cave',knees:'River crossing',jack:'Star mountain',turn:'Rainbow garden',reach:'Star hunt',step:'Stepping stones',walk:'Home stretch'},
+    cues:{run:'Jog in place',squat:'Squat, then stand up',punch:'Punch left and right',lean:'Lean left and right',knees:'Lift each knee in turn',jack:'Jump out, arms up, then close',turn:'Turn gently left and right',reach:'Raise both arms, then lower',step:'Step left and right',dance:'Follow your friend',walk:'Walk slowly in place'},
+    autoMove:'If your knees go out of view, the game switches to an upper body move.',needKnees:'Show knees',upperOK:'Upper body OK',nextMove:'Next',stage:'Stage',reps:'reps',stepsUnit:'steps',stand:'Stand up',down:'Arms down',switchSide:'Switch sides',altMove:'Upper body swap',tapRep:'Tap to move',coachVoice:'Voice cues',voiceHint:'Uses an on-device voice when available',routeTitle:'Adventure trail',chooseRoute:'Choose this trail',rounds:'laps',voiceOn:'On',voiceOff:'Off',doneMoves:'Your moves',watchMe:'Follow along',
     upper:'Upper body',knees:'Knees',full:'Full body',align:'Get in view',combo:'Combo',bestCombo:'Best combo',
     lower:'Arms down',items:'Items',itemBonus:'bonus stars',
     liftLeg:['Left knee','Right knee'],rock:['Punch left','Punch right'],gem:['Reach left','Reach right'],bird:['Catch left','Catch right'],tapItem:'Tap me!',
@@ -80266,7 +80660,7 @@ const copyBook={
     preview:'Hide or show the camera preview',close:'Close',lang:'เปลี่ยนเป็นภาษาไทย',chooseMap:'Choose a map',chooseTime:'Choose your play time',
     timerHint:'The timer runs after the countdown, even if tracking drops. Tap Pause to stop the clock.',records:'On this device',tours:'Finished runs',
     duration:'Total play time',local:'All camera runs in this browser are combined.',return:'Back to the game',gotIt:'Got it',
-    steps:['Pick a character, map and time. Tap Start run.','Prop up the screen. Face the camera with your head and hips in view. Stand still for a moment.','Jog in place or gently bounce up and down in rhythm. Collect stars as you go. Each gate gives 4 extra stars.','SPM estimates steps per minute. Sprint for 5 seconds for Turbo speed and double stars. A dip of up to 0.6 seconds saves your charge.','Start with arms down. Jump with legs apart and both arms up, then lower your arms. Keep elbows visible. The clock keeps running during jacks.','Punch rocks, reach for gems or catch a delivery from a bird. Extend a hand or lift a knee high on the same side as the item before the ring runs out. Chain catches for a combo. Misses cost no stars.','Tap Mirror for a front view. In practice mode, tap the floating item.'],
+    steps:['Choose Free Run, follow the Adventure trail or pick a Quick Exercise. Each completed rep earns 2 stars. The game adapts if your knees leave the frame.','Pick a character, map and time. Tap Start run.','Prop up the screen. Face the camera with your head and hips in view. Stand still for a moment.','Jog in place or gently bounce up and down in rhythm. Collect stars as you go. Each gate gives 4 extra stars.','SPM estimates steps per minute. Sprint for 5 seconds for Turbo speed and double stars. A dip of up to 0.6 seconds saves your charge.','Start with arms down. Jump with legs apart and both arms up, then lower your arms. Keep elbows visible. The clock keeps running during jacks.','Punch rocks, reach for gems or catch a delivery from a bird. Extend a hand or lift a knee high on the same side as the item before the ring runs out. Chain catches for a combo. Misses cost no stars.','Tap Mirror for a front view. In practice mode, tap the floating item.'],
     privacy:'Video stays on this device. No recording or microphone. Play one at a time in a clear space with an adult nearby.',
     getReady:'Get ready',againReady:'Ready to resume?',camera:'Opening front camera…',loading:'Loading pose tracking (about 21 MB on first use)…',
     guide:'Face the camera with your head and hips in view. Stand still for a moment.',privacyShort:'Leave room to stretch. Video stays on this device.',
@@ -80287,6 +80681,144 @@ const copyBook={
   }
 }
 
+// Joint directions for a front-facing instructor, in the same rig as the player.
+function guidePose(key,t){
+  const beat=t*Math.PI*(key==='punch'?1.55:key==='jack'?1.4:1)
+  const s=Math.sin(beat),rise=.5-.5*Math.cos(beat),squat=key==='squat'?rise:0
+  const jack=key==='jack'?rise:0,raise=key==='reach'?rise:jack
+  const turn=key==='turn'?s:0,lean=key==='lean'?s:0
+  const travel=key==='step'?s:0
+  const limb=[-1,1].map(side=>{
+    const kick=key==='knees'?Math.max(0,side*s):0
+    const punch=key==='punch'?Math.max(0,side*s):0
+    const theta=raise*2.86+.15
+    const elbow=[side*.09,-.6+.98*raise+.56*punch+.8*squat+.86*Math.abs(turn),.06+.77*punch+.67*squat+.42*Math.abs(turn)]
+    return {
+      arm:[side*(Math.sin(theta)+punch*.58+Math.abs(turn)*.21),-Math.cos(theta)+.93*punch+.82*squat+.56*Math.abs(turn),punch*.57+.49*squat+.33*Math.abs(turn)],
+      elbow,palm:elbow,
+      thigh:[side*(jack*.62+.12*squat)+travel*.32,-.84+.76*kick+.55*squat,.96*kick+.83*squat],
+      shin:[side*jack*.65+travel*.24,-.84,-.78*squat-.16*kick],
+      foot:[0,0,1]
+    }
+  })
+  return {limb,sitting:key==='squat',reach:[true,true],kneeUp:[true,true],spread:true,lean:-lean*.38,bend:squat*.23,
+    twist:turn*.56,turn:-turn*.35,roll:-lean*.2,center:travel*.83,lift:jack*.26}
+}
+const poses={
+  run:'M5 15L12 10L20 15L28 10M12 10L15 21L8 29M15 21L22 20L26 28',
+  squat:'M7 11L16 11L28 13M16 11L11 21L23 21L21 29M11 21L8 29',
+  punch:'M6 9L8 16L15 12L29 12M15 12L15 21L8 29M15 21L24 29',
+  lean:'M4 21L8 13L18 9L23 4M8 13L16 21L9 29M16 21L24 29',
+  knees:'M6 17L15 11L23 16M15 11L15 21L12 29M15 21L23 17L25 24',
+  jack:'M5 5L16 14L27 5M16 14V20L6 29M16 20L26 29',
+  turn:'M6 12L15 13L25 17M15 13L17 21L10 29M17 21L24 29M23 5L28 9L23 11',
+  reach:'M8 4L8 11L16 14L24 11V4M16 14V21L13 29M16 21L19 29',
+  step:'M4 13H27M13 13L13 21L9 29M13 21L27 29',
+  dance:'M4 14L13 12L26 5M13 12L17 21L10 29M17 21L25 24L27 19',
+  walk:'M7 18L16 11L24 18M16 11V21L8 29M16 21L23 29'
+}
+function poseIcon(key){
+  const x={lean:7,run:11,step:13,dance:12,squat:18}[key]||16
+  const color=['#1766bd','#753eb4','#cb3860','#047d78'][Math.max(0,drills.indexOf(key))%4]
+  return '<svg class="poseIcon" viewBox="-3 -3 38 38" aria-hidden="true"><rect x="-3" y="-3" width="38" height="38" rx="10" fill="'+color+'"/><path d="'+poses[key]+'" fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+x+'" cy="5" r="4" fill="#ffde49"/></svg>'
+}
+function stopVoice(){
+  try{window.speechSynthesis?.cancel()}catch{}
+}
+function sayMove(key,next=false){
+  if(!prefs.voice)return
+  try{
+    const synth=window.speechSynthesis
+    if(!synth)return
+    const voice=synth.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith(prefs.language))
+    if(!voice)return
+    stopVoice()
+    const line=new SpeechSynthesisUtterance((next?tr('nextMove')+' ':'')+tr('cues')[key])
+    line.lang=voice.lang;line.voice=voice;line.rate=1.03
+    synth.speak(line)
+  }catch{}
+}
+function modeBar(){
+  $('modes').setAttribute('aria-label',tr('modeLabel'))
+  Array.from($('modes').children).forEach((el,i)=>{
+    el.querySelector('span').textContent=tr('modes')[i]
+    el.setAttribute('aria-pressed',String(el.dataset.act===prefs.mode))
+  })
+  const title=prefs.mode==='free'?tr('start'):prefs.mode==='quick'?tr('moves')[prefs.drill]:tr('go')+' • '+tr('adventure')
+  qs('.start').innerHTML=icon('camera')+title
+  qs('.start').classList.toggle('workoutStart',prefs.mode!=='free')
+}
+function voiceButton(){
+  return button('voice',icon('audio')+tr('coachVoice')+' <b>'+tr(prefs.voice?'voiceOn':'voiceOff')+'</b>','voiceToggle')+'<p class="sub voiceNote">'+tr('voiceHint')+'</p>'
+}
+function pickMode(mode){
+  if(mode==='free'){prefs.mode=mode;return sync()}
+  const note='<p class="autoNote">'+tr('autoMove')+'</p>'
+  if(mode==='quick'){
+    const menu=drills.map(key=>button('drill-'+key,poseIcon(key)+'<span>'+tr('moves')[key]+'<small>'+tr(substitute[key]?'needKnees':'upperOK')+'</small></span>','option'+(prefs.drill===key&&prefs.mode==='quick'?' active':''))).join('')
+    dialog(mode,tr('chooseDrill'),'<div class="drillGrid">'+menu+'</div>'+note+voiceButton())
+  }else{
+    const plan=route(mode,null,prefs.minutes*60)
+    const rows=plan.map(({key,start,end})=>'<div class="tourRow">'+poseIcon(key)+'<span>'+tr('scenes')[key]+'<small>'+tr('moves')[key]+'</small></span><b>'+clock(end-start)+'</b></div>').join('')
+    dialog(mode,tr('routeTitle')+' · '+prefs.minutes+' '+tr('min'),'<div class="routeList">'+rows+'</div>'+note+voiceButton()+button('selectTour',tr('chooseRoute')))
+  }
+}
+function setStage(now,force=false){
+  const w=session.workout,m=cam.motion
+  if(!w||!w.select(session.elapsed,m,session.trial,now,force))return
+  session.resetPace();session.cancelItem()
+  show('pickup',false);show('handHints',false);show('wind',false)
+  if(!session.trial)m.beginRun()
+  lastTap=-1e4
+  session.jackMark=m.jacks
+  session.coach=w.key
+  session.cue=null
+  show('prepareMove',false);show('prompt',false)
+  if(w.spoken!==w.key||force)sayMove(w.key)
+  w.spoken=''
+}
+function workoutHud(now){
+  const w=session.workout
+  if(!w)return
+  const seconds=Math.ceil(w.stage.end-session.elapsed)
+  const previewNext=screen==='run'&&seconds<=3&&w.next
+  const count=screen==='count'
+  const key=w.key
+  const label=w.plan.length>1?tr('stage')+' '+(w.index+1)+'/'+w.plan.length:tr('quick')
+  txt('stageName',label+' · '+clock(Math.max(0,seconds)))
+  txt('exerciseName',tr('moves')[key])
+  let hint=tr('cues')[key]
+  if(w.detector.phase==='return')hint=tr(key==='squat'?'stand':'down')
+  else if(!session.trial&&session.view==='align')hint=tr('find')
+  else if(w.fallback)hint=tr('altMove')+' · '+hint
+  txt('coachHint',hint)
+  txt('repCount',w.stageCount)
+  txt('repLabel',tr(w.running?'stepsUnit':'reps'))
+  $('repBadge').classList.toggle('hit',now<w.flash)
+  show('prepareMove',!!previewNext)
+  if(previewNext)show('plus',false)
+  show('pace',false);show('moves',!session.trial&&!count)
+  show('totalJacks',false)
+  show('prompt',false)
+  if(previewNext){
+    const next=w.resolve(w.next.key)
+    txt('prepareMove',tr('nextMove')+'  '+tr('moves')[next]+'  ·  '+seconds)
+    session.coach=next
+    if(w.spoken!==next){sayMove(next,true);w.spoken=next}
+    if(w.tick!==seconds){sound([690],.06);w.tick=seconds}
+  }else session.coach=key
+  if(session.trial)txt('tap',w.running?tr(session.speed?'more':'tap'):tr('tapRep'))
+  if(!w.running&&!count&&now>=w.flash){
+    const single=['squat','jack','reach'].includes(key)
+    if(single&&previewNext){session.cue=null;return}
+    const side=w.detector.side?-w.detector.side:w.stageCount%2?1:-1
+    const kind={squat:'log',punch:'pop',turn:'fruit',lean:'gem',knees:'stone',step:'stone'}[key]||'medal'
+    session.cue={kind,x:single?.5:.5+side*.31,y:single?.442:(key==='knees'||key==='step'?.62:.5),
+      approach:1,scale:Math.min(.132,.19*innerWidth/innerHeight)}
+  }else session.cue=null
+}
+
+
 
 
 
@@ -80300,9 +80832,11 @@ const pad=n=>String(n).padStart(2,'0'),clock=sec=>pad(Math.floor(sec/60))+':'+pa
 const readLocal=(key,d)=>{try{return JSON.parse(localStorage.getItem('hoprun.v1.'+key))??d}catch{return d}}
 const saveLocal=(key,data)=>{try{localStorage.setItem('hoprun.v1.'+key,JSON.stringify(data))}catch{}}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-let prefs={place:0,animal:0,minutes:3,sound:true,music:true,language:"th",front:false,...readLocal('settings',{})}
+let prefs={mode:'free',drill:'squat',voice:true,place:0,animal:0,minutes:3,sound:true,music:true,language:"th",front:false,...readLocal('settings',{})}
 const choices=[1,3,5,10,15,20]
 if(prefs.language!=='en')prefs.language='th'
+if(!['free','adventure','quick'].includes(prefs.mode))prefs.mode='free'
+if(!drills.includes(prefs.drill))prefs.drill='squat'
 let words=copyBook[prefs.language]
 const tr=key=>words[key]
 const mapTitle=()=>tr('place')[prefs.place]
@@ -80321,7 +80855,7 @@ function localize(){
   setLabel('#view',tr('route'))
   qs('.map small').textContent=tr('map')
   qs('.goal small').textContent=tr('goal')
-  qs('.start').innerHTML=icon('camera')+tr('start')
+  modeBar()
   qs('.demo').innerHTML=icon('gamepad')+tr('demo')
   qs('#totalJacks span').textContent=tr('jack')
   txt('tap',tr('tap'))
@@ -80420,7 +80954,11 @@ function options(which){
 }
 function start(trial){
   session=new Run(prefs.minutes*60,trial);session.reduced=reduced
-  session.jacks=0;session.front=!trial&&prefs.front===true
+  session.workout=prefs.mode==='free'?null:new Workout(prefs.mode,prefs.drill,session.goal)
+  session.jacks=0;session.front=session.workout?true:!trial&&prefs.front===true
+  if(session.workout){
+    try{window.speechSynthesis?.getVoices()}catch{}
+  }
   if(trial)countdown()
   else setup(false)
 }
@@ -80465,6 +81003,9 @@ function countdown(){
   qs('#totalJacks b').textContent=session.jacks
   session.rig=cam.motion.rig
   show('count');screen='count';lastCount=0;lastTap=-1e4
+  show('training',!!session.workout);show('totalJacks',!session.workout)
+  $('game').classList.toggle('guided',!!session.workout)
+  setStage(performance.now(),true);workoutHud(performance.now())
   startAt=performance.now()+3000
   session.speed=0;session.spark=0;hud()
   requestWake()
@@ -80478,6 +81019,8 @@ function requestWake(){
 }
 function release(){
   stopMusic()
+  if(session?.workout){stopVoice();session.coach=null;session.cue=null}
+  show('training',false)
   show('wind',false);show('pace',false)
   session?.resetPace();session?.cancelItem();show('pickup',false);show('handHints',false)
   if(watch){watch.release().catch(()=>{});watch=null}
@@ -80488,14 +81031,17 @@ function pause(){
   screen='paused';show('game');show('home',false)
   show('count',false);show('tap',false);show('prompt',false)
   session.rig=null
-  dialog('paused',tr('break'),summary()+button('music',icon('note')+tr(prefs.music?'musicOff':'musicOn'),'link musicLink')+button('resume',icon('play')+tr('resume'))+button('end',tr('end'),'link'),false)
+  dialog('paused',tr('break'),summary()+(session.workout?voiceButton():'')+button('music',icon('note')+tr(prefs.music?'musicOff':'musicOn'),'link musicLink')+button('resume',icon('play')+tr('resume'))+button('end',tr('end'),'link'),false)
 }
 function summary(){
-  const detected=session.trial?'':'<div class="bonusLine">'+tr('runTime')+' '+clock(session.active)+'</div>'
-  const jacks=session.trial?'':'<div><small>'+tr('jack')+'</small><strong>'+session.jacks+'</strong></div>'
+  const detected=session.trial||session.workout&&!session.active?'':'<div class="bonusLine">'+tr('runTime')+' '+clock(session.active)+'</div>'
+  const w=session.workout
+  const breakdown=w?.total?'<div class="repList">'+Object.entries(w.counts).map(([key,n])=>'<span>'+tr('moves')[key]+' ×'+n+'</span>').join('')+'</div>':''
+  const onlyRun=w?.plan.length===1&&w.plan[0].key==='run'
+  const jacks=w?'<div><small>'+tr(onlyRun?'stepsUnit':'reps')+'</small><strong>'+(onlyRun?w.totalSteps:w.total)+'</strong></div>':session.trial?'':'<div><small>'+tr('jack')+'</small><strong>'+session.jacks+'</strong></div>'
   const combo=session.bestCombo>1?'<div class="bonusLine combo">'+tr('bestCombo')+' ×'+session.bestCombo+'</div>':''
   const items=session.hits?'<div class="bonusLine">'+tr('items')+' '+session.hits+' · '+tr('itemBonus')+' +'+session.itemStars+icon('star')+'</div>':''
-  return '<div class="stats"><div><small>'+tr('playTime')+'</small><strong>'+clock(session.elapsed)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'+detected+items+combo
+  return '<div class="stats"><div><small>'+tr('playTime')+'</small><strong>'+clock(session.elapsed)+'</strong></div><div><small>'+tr('score')+'</small><strong>'+icon('star')+session.total+'</strong></div>'+jacks+'</div>'+detected+breakdown+items+combo
 }
 function finish(){
   release();cam.stop();detach()
@@ -80665,6 +81211,19 @@ document.addEventListener('click',e=>{
   else if(e.target===$('modal'))closeDialog()
 })
 function action(a){
+  if(['free','adventure','quick'].includes(a)){audioOn();return pickMode(a)}
+  if(a==='voice'){
+    prefs.voice=!prefs.voice
+    if(!prefs.voice)stopVoice()
+    else sayMove(session?.workout?.key||(prefs.drill==='dance'?'reach':prefs.drill))
+    qs('.voiceToggle b').textContent=tr(prefs.voice?'voiceOn':'voiceOff')
+    saveLocal('settings',prefs);return
+  }
+  if(a==='selectTour'||a.startsWith('drill-')){
+    prefs.mode=a==='selectTour'?'adventure':'quick'
+    if(prefs.mode==='quick')prefs.drill=a.slice(6)
+    hideDialog();return sync()
+  }
   if(a==='collect'){
     if(screen==='run'&&session?.trial&&session.collect(performance.now()))itemSound(session.item.kind)
     return
@@ -80675,7 +81234,8 @@ function action(a){
     return sync()
   }
   if(a==='mirror'&&session&&!session.trial){
-    session.front=prefs.front=!session.front
+    session.front=!session.front
+    if(!session.workout)prefs.front=session.front
     saveLocal('settings',prefs);viewLabel()
     return
   }
@@ -80737,26 +81297,37 @@ function update(now,dt){
     $('status').classList.toggle('ready',!!motion.frame?.aligned)
     if(motion.ready&&motion.current(now))countdown()
   }else if(screen==='count'){
+    setStage(now);workoutHud(now)
     let n=Math.max(0,Math.ceil((startAt-now)/1000))
     if(n!==lastCount){txt('count',n);sound([n===0?1000:610],.129);lastCount=n}
     if(!n){
       show('count',false);screen='run';show('tap',session.trial)
-      show('moves',!session.trial);show('pace');paceHud()
+      show('moves',!session.trial);show('pace',!session.workout);paceHud()
       session.jackMark=motion.jacks
       motion.beginRun()
     }
   }else if(screen==='run'){
-    const speed=session.trial?(now-lastTap<Math.min(880,Math.max(510,84000/tapRate))?1:0):motion.velocity(now)
+    const w=session.workout
+    setStage(now)
+    if(w){
+      w.oldPhase=session.phase
+      if(session.rig)session.rig.sitting=w.key==='squat'
+    }
+    const speed=w&&!w.running?0:session.trial?(now-lastTap<Math.min(880,Math.max(510,84000/tapRate))?1:0):motion.velocity(now)
     const trackingGap=!session.trial&&(!motion.frame?.body||!motion.current(now))&&now-motion.lastRun<950
-    if(session.update(dt,speed,session.trial?tapRate:motion.pace*60,trackingGap))reward()
-    itemHud(now,motion)
+    const walk=w?.key==='walk'
+    const spm=session.trial?tapRate:motion.pace*60
+    if(session.update(dt,speed,walk?Math.min(110,spm):spm,trackingGap,walk))reward()
+    if(!w||w.running&&w.key!=='walk')itemHud(now,motion)
+    if(w&&w.score(session,motion,now,lastTap))reward()
     paceHud()
     if(prefs.music&&context?.state==='running'){
       music??=new Music(context,prefs.place)
       music.tick(session.zone)
     }
     hud()
-    if(session.trial)txt('tap',tr(speed?'more':'tap'))
+    if(w)workoutHud(now)
+    else if(session.trial)txt('tap',tr(speed?'more':'tap'))
     else{
       if(motion.jacks>session.jackMark){
         session.jacks+=motion.jacks-session.jackMark;session.jackMark=motion.jacks

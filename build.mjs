@@ -10,7 +10,7 @@ for(let [family,folder,face,weights] of [['Nunito','@fontsource-variable/nunito'
 }
 const thumbs=[0,1,2].map(n=>'data:image/jpeg;base64,'+base('art/'+n+'.jpg'))
 const licenses=['three','@fontsource/kanit','@fontsource-variable/nunito'].map(x=>read('node_modules/'+x+'/LICENSE')).join('\n')
-const js=combine(['hero','world','tracker','motion','run','music','language','main']).replace('/*THUMBNAILS*/[]',()=>JSON.stringify(thumbs))
+const js=combine(['hero','world','tracker','motion','workout','run','music','language','coach','main']).replace('/*THUMBNAILS*/[]',()=>JSON.stringify(thumbs))
 const html=read('src/page.html').replace('TOUCH_ICON',base('art/touch.png')).replace('/*THEME*/',()=>fonts+read('src/game.css')).replace('/*PLAY*/',()=>js.replace(/<\/script/gi,'<\\/script')).replace('</body>',()=>'<template id="licenses">'+licenses.replace(/</g,'&lt;')+'</template></body>')
 fs.mkdirSync('docs',{recursive:true})
 fs.writeFileSync('docs/index.html',html)

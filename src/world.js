@@ -78,6 +78,28 @@ function trailItems(){
   bird.b('#ffdf22',0,-.51,.45,.113,.437,.073)
   const group=new T.Group()
   const models={rock:rock.pack(material,false),gem:crystal.pack(material,false),bird:bird.pack(material,false)}
+  const log=pile(),pop=pile(),fruit=pile(),stone=pile()
+  for(let i=-4;i<=4;i++){
+    log.b(i%2?'#995326':'#c57930',i*.38,0,0,.41,.41,.41)
+    log.b('#ffc15e',i*.38,.15,.18,.39,.065,.087)
+    if(Math.abs(i)>=3)log.b(i%2?'#21924a':'#8ce23b',i*.43,.25,0,.53,.56,.65)
+  }
+  for(let i=-1;i<=1;i++){
+    log.b('#fff7ca',.14*i,-.34+Math.abs(i)*.13,.29,.16,.16,.14)
+    pop.b(i===0?'#ff244b':'#ff5059',0,i*.33,0,i===0?1.14:.88,.4,i===0?1:.78)
+    fruit.b('#ed2b41',0,.24*i,0,i===0?1.2:.98,.44,1)
+    stone.b('#298df0',0,-.21,i*.32,1.68,.15,.33)
+    stone.b('#505578',0,.02,i*.31,i===0?1.3:1.06,.38,.31)
+    stone.b('#a8bde8',0,.24,i*.31,i===0?1.15:.87,.15,.31)
+  }
+  pop.b('#fff7db',-.26,.2,.51,.18,.27,.04)
+  pop.b('#ff994d',0,-.56,0,.21,.22,.17)
+  pop.b('#fffbe4',0,-.83,0,.04,.44,.04)
+  fruit.b('#fff9db',-.27,.15,.52,.15,.26,.04)
+  fruit.b('#995326',0,.51,0,.12,.34,.13)
+  fruit.b('#7be135',.21,.61,0,.5,.21,.28,.4)
+  Object.assign(models,{log:log.pack(material,false),pop:pop.pack(material,false),fruit:fruit.pack(material,false),
+    stone:stone.pack(material,false),medal:star()})
   group.add(...Object.values(models))
   group.visible=false
   return {group,models}
@@ -314,6 +336,69 @@ function star(){
   return new T.Mesh(g,[new T.MeshBasicMaterial({color:'#ffef44'}),new T.MeshLambertMaterial({color:'#ffa713'})])
 }
 
+// Stationary exercise scenes use one batched voxel set each. Keep the
+// centre clear for the player, with the landmark behind the interactive cue.
+function stageSets(){
+  const mat=new T.MeshLambertMaterial()
+  const sets={}
+  for(const key of ['squat','lean','knees','punch','turn','jack']){
+    const prop=pile(),b=prop.b
+    for(const side of [-1,1]){
+      const x=side*2.74
+      if(key==='squat'){
+        b('#854222',x,1.89,0,.72,4.2,.67)
+        b('#c47832',x-side*.19,1.91,.32,.18,4,.09)
+        b('#ac561e',x*.77,3.44,0,1.88,.39,.53,-side*.58)
+        for(let i=0;i<4;i++){
+          b(i%2?'#238350':'#51bc30',side*(3.71-i),4.36+Math.sin(i)*.27,.12*(i%2),1.53,1.08,1.5)
+          b('#91e445',side*(3.7-i),4.95+Math.sin(i)*.27,.06+.12*(i%2),1.27,.28,1.31)
+        }
+      }else if(key==='lean'){
+        for(let i=0;i<4;i++){
+          const h=[1.57,3.3,2.17,3.75][i]
+          const xx=side*(2.24+.56*i)
+          b('#352d83',xx,h/2,-i*.32,.81,h,1.18)
+          b(i%2?'#624cdd':'#1294d4',xx,h/2,.62-i*.32,.68,h,.16)
+          b(i%2?'#a6a4ff':'#70fff7',xx-side*.16,h/2,.72-i*.32,.16,h,.13)
+          b('#98edff',xx,h,.62-i*.32,.48,.48,.17,.785)
+          b('#6956bf',xx,.21,.95-i*.32,.92,.54,.64)
+        }
+      }else if(key==='punch'){
+        for(let i=0;i<3;i++){
+          const xx=x+side*(i*.8),y=2.3+(i%2)*1.03+.18*side
+          b('#fafcff',xx,y*.5,0,.04,y,.04)
+          for(let j=-1;j<=1;j++)b(['#ffaf19','#ab57e4','#27dfdc'][i],xx,y+j*.26,0,j===0?.84:.62,.28,.64)
+          b('#fffcdc',xx-.13,y+.18,.33,.12,.19,.06)
+        }
+      }else if(key==='turn'){
+        for(let j=0;j<5;j++){
+          const xx=side*(3.15-.7*j)
+          for(let i=0;i<5;i++)b(['#ee4365','#ffc630','#78d737','#24bfff','#9946e1'][i],xx,4.19-.34*(4-j)**1.35-i*.15,-1,.70,.155,.42)
+        }
+        b('#6dd434',x,.45,.1,1.55,1.3,1.4)
+        for(let i=0;i<4;i++)b(i%2?'#ff9536':'#ff264e',x+side*(.47-i*.3),.6+i%2*.39,.86,.21,.24,.2)
+      }else if(key==='jack'){
+        for(let i=0;i<5;i++){
+          b(i>2?'#e5fbff':'#3182b4',x+side*1.3,.42+i*.81,-1,4.62-.78*i,.85,3)
+          b('#fff9ad',x+side*.19*i,1.26+i*.65,.82,.25,.25,.16,.78)
+        }
+      }
+    }
+    if(key==='knees'){
+      b('#1eade0',0,.05,0,13,.22,5.2)
+      for(let i=0;i<5;i++){
+        const x=(i%2?1:-1)*.53,z=2-i
+        b('#455473',x,.21,z,1.27,.35,.87)
+        b('#aac3de',x,.4,z,1.11,.11,.76)
+        b('#96faff',-2*x,.184,z,.73,.034,.14)
+      }
+    }
+    sets[key]=prop.pack(mat,false)
+    sets[key].visible=false
+  }
+  return sets
+}
+
 export class World{
   constructor(canvas){
     const tabletDisplay=devicePixelRatio>=1.5 && (
@@ -338,6 +423,18 @@ export class World{
     this.camera=new T.PerspectiveCamera(43,1,.15,116)
     this.items=trailItems();this.camera.add(this.items.group);scene.add(this.camera)
     this.runners=[0,1,2].map(createRunner)
+    this.sets=stageSets()
+    scene.add(...Object.values(this.sets))
+    this.guide=createRunner(2)
+    this.guide.root.traverse(node=>{node.castShadow=false;node.receiveShadow=false})
+    this.guideGroup=new T.Group()
+    this.guideGroup.add(this.guide.root)
+    for(const [r,z,color] of [[1.99,-1.48,0xffffff],[1.89,-1.47,0x154783]]){
+      const disk=new T.Mesh(new T.CircleGeometry(r,36),new T.MeshBasicMaterial({color,fog:false}))
+      disk.position.set(0,1.48,z)
+      this.guideGroup.add(disk)
+    }
+    this.camera.add(this.guideGroup)
     this.bend={value:0}
     this.terrain=new T.MeshLambertMaterial()
     this.terrain.customProgramCacheKey=()=>'groundBend'
@@ -397,6 +494,24 @@ export class World{
     this.renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(this.maxPixels/(w*h))))
     this.renderer.setSize(w,h,false)
   }
+  instruct(t,key,aspect){
+    const group=this.guideGroup,c=this.camera,guide=this.guide
+    group.visible=!!key
+    if(!key)return
+    const depth=.66,h=2*depth*Math.tan(c.fov*Math.PI/360)
+    const diameter=Math.min(.192,aspect*.208)
+    const size=h*diameter/4.23
+    const x=aspect<.9?.87:.88,y=aspect<.9?.217:.36
+    group.position.set((x-.5)*h*aspect,(.5-y)*h-1.48*size,-depth)
+    group.scale.setScalar(size)
+    // Correct for perspective at the edge of the screen.
+    guide.root.position.set(0,0,0)
+    const run=key==='run'||key==='walk'
+    guide.pose(t*(key==='walk'?4.5:8),run?2:0,false,false,run?null:guidePose(key,t),true)
+    guide.root.position.x-=.56*aspect
+    guide.root.position.y-=.16
+    guide.root.rotation.y=-.21
+  }
   draw(t,state,picture=false){
     const {camera:c,hero,sky,renderer}=this
     const {distance:d,speed,menu,reduced,phase}=state
@@ -411,10 +526,12 @@ export class World{
     if(!menu)c.rotation.y=-Math.atan((path(d+9)-path(d))*.035)
     c.position.x=menu?0:Math.tan(c.rotation.y)*z
     c.updateProjectionMatrix()
+    this.instruct(t,menu||picture?null:state.coach,aspect)
     hero.root.visible=!picture
-    hero.root.scale.setScalar(menu?(mobile?Math.min(.842,aspect*1.813):short?.865:.964):1)
-    hero.root.position.y=menu?(mobile?.199:short?.191:0):0
-    hero.pose(menu?t:phase,state.gap&&state.rig?1:speed,menu,reduced,state.rig,state.front)
+    hero.root.scale.setScalar(menu?(mobile?Math.min(.735,aspect*1.59):short?.835:.84):1)
+    hero.root.position.y=menu?(mobile?.57:short?.22:.36):0
+    const practice=state.trial&&state.workout&&!state.workout.running
+    hero.pose(menu?t:phase,state.gap&&state.rig?1:speed,menu,reduced,practice?guidePose(state.workout.key,t):state.rig,state.front)
     if(!menu&&!state.rig&&!state.front)hero.root.rotation.y-=Math.atan((path(d+2)-path(d))*.4)
     this.chunks.forEach((m,i)=>{
       m.position.z=d-i*12-Math.floor((d-i*12+70)/84)*84
@@ -423,14 +540,20 @@ export class World{
     })
     sky.balloon.scale.setScalar(mobile?.47:.76);sky.balloon.position.set(-Math.min(15.8,aspect*(mobile?8.63:7.76)),(mobile?3.21:5.33)+Math.sin(t*.73)*.281,-21)
     sky.clouds.position.x=Math.sin(t*.034)*4
+    const stage=menu||picture?null:state.workout?.key
+    const stationary=stage&&stage!=='run'&&stage!=='walk'
+    for(const [key,mesh] of Object.entries(this.sets)){
+      mesh.visible=stationary&&(stage==='step'?'knees':stage==='reach'?'jack':stage)===key
+      if(mesh.visible)mesh.position.set(-c.position.x*.38,0,-3.6)
+    }
     this.stars.forEach((s,i)=>{
       let dist=7+7*i-d%7
-      s.visible=!menu&&!picture
+      s.visible=!menu&&!picture&&!stationary
       s.position.set(path(d+dist)-path(d),1.185+.161*Math.sin(t*4+i),-dist)
       s.rotation.y=.968*Math.sin(t*2.727-i*.17);s.rotation.z=Math.sin(t*3.01)*.142
     })
     const toGate=70-d%70
-    this.gate.visible=!menu&&toGate<62
+    this.gate.visible=!menu&&!stationary&&toGate<62
     this.gate.position.set(path(d+toGate)-path(d),0,-toGate)
     const q=state.spark||0
     this.burst.visible=q>0&&!menu
@@ -444,14 +567,18 @@ export class World{
       }
       this.burst.instanceMatrix.needsUpdate=true
     }
-    const item=state.item,items=this.items
+    const item=state.cue||state.item,items=this.items
     items.group.visible=!!item&&!item.hit&&!menu&&!picture
     if(items.group.visible){
       for(const key in items.models)items.models[key].visible=key===item.kind
-      const depth=3.6+3.8*(1-item.approach)
+      const depth=.96+.79*(1-item.approach)
       const height=depth*2*Math.tan(c.fov*Math.PI/360)
       items.group.position.set((item.x-.5)*height*aspect,(.5-item.y)*height,-depth)
-      items.group.scale.setScalar(height*item.scale*(item.kind==='gem' ? .49 : .43))
+      items.group.scale.setScalar(height*item.scale*(item.kind==='medal'?.89:item.kind==='gem'?.49:.43))
+      if(state.cue&&!reduced){
+        items.group.position.y+=Math.sin(t*3.9)*height*.012
+        if(item.kind==='log'&&state.workout.detector.phase==='return')items.group.position.y+=height*.044
+      }
       items.group.rotation.set(.11,-Math.atan2(items.group.position.x,depth)+Math.sin(t*3)*.21,Math.sin(t*4)*.09)
     }
     renderer.render(this.scene,c)

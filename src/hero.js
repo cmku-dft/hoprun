@@ -187,7 +187,7 @@ export function createRunner(id){
       ears[i].rotation.z=-side*.21
       eyes[i].scale.y=1
     }
-    const yTarget=T.MathUtils.clamp(clearance-.695,-.145,.16)+mix(rig.lift,0)
+    const yTarget=T.MathUtils.clamp(clearance-.695,rig.sitting?-.39:-.145,.16)+mix(rig.lift,0)
     vertical=T.MathUtils.lerp(vertical,yTarget,alpha)
     slide=blend(slide,rig.center*mix(.41,.23))
     root.position.y+=Math.max(clearance-.695,vertical)+.074*swing*swing*gait

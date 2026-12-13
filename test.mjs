@@ -401,3 +401,123 @@ test('the last fraction of a round can finish during a brief tracking gap',()=>{
   assert.equal(r.elapsed,1)
   assert(Math.abs(r.active-.9)<1e-6)
 })
+
+import {Workout,Reps,route,drills} from './src/workout.js'
+
+test('each adventure fits the selected continuous clock and ends with a cool down',()=>{
+  for(const minutes of [1,3,5,10,15,20]){
+    const stages=route('adventure',null,60*minutes)
+    let prev=0
+    for(const {key,start,end} of stages){
+      assert.equal(start,prev)
+      assert(end-start>=6)
+      assert(drills.includes(key)||key==='walk')
+      prev=end
+    }
+    assert.equal(prev,60*minutes)
+    assert.equal(stages.at(-1).key,'walk')
+  }
+  assert.deepEqual(route('adventure',null,300).map(s=>s.end),[60,90,120,180,210,240,270,300])
+  assert.deepEqual(route('free',null,60),[])
+  assert.equal(route('quick','dance',60).length,6)
+})
+
+test('adaptive exercise selection ignores short gaps and can restore the original move',()=>{
+  for(const [key,alt] of [['squat','reach'],['knees','punch'],['step','lean']]){
+    const m=calibrated(),w=new Workout('quick',key,60)
+    w.select(0,m,false,1050,true)
+    assert.equal(w.key,key)
+    for(let t=1100;t<2500;t+=100){
+      m.scan(cropped(t));w.select((t-1000)/1000,m,false,t)
+      if(t<2300)assert.equal(w.key,key)
+    }
+    assert.equal(w.key,alt)
+    for(let t=2500;t<3900;t+=100){
+      m.scan(person(t));w.select((t-1000)/1000,m,false,t)
+    }
+    assert.equal(w.key,key)
+    assert.equal(w.index,0)
+  }
+})
+function repeatDrill(key,poses){
+  const m=calibrated(),reps=new Reps()
+  let count=0,t=1100
+  for(const pose of poses){
+    for(let j=0;j<6;j++){
+      const f=person(t)
+      if(pose)pose(f.points)
+      m.scan(f)
+      if(reps.sample(key,m,t))count++
+      assert(!reps.sample(key,m,t))
+      t+=90
+    }
+  }
+  return count
+}
+test('squats need knee flexion, hip drop and a return to standing',()=>{
+  const lower=p=>{for(const i of [0,11,12,13,14,15,16,23,24])p[i].y+=.098}
+  assert.equal(repeatDrill('squat',[null,lower,lower]),0)
+  assert.equal(repeatDrill('squat',[null,lower,lower,null,lower,null]),2)
+  assert.equal(repeatDrill('squat',[null,p=>{lower(p);p[25].visibility=.1},null]),0)
+  assert.equal(repeatDrill('squat',[null,p=>{lower(p);p[15].y=p[16].y=.14},null]),0)
+})
+test('a held overhead reach is one rep after lowering both arms',()=>{
+  const up=p=>{p[15].y=p[16].y=.13}
+  assert.equal(repeatDrill('reach',[null,up,up,null,up]),1)
+  assert.equal(repeatDrill('reach',[null,p=>p[15].y=.13,null]),0)
+})
+test('alternate gestures cannot score holds or repetitions on the same side',()=>{
+  const moves={
+    turn:(p,s)=>{p[11].z=s*.06;p[12].z=-s*.06},
+    lean:(p,s)=>{p[11].x+=s*.065;p[12].x+=s*.065},
+    step:(p,s)=>p.forEach(v=>v.x+=s*.095),
+    punch:(p,s)=>{const w=p[s>0?15:16];w.x=.5+s*.27;w.y=.275},
+    knees:(p,s)=>p[s>0?25:26].y=.55
+  }
+  for(const [key,move] of Object.entries(moves)){
+    const left=p=>move(p,-1),right=p=>move(p,1)
+    assert.equal(repeatDrill(key,[null,left,left,null,left,null,right]),2,key)
+    assert.equal(repeatDrill(key,[null,null,null]),0)
+  }
+  assert.equal(repeatDrill('turn',[null,p=>moves.step(p,1),null]),0)
+})
+test('exercise stars are separate from running time and practice taps cannot repeat',()=>{
+  const w=new Workout('quick','reach',60),r=new Run(60,true),m=new Motion()
+  w.select(0,m,true,10)
+  for(let i=0;i<20;i++){
+    r.update(.1,0)
+    w.score(r,m,50+i*100,50)
+  }
+  assert.equal(w.total,1);assert.equal(r.total,2)
+  assert.equal(r.distance,0);assert.equal(r.active,0)
+  assert(Math.abs(r.elapsed-2)<1e-5)
+})
+
+test('the final walk leaves estimated running energy time unchanged',()=>{
+  const r=new Run(60,false)
+  for(let i=0;i<40;i++)r.update(.1,2,100,false,true)
+  assert.equal(r.active,0);assert(r.elapsed>3.9);assert(r.distance>0)
+})
+test('jumping jack reps come from the completed camera cycle only',()=>{
+  const m=calibrated(),w=new Workout('quick','jack',60),run=new Run(60,false)
+  w.select(0,m,false,1050)
+  for(let i=0;i<18;i++){
+    const time=1100+i*75
+    m.scan(cropped(time,{jack:i>=3&&i<=11?1:0,bounce:i===6?.04:0}))
+    w.score(run,m,time,-1)
+    w.score(run,m,time,-1)
+  }
+  assert.equal(w.counts.jack,1);assert.equal(run.total,2)
+})
+
+test('built game has intact styles, mode controls and exercise logic',async()=>{
+  const fs=await import('node:fs')
+  const css=fs.readFileSync('src/game.css','utf8')
+  const html=fs.readFileSync('docs/index.html','utf8')
+  assert(css.startsWith(':root{'))
+  assert(css.includes('#lesson'))
+  assert.equal(css.split('{').length,css.split('}').length)
+  assert(html.includes(css))
+  for(const mode of ['free','adventure','quick'])assert(html.includes('data-act="'+mode+'"'))
+  assert(html.includes('class Workout'))
+})
